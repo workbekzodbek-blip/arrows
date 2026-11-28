@@ -14,7 +14,7 @@
   // ============================================================
   const CONFIG = {
     LIVES: 3,                   // максимум сердец; сердца общие для всех уровней
-    LIFE_REGEN_MS: 10 * 60 * 1000, // +1 сердце каждые 10 минут, пока их меньше максимума
+    LIFE_REGEN_MS: 15 * 60 * 1000, // +1 сердце каждые 15 минут, пока их меньше максимума
     // На последнем сердце свободные стрелки пульсируют (помощь игроку).
     SHAPES_FROM_LEVEL: 20,      // фигурные поля с этого уровня
     SHAPE_CHANCE: 0.4,          // доля фигурных уровней после SHAPES_FROM_LEVEL
@@ -85,6 +85,9 @@
   // ============================================================
   // I18N
   // ============================================================
+  // Языки: ru, en, es, pt (бразильский), de, fr, it, pl, tr, ja.
+  // Переводы — короткие, «игровые», не дословные. Во французском перед ! : стоит
+  // неразрывный пробел ( ), чтобы знак не переносился на новую строку.
   const I18N = {
     ru: {
       title: 'Стрелки',
@@ -95,7 +98,6 @@
       tip: 'Нажми на стрелку — она улетит, если путь свободен',
       winTitle: 'Отлично!',
       winPerfect: 'Без единой ошибки!',
-      winPerfectHeart: 'Без единой ошибки! +1 сердце',
       winErrors: 'Ошибок: {n}',
       next: 'Дальше',
       noLivesTitle: 'Нет жизней',
@@ -123,7 +125,6 @@
       tip: 'Tap an arrow — it flies away if its path is clear',
       winTitle: 'Great!',
       winPerfect: 'Flawless!',
-      winPerfectHeart: 'Flawless! +1 heart',
       winErrors: 'Mistakes: {n}',
       next: 'Next',
       noLivesTitle: 'Out of lives',
@@ -141,15 +142,239 @@
       adUnavailable: 'Ad is not available right now, try again later',
       hintActive: 'A hint is already shown',
       lastLife: 'Last life — free arrows are highlighted'
+    },
+    es: {
+      title: 'Flechas',
+      play: 'Jugar',
+      menuLevel: 'Nivel {n}',
+      level: 'Nivel {n}',
+      hint: 'Pista',
+      tip: 'Toca una flecha: saldrá volando si el camino está libre',
+      winTitle: '¡Genial!',
+      winPerfect: '¡Sin ningún error!',
+      winErrors: 'Errores: {n}',
+      next: 'Siguiente',
+      noLivesTitle: 'Sin vidas',
+      nextHeartIn: 'Próxima vida en {t}',
+      heartRestored: '¡Recuperaste una vida!',
+      restoreLives: 'Recuperar todas con un anuncio',
+      toMenu: 'Menú',
+      retry: 'Continuar',
+      adBadge: 'AD',
+      livesLabel: 'Vidas',
+      soundLabel: 'Sonido',
+      adRewarded: 'Anuncio con recompensa…',
+      adInterstitial: 'Anuncio…',
+      adTapToClose: 'Toca para cerrar sin recompensa',
+      adUnavailable: 'No hay anuncios ahora. Inténtalo más tarde',
+      hintActive: 'Ya tienes una pista en el tablero',
+      lastLife: '¡Última vida! Las flechas libres brillan'
+    },
+    pt: {
+      title: 'Setas',
+      play: 'Jogar',
+      menuLevel: 'Nível {n}',
+      level: 'Nível {n}',
+      hint: 'Dica',
+      tip: 'Toque em uma seta: ela sai voando se o caminho estiver livre',
+      winTitle: 'Mandou bem!',
+      winPerfect: 'Sem nenhum erro!',
+      winErrors: 'Erros: {n}',
+      next: 'Próximo',
+      noLivesTitle: 'Sem vidas',
+      nextHeartIn: 'Próxima vida em {t}',
+      heartRestored: 'Você recuperou uma vida!',
+      restoreLives: 'Recuperar todas com um anúncio',
+      toMenu: 'Menu',
+      retry: 'Continuar',
+      adBadge: 'AD',
+      livesLabel: 'Vidas',
+      soundLabel: 'Som',
+      adRewarded: 'Anúncio com recompensa…',
+      adInterstitial: 'Anúncio…',
+      adTapToClose: 'Toque para fechar sem recompensa',
+      adUnavailable: 'Nenhum anúncio agora. Tente mais tarde',
+      hintActive: 'A dica já está no tabuleiro',
+      lastLife: 'Última vida! As setas livres estão brilhando'
+    },
+    de: {
+      title: 'Pfeile',
+      play: 'Spielen',
+      menuLevel: 'Level {n}',
+      level: 'Level {n}',
+      hint: 'Tipp',
+      tip: 'Tippe auf einen Pfeil – er fliegt los, wenn der Weg frei ist',
+      winTitle: 'Super!',
+      winPerfect: 'Ganz ohne Fehler!',
+      winErrors: 'Fehler: {n}',
+      next: 'Weiter',
+      noLivesTitle: 'Keine Leben mehr',
+      nextHeartIn: 'Nächstes Leben in {t}',
+      heartRestored: 'Ein Leben ist zurück!',
+      restoreLives: 'Alle Leben per Werbung auffüllen',
+      toMenu: 'Menü',
+      retry: 'Weiterspielen',
+      adBadge: 'AD',
+      livesLabel: 'Leben',
+      soundLabel: 'Ton',
+      adRewarded: 'Werbung für eine Belohnung…',
+      adInterstitial: 'Werbung…',
+      adTapToClose: 'Tippen zum Schließen ohne Belohnung',
+      adUnavailable: 'Gerade keine Werbung verfügbar. Versuch es später',
+      hintActive: 'Der Tipp ist schon auf dem Feld',
+      lastLife: 'Letztes Leben! Freie Pfeile leuchten auf'
+    },
+    fr: {
+      title: 'Flèches',
+      play: 'Jouer',
+      menuLevel: 'Niveau {n}',
+      level: 'Niveau {n}',
+      hint: 'Indice',
+      tip: 'Touche une flèche : elle s’envole si la voie est libre',
+      winTitle: 'Bravo !',
+      winPerfect: 'Sans aucune erreur !',
+      winErrors: 'Erreurs : {n}',
+      next: 'Suivant',
+      noLivesTitle: 'Plus de vies',
+      nextHeartIn: 'Prochaine vie dans {t}',
+      heartRestored: 'Une vie est revenue !',
+      restoreLives: 'Tout récupérer avec une pub',
+      toMenu: 'Menu',
+      retry: 'Continuer',
+      adBadge: 'AD',
+      livesLabel: 'Vies',
+      soundLabel: 'Son',
+      adRewarded: 'Pub avec récompense…',
+      adInterstitial: 'Publicité…',
+      adTapToClose: 'Touche pour fermer sans récompense',
+      adUnavailable: 'Aucune pub pour le moment. Réessaie plus tard',
+      hintActive: 'L’indice est déjà affiché',
+      lastLife: 'Dernière vie ! Les flèches libres brillent'
+    },
+    it: {
+      title: 'Frecce',
+      play: 'Gioca',
+      menuLevel: 'Livello {n}',
+      level: 'Livello {n}',
+      hint: 'Aiuto',
+      tip: 'Tocca una freccia: vola via se la strada è libera',
+      winTitle: 'Ottimo!',
+      winPerfect: 'Nessun errore!',
+      winErrors: 'Errori: {n}',
+      next: 'Avanti',
+      noLivesTitle: 'Vite finite',
+      nextHeartIn: 'Prossima vita tra {t}',
+      heartRestored: 'Una vita è tornata!',
+      restoreLives: 'Ricaricale tutte con un video',
+      toMenu: 'Menu',
+      retry: 'Continua',
+      adBadge: 'AD',
+      livesLabel: 'Vite',
+      soundLabel: 'Audio',
+      adRewarded: 'Annuncio con premio…',
+      adInterstitial: 'Pubblicità…',
+      adTapToClose: 'Tocca per chiudere senza premio',
+      adUnavailable: 'Nessun annuncio ora. Riprova più tardi',
+      hintActive: 'L’aiuto è già sul campo',
+      lastLife: 'Ultima vita! Le frecce libere si illuminano'
+    },
+    pl: {
+      title: 'Strzałki',
+      play: 'Graj',
+      menuLevel: 'Poziom {n}',
+      level: 'Poziom {n}',
+      hint: 'Podpowiedź',
+      tip: 'Dotknij strzałki – odleci, jeśli droga jest wolna',
+      winTitle: 'Świetnie!',
+      winPerfect: 'Bez żadnego błędu!',
+      winErrors: 'Błędy: {n}',
+      next: 'Dalej',
+      noLivesTitle: 'Brak żyć',
+      nextHeartIn: 'Następne życie za {t}',
+      heartRestored: 'Życie odnowione!',
+      restoreLives: 'Odnów wszystkie za reklamę',
+      toMenu: 'Menu',
+      retry: 'Graj dalej',
+      adBadge: 'AD',
+      livesLabel: 'Życia',
+      soundLabel: 'Dźwięk',
+      adRewarded: 'Reklama z nagrodą…',
+      adInterstitial: 'Reklama…',
+      adTapToClose: 'Dotknij, aby zamknąć bez nagrody',
+      adUnavailable: 'Brak reklam w tej chwili. Spróbuj później',
+      hintActive: 'Podpowiedź jest już na planszy',
+      lastLife: 'Ostatnie życie! Wolne strzałki świecą'
+    },
+    tr: {
+      title: 'Oklar',
+      play: 'Oyna',
+      menuLevel: 'Bölüm {n}',
+      level: 'Bölüm {n}',
+      hint: 'İpucu',
+      tip: 'Bir oka dokun: yolu açıksa uçup gider',
+      winTitle: 'Harika!',
+      winPerfect: 'Hiç hata yok!',
+      winErrors: 'Hata: {n}',
+      next: 'Sonraki',
+      noLivesTitle: 'Can kalmadı',
+      nextHeartIn: 'Yeni can: {t}',
+      heartRestored: 'Bir can yenilendi!',
+      restoreLives: 'Reklam izle, canları doldur',
+      toMenu: 'Menü',
+      retry: 'Devam et',
+      adBadge: 'AD',
+      livesLabel: 'Canlar',
+      soundLabel: 'Ses',
+      adRewarded: 'Ödüllü reklam…',
+      adInterstitial: 'Reklam…',
+      adTapToClose: 'Ödülsüz kapatmak için dokun',
+      adUnavailable: 'Şu an reklam yok. Sonra tekrar dene',
+      hintActive: 'İpucu zaten gösteriliyor',
+      lastLife: 'Son can! Serbest oklar parlıyor'
+    },
+    ja: {
+      title: '矢印パズル',
+      play: 'プレイ',
+      menuLevel: 'レベル {n}',
+      level: 'レベル {n}',
+      hint: 'ヒント',
+      tip: '矢印をタップ！進む先が空いていれば飛んでいくよ',
+      winTitle: 'クリア！',
+      winPerfect: 'ノーミス！',
+      winErrors: 'ミス：{n}回',
+      next: '次へ',
+      noLivesTitle: 'ライフ切れ',
+      nextHeartIn: '次のライフまで {t}',
+      heartRestored: 'ライフが1つ回復！',
+      restoreLives: '広告を見て全回復',
+      toMenu: 'メニュー',
+      retry: 'つづける',
+      adBadge: '広告',
+      livesLabel: 'ライフ',
+      soundLabel: 'サウンド',
+      adRewarded: 'リワード広告…',
+      adInterstitial: '広告…',
+      adTapToClose: 'タップで閉じる（報酬なし）',
+      adUnavailable: '今は広告を表示できません。あとで試してね',
+      hintActive: 'ヒントはもう表示中です',
+      lastLife: 'ラストライフ！動かせる矢印が光っています'
     }
   };
 
   const Lang = {
     code: 'ru',
-    // Язык платформы через Bridge (на Яндексе это ysdk.environment.i18n.lang): ru → ru, остальное → en
+    // Язык площадки через Bridge (на Яндексе это ysdk.environment.i18n.lang).
+    // Поддерживаемый → он, иначе en. ?lang=xx в адресе — только для ручной проверки:
+    // перекрывает автоопределение, если указан поддерживаемый код.
     detect() {
-      const l = Platform.language().slice(0, 2).toLowerCase();
-      this.code = l === 'ru' ? 'ru' : 'en';
+      let forced = null;
+      try { forced = this.normalize(new URLSearchParams(global.location.search).get('lang')); } catch (e) { /* ignore */ }
+      this.code = forced || this.normalize(Platform.language()) || 'en';
+    },
+    // 'pt-BR' → 'pt', 'en_US' → 'en', 'DE' → 'de'; неподдерживаемый → null
+    normalize(raw) {
+      const l = String(raw || '').trim().toLowerCase().split(/[-_]/)[0];
+      return Object.prototype.hasOwnProperty.call(I18N, l) ? l : null;
     },
     t(key, vars) {
       let s = (I18N[this.code] && I18N[this.code][key]) || I18N.en[key] || key;
@@ -544,16 +769,6 @@
       if (d.lives <= 0) return;
       // отсчёт стартует, только когда сердца были полными; иначе продолжается
       SaveManager.setLives(d.lives - 1, d.lives >= CONFIG.LIVES ? getNow() : d.livesTs);
-    },
-
-    // +1 сердце (не выше максимума). true, если сердце добавилось.
-    gain() {
-      this.update();
-      const d = SaveManager.data;
-      if (d.lives >= CONFIG.LIVES) return false;
-      const lives = d.lives + 1;
-      SaveManager.setLives(lives, lives >= CONFIG.LIVES ? 0 : d.livesTs);
-      return true;
     },
 
     refill() { SaveManager.setLives(CONFIG.LIVES, 0); }
@@ -1228,11 +1443,9 @@
       this.els.menuMuteBtn.classList.toggle('muted', m);
     },
 
-    showWin(stars, errors, bonusHeart) {
+    showWin(stars, errors) {
       this.hideScreens();
-      this.els.winText.textContent = errors === 0
-        ? Lang.t(bonusHeart ? 'winPerfectHeart' : 'winPerfect')
-        : Lang.t('winErrors', { n: errors });
+      this.els.winText.textContent = errors === 0 ? Lang.t('winPerfect') : Lang.t('winErrors', { n: errors });
       const list = this.els.stars.querySelectorAll('.star');
       list.forEach(s => s.classList.remove('show', 'on'));
       this.els.win.classList.remove('hidden');
@@ -1438,13 +1651,10 @@
       // звёзды — по ошибкам внутри уровня
       const stars = clamp(3 - this.errors, 1, 3);
       SaveManager.completeLevel(this.level, stars);
-      // без ошибок — +1 сердце (не выше максимума)
-      const bonusHeart = this.errors === 0 && Lives.gain();
-      if (bonusHeart) { UI.updateLives(Lives.count(), true); this.refreshLivesTimer(); }
       Platform.send('level_completed', { level: this.level });
       this.delay(() => {
         AudioManager.win();
-        UI.showWin(stars, this.errors, bonusHeart);
+        UI.showWin(stars, this.errors);
         AdsManager.showBanner();
       }, 600);
     },
@@ -1541,7 +1751,7 @@
     // Node: для тестов генератора
     module.exports = { LevelGenerator, Board, CONFIG, mulberry32, seedFromLevel };
   } else {
-    global.ArrowsGame = { Game, Platform, LevelGenerator, Board, SaveManager, Lives, AdsManager, AudioManager, Renderer, UI, CONFIG };
+    global.ArrowsGame = { Game, Platform, Lang, LevelGenerator, Board, SaveManager, Lives, AdsManager, AudioManager, Renderer, UI, CONFIG };
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => Game.init());
     else Game.init();
   }

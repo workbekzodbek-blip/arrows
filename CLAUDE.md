@@ -8,7 +8,7 @@
 - Модули: Game, Platform, LevelGenerator, Board, Renderer, UI, SaveManager, Lives, AdsManager, AudioManager, i18n.
 - Реальное время (жизни) — только через getNow() (серверное время площадки, иначе Date.now()); на паузе не останавливается.
 - Игровое время (анимации, задержки win/lose) — только через nowSec()/Game.delay(): на паузе стоит. Не использовать setTimeout для игровых событий.
-- Все тексты только через i18n {ru, en}.
+- Все тексты только через i18n: ru, en, es, pt (бразильский), de, fr, it, pl, tr, ja. Новый ключ — сразу во все 10 языков, переводы короткие «игровые»; после правок текстов проверять вёрстку на 320 и 390 px для каждого языка (de/fr самые длинные). Для японского — только системные шрифты (`html:lang(ja)` в style.css).
 - Сохранения только через SaveManager, реклама только через AdsManager, звук только через AudioManager, всё остальное от площадки — только через Platform. Прямые обращения к `window.bridge` — только в Platform, SaveManager и AdsManager.
 - Генератор уровней детерминирован от seed = номер уровня; у каждого уровня гарантировано решение (обратная сборка). Не ломать это свойство.
 
@@ -23,7 +23,7 @@
 |---|---|---|
 | Инициализация | Platform.init | `bridge.initialize()` |
 | Серверное время | Platform.init → getNow() | `bridge.platform.getServerTime()` (кроме mock) |
-| Язык | Lang.detect | `bridge.platform.language` (ru → ru, иначе en) |
+| Язык | Lang.detect | `bridge.platform.language` → код до `-`/`_` (pt-BR → pt); поддерживаемый → он, иначе en. `?lang=xx` в адресе — только для ручной проверки |
 | Игра готова | Game.init, после отрисовки меню | `sendMessage('game_ready')` (на Яндексе = LoadingAPI.ready) |
 | Разметка геймплея | Game: startLevel / win / lose / setPause | `sendMessage('level_started' / 'level_completed' / 'level_failed' / 'level_paused' / 'level_resumed', { level })` (на Яндексе = GameplayAPI.start/stop) |
 | Пауза и звук площадки | Game.bindSystem | `bridge.platform.on(PAUSE_STATE_CHANGED)`, `on(AUDIO_STATE_CHANGED)` |
@@ -35,10 +35,13 @@
 ## Требования площадок (держать в голове всегда)
 - game_ready — только когда игрок может начать играть (меню отрисовано), один раз.
 - Звук и игра на паузе при потере фокуса (visibilitychange, blur/focus, пауза площадки) и во время рекламы. Таймер сердец при этом идёт.
-- Язык — только от площадки через Bridge; navigator.language не использовать.
+- Язык — только от площадки через Bridge; navigator.language не использовать. `?lang=xx` — только для тестов.
 - Частоту интерстишлов контролирует Bridge/площадка; свой лимит не добавлять. Награда за rewarded — только после реального просмотра.
 - Реклама только после game_ready (Bridge сам не покажет интерстишл раньше).
 - Адаптив: телефон (портрет) и ПК, без скролла страницы, без выделения текста и контекстного меню.
+
+## Сборка архива для площадок
+- `./build-zip.sh` → `dist/arrows.zip`: index.html, style.css, game.js, playgama-bridge.js, playgama-bridge-config.json в корне архива. Пересобирать после каждого изменения этих файлов и коммитить вместе с ними.
 
 ## Правила работы
 - Вноси минимальные точечные правки, не переписывай файлы целиком без необходимости.
