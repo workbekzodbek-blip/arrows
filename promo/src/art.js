@@ -448,5 +448,296 @@
     tile(ctx, c, y, s, 0, { dropColor: 'rgba(110, 40, 15, 0.35)' });
   }
 
-  window.PromoArt = { cover, icon, levelState, layout, TEXT };
+  // ---------------------------------------------------------------- концепты новой иконки
+  // Насыщенный тёмный фон и плитки ярче игровых, но форма плитки — ровно как в игре
+  // (Renderer.drawTile: скругление 0.26, «торец» снизу 0.06, блик, белая стрелка).
+  // Цвет по направлению — как в игре: вверх синий, вправо оранжевый, вниз зелёный, влево сиреневый.
+  const VIVID = {
+    tiles: ['#3FA2FF', '#FF8A3D', '#22D58E', '#A77BFF'],
+    tops: ['#7CC2FF', '#FFB077', '#6CF0B8', '#C8AEFF'],
+    shadows: ['#1F5FC4', '#C9521A', '#0E9460', '#6A3FD1'],
+    red: '#FF4D5E'
+  };
+
+  function vtile(ctx, x, y, s, dir, o = {}) {
+    const sx = o.sx || 1, sy = o.sy || 1;
+    ctx.save();
+    ctx.globalAlpha = o.alpha == null ? 1 : o.alpha;
+    ctx.translate(x, y);
+    ctx.scale(sx, sy);
+    const r = s * 0.26, h = s / 2;
+    // тень на фоне и «торец» плитки
+    ctx.save();
+    if (o.drop !== false) {
+      ctx.shadowColor = o.dropColor || 'rgba(0, 0, 18, 0.55)';
+      ctx.shadowBlur = s * 0.2;
+      ctx.shadowOffsetY = s * 0.1;
+    }
+    ctx.fillStyle = o.flash ? '#B3283A' : VIVID.shadows[dir];
+    rr(ctx, -h, -h + s * 0.07, s, s, r); ctx.fill();
+    ctx.restore();
+    // лицевая сторона: сверху светлее
+    const g = ctx.createLinearGradient(0, -h, 0, h);
+    g.addColorStop(0, o.flash ? '#FF8A95' : VIVID.tops[dir]);
+    g.addColorStop(0.55, o.flash ? VIVID.red : VIVID.tiles[dir]);
+    g.addColorStop(1, o.flash ? VIVID.red : VIVID.tiles[dir]);
+    ctx.fillStyle = g;
+    rr(ctx, -h, -h, s, s, r); ctx.fill();
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.16)';
+    rr(ctx, -h + s * 0.08, -h + s * 0.06, s * 0.84, s * 0.4, r * 0.8); ctx.fill();
+    // стрелка — как в игре, чуть толще для мелких размеров
+    ctx.rotate(dir * Math.PI / 2);
+    ctx.strokeStyle = '#FFFFFF';
+    ctx.lineWidth = s * (o.stroke || 0.125);
+    ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    ctx.beginPath();
+    ctx.moveTo(0, s * 0.24); ctx.lineTo(0, -s * 0.22);
+    ctx.moveTo(-s * 0.17, -s * 0.05); ctx.lineTo(0, -s * 0.23); ctx.lineTo(s * 0.17, -s * 0.05);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  // Шлейф полёта: «хвост кометы» — градиентная полоса цвета плитки от неё назад,
+  // плюс тонкие белые линии скорости по бокам (не поверх хвоста)
+  function vtrail(ctx, x, y, s, dir, o = {}) {
+    const [dx, dy] = DIRS[dir];
+    const len = (o.len || 1.2) * s, w = s * (o.width || 0.82);
+    const x1 = x - dx * len, y1 = y - dy * len;
+    const g = ctx.createLinearGradient(x, y, x1, y1);
+    const a = o.alpha || 0.6;
+    g.addColorStop(0, rgba(VIVID.tops[dir], a));
+    g.addColorStop(0.3, rgba(VIVID.tiles[dir], a * 0.5));
+    g.addColorStop(1, rgba(VIVID.tiles[dir], 0));
+    // сужающийся «хвост кометы»: у плитки ширина w, к концу — 0.2 w
+    const px = -dy, py = dx, w0 = w / 2, w1 = w * 0.1;
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';     // хвост светится на тёмном фоне, а не «грязнит» его
+    ctx.filter = `blur(${Math.max(0.5, s * 0.04)}px)`;   // мягкие края
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.moveTo(x + px * w0, y + py * w0);
+    ctx.lineTo(x1 + px * w1, y1 + py * w1);
+    ctx.lineTo(x1 - px * w1, y1 - py * w1);
+    ctx.lineTo(x - px * w0, y - py * w0);
+    ctx.closePath(); ctx.fill();
+    ctx.restore();
+    (o.lines || []).forEach(([off, l, lw]) => {     // off — сдвиг поперёк (в s), l — длина (в s), lw — толщина (в s)
+      const px = -dy, py = dx;
+      const x0 = x + px * off * s - dx * s * 0.2, y0 = y + py * off * s - dy * s * 0.2;
+      const x2 = x0 - dx * l * s, y2 = y0 - dy * l * s;
+      const lg = ctx.createLinearGradient(x0, y0, x2, y2);
+      lg.addColorStop(0, 'rgba(255, 255, 255, 0.85)');
+      lg.addColorStop(1, 'rgba(255, 255, 255, 0)');
+      ctx.strokeStyle = lg; ctx.lineCap = 'round'; ctx.lineWidth = lw * s;
+      ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x2, y2); ctx.stroke();
+    });
+  }
+
+  function glow(ctx, x, y, r, color, a) {
+    const g = ctx.createRadialGradient(x, y, 0, x, y, r);
+    g.addColorStop(0, rgba(color, a));
+    g.addColorStop(1, rgba(color, 0));
+    ctx.fillStyle = g;
+    ctx.fillRect(x - r, y - r, r * 2, r * 2);
+  }
+
+  function darkBg(ctx, S, c0, c1, cx, cy) {
+    const g = ctx.createRadialGradient(S * cx, S * cy, 0, S * cx, S * cy, S * 0.95);
+    g.addColorStop(0, c0);
+    g.addColorStop(1, c1);
+    ctx.fillStyle = g; ctx.fillRect(0, 0, S, S);
+  }
+
+  const CONCEPTS = {
+    // 1 «Прорыв»: одна огромная плитка вырывается за правый край, за ней хвост и линии скорости
+    1(ctx, S) {
+      darkBg(ctx, S, '#2A3A9C', '#080C2C', 0.66, 0.4);
+      const s = S * 0.72, x = S * 0.66, y = S * 0.52;
+      glow(ctx, x, y, S * 0.6, '#FF8A3D', 0.42);
+      vtrail(ctx, x, y, s, 1, { len: 1.25, width: 0.86, alpha: 0.95, lines: [[-0.42, 0.75, 0.035], [0.47, 0.6, 0.035], [-0.6, 0.38, 0.028], [0.64, 0.3, 0.028]] });
+      vtile(ctx, x, y, s, 1, { sx: 1.1, sy: 0.95, stroke: 0.13 });
+    },
+    // 2 «Упёрлась»: стрелка давит в стену; та, что прямо на пути, смотрит навстречу и горит красным
+    2(ctx, S) {
+      darkBg(ctx, S, '#0F6E7A', '#03242C', 0.42, 0.45);
+      const ws = S * 0.36, wx = S * 0.83;
+      vtile(ctx, wx, S * 0.5 - ws * 1.12, ws, 2, { stroke: 0.14 });
+      vtile(ctx, wx, S * 0.5 + ws * 1.12, ws, 0, { stroke: 0.14 });
+      // препятствие: красная обводка, как в игре
+      ctx.save();
+      ctx.shadowColor = VIVID.red; ctx.shadowBlur = S * 0.06;
+      ctx.strokeStyle = VIVID.red; ctx.lineWidth = S * 0.028;
+      const bs = ws * 1.16;
+      rr(ctx, wx - bs / 2, S * 0.5 - bs / 2, bs, bs, bs * 0.3); ctx.stroke();
+      ctx.restore();
+      vtile(ctx, wx, S * 0.5, ws, 3, { stroke: 0.14 });
+      // герой: прижат к стене, сплющен ударом
+      const hs = S * 0.5, hx = S * 0.34;
+      glow(ctx, hx, S * 0.5, S * 0.42, '#FF8A3D', 0.3);
+      vtile(ctx, hx, S * 0.5, hs, 1, { sx: 0.93, sy: 1.05, stroke: 0.13 });
+      // «искры» удара между ними
+      ctx.strokeStyle = '#FFFFFF'; ctx.lineCap = 'round'; ctx.lineWidth = S * 0.022;
+      const ix = (hx + hs * 0.47 + wx - ws * 0.58) / 2;
+      [[-0.09, -0.07], [0, -0.1], [0.09, -0.07]].forEach(([a, b], k) => {
+        const yy = S * 0.5 + (k - 1) * S * 0.095;
+        ctx.beginPath(); ctx.moveTo(ix - S * 0.012, yy + a * S * 0.15); ctx.lineTo(ix + S * 0.012, yy + a * S * 0.4); ctx.stroke();
+        void b;
+      });
+    },
+    // 3 «Каскад»: три крупные стрелки уходят вверх лесенкой, у каждой хвост
+    3(ctx, S) {
+      darkBg(ctx, S, '#6A24B0', '#17042F', 0.55, 0.3);
+      const s = S * 0.34;
+      const list = [[S * 0.2, S * 0.66], [S * 0.5, S * 0.43], [S * 0.8, S * 0.2]];
+      list.forEach(([x, y]) => glow(ctx, x, y, s * 1.25, '#3FA2FF', 0.3));
+      list.forEach(([x, y]) => vtrail(ctx, x, y, s, 0, { len: 1.9, width: 0.86, alpha: 0.7 }));
+      list.forEach(([x, y]) => vtile(ctx, x, y, s, 0, { sx: 0.95, sy: 1.1, stroke: 0.14 }));
+    },
+    // 4 «Вертушка»: четыре цвета игры разлетаются из центра в четыре стороны со сдвигом — закручено
+    4(ctx, S) {
+      darkBg(ctx, S, '#23286A', '#06071A', 0.5, 0.5);
+      glow(ctx, S / 2, S / 2, S * 0.3, '#FFE7A8', 0.55);
+      const s = S * 0.32, a = S * 0.135, b = S * 0.265, c = S / 2;
+      const pos = [[c - a, c - b], [c + b, c - a], [c + a, c + b], [c - b, c + a]];   // вверх, вправо, вниз, влево
+      pos.forEach(([x, y], dir) => vtrail(ctx, x, y, s, dir, { len: 1.2, width: 0.86, alpha: 0.7 }));
+      pos.forEach(([x, y], dir) => {
+        const [dx, dy] = DIRS[dir];
+        vtile(ctx, x, y, s, dir, { sx: dx ? 1.08 : 0.96, sy: dy ? 1.08 : 0.96, stroke: 0.14 });
+      });
+    }
+  };
+  const CONCEPT_NAMES = { 1: 'Прорыв', 2: 'Упёрлась', 3: 'Каскад', 4: 'Вертушка' };
+
+  function iconConcept(ctx, S, n) { ctx.save(); CONCEPTS[n](ctx, S); ctx.restore(); }
+
+  // Лист сравнения: каталог 96 px среди ярких заглушек (светлая и тёмная тема) + концепты 512 и 64 px
+  function conceptSheet(ctx, W, H) {
+    ctx.fillStyle = '#F4F5F7'; ctx.fillRect(0, 0, W, H);
+    const pad = 48;
+    const text = (t, x, y, px, w, color) => { ctx.font = `${w || 800} ${px}px ${FONT}`; ctx.fillStyle = color || '#1D2230'; ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'left'; ctx.fillText(t, x, y); };
+    text('Arrow Logic — 4 концепта иконки', pad, 70, 40);
+    text('Каталог: иконки 96×96 среди ярких заглушек. Концепты — с номерами, заглушки — без.', pad, 108, 20, 500, '#5A6070');
+
+    // заглушки: яркие квадраты с простыми белыми фигурами (как чужие иконки в витрине)
+    const ph = [['#FF3D7F', '#FF9A3D', 'circle'], ['#00C2FF', '#0062FF', 'star'], ['#FFD23D', '#FF7A00', 'tri'], ['#7CFF4D', '#00A86B', 'diamond'],
+      ['#FF4DD8', '#7A2BFF', 'ring'], ['#FF5A36', '#C8102E', 'bars'], ['#3DFFD9', '#00897B', 'circle'], ['#FFB800', '#E8008A', 'star']];
+    function placeholder(x, y, s, k) {
+      const [a, b, shape] = ph[k];
+      const g = ctx.createLinearGradient(x, y, x + s, y + s); g.addColorStop(0, a); g.addColorStop(1, b);
+      ctx.fillStyle = g; ctx.fillRect(x, y, s, s);
+      ctx.fillStyle = 'rgba(255,255,255,0.92)'; ctx.strokeStyle = 'rgba(255,255,255,0.92)'; ctx.lineWidth = s * 0.08;
+      const c = s / 2;
+      ctx.beginPath();
+      if (shape === 'circle') { ctx.arc(x + c, y + c, s * 0.24, 0, Math.PI * 2); ctx.fill(); }
+      else if (shape === 'ring') { ctx.arc(x + c, y + c, s * 0.24, 0, Math.PI * 2); ctx.stroke(); }
+      else if (shape === 'tri') { ctx.moveTo(x + c, y + s * 0.24); ctx.lineTo(x + s * 0.76, y + s * 0.74); ctx.lineTo(x + s * 0.24, y + s * 0.74); ctx.fill(); }
+      else if (shape === 'diamond') { ctx.moveTo(x + c, y + s * 0.2); ctx.lineTo(x + s * 0.8, y + c); ctx.lineTo(x + c, y + s * 0.8); ctx.lineTo(x + s * 0.2, y + c); ctx.fill(); }
+      else if (shape === 'bars') { [0.28, 0.46, 0.64].forEach((f, i) => ctx.fillRect(x + s * f, y + s * (0.6 - i * 0.12), s * 0.12, s * (0.16 + i * 0.12))); }
+      else { for (let i = 0; i < 10; i++) { const ang = -Math.PI / 2 + i * Math.PI / 5, rad = i % 2 ? s * 0.11 : s * 0.27; ctx.lineTo(x + c + Math.cos(ang) * rad, y + c + Math.sin(ang) * rad); } ctx.fill(); }
+    }
+    // каталог 6×2: концепты стоят вразброс
+    const order = ['p0', 'c1', 'p1', 'p2', 'c3', 'p3', 'p4', 'p5', 'c2', 'p6', 'p7', 'c4'];
+    function catalog(x0, y0, dark) {
+      const cardW = 150, cardH = 178, gap = 18, icon = 96, cols = 6;
+      const bw = cols * cardW + (cols - 1) * gap + 40, bh = 2 * cardH + gap + 40;
+      ctx.fillStyle = dark ? '#16181D' : '#FFFFFF';
+      rr(ctx, x0, y0, bw, bh, 22); ctx.fill();
+      order.forEach((id, k) => {
+        const cx = x0 + 20 + (k % cols) * (cardW + gap), cy = y0 + 20 + ((k / cols) | 0) * (cardH + gap);
+        const ix = cx + (cardW - icon) / 2, iy = cy + 12;
+        ctx.save();
+        rr(ctx, ix, iy, icon, icon, icon * 0.22); ctx.clip();
+        if (id[0] === 'c') { ctx.translate(ix, iy); iconConcept(ctx, icon, +id[1]); }
+        else placeholder(ix, iy, icon, +id[1]);
+        ctx.restore();
+        // «название» и «рейтинг» — серые полоски, как подписи в витрине
+        ctx.fillStyle = dark ? '#3A3E47' : '#E3E5EA';
+        rr(ctx, cx + 22, iy + icon + 14, cardW - 44, 12, 6); ctx.fill();
+        rr(ctx, cx + 40, iy + icon + 34, cardW - 80, 10, 5); ctx.fill();
+        if (id[0] === 'c') {
+          ctx.fillStyle = dark ? '#FFFFFF' : '#1D2230';
+          ctx.font = `800 15px ${FONT}`; ctx.textAlign = 'center';
+          ctx.fillText(id[1], cx + cardW / 2, iy + icon + 66);
+          ctx.textAlign = 'left';
+        }
+      });
+      return { bw, bh };
+    }
+    const c1 = catalog(pad, 140, false);
+    catalog(pad + c1.bw + 32, 140, true);
+    // каждый концепт: 512 px, под ним 64 и 48 px — всё в натуральную величину
+    const y1 = 140 + c1.bh + 64;
+    text('Каждый концепт: 512 px, под ним 64 и 48 px — в натуральную величину', pad, y1 - 14, 20, 500, '#5A6070');
+    for (let n = 1; n <= 4; n++) {
+      const x = pad + (n - 1) * (512 + 32), big = 512, yb = y1 + 46;
+      text(`${n} — ${CONCEPT_NAMES[n]}`, x, y1 + 30, 28);
+      ctx.save(); rr(ctx, x, yb, big, big, big * 0.2); ctx.clip(); ctx.translate(x, yb); iconConcept(ctx, big, n); ctx.restore();
+      const ys = yb + big + 24;
+      ctx.save(); rr(ctx, x, ys, 64, 64, 14); ctx.clip(); ctx.translate(x, ys); iconConcept(ctx, 64, n); ctx.restore();
+      ctx.save(); rr(ctx, x + 88, ys + 16, 48, 48, 11); ctx.clip(); ctx.translate(x + 88, ys + 16); iconConcept(ctx, 48, n); ctx.restore();
+      // те же 64 и 48 на тёмной подложке
+      ctx.fillStyle = '#16181D'; rr(ctx, x + 160, ys - 8, 176, 80, 16); ctx.fill();
+      ctx.save(); rr(ctx, x + 172, ys, 64, 64, 14); ctx.clip(); ctx.translate(x + 172, ys); iconConcept(ctx, 64, n); ctx.restore();
+      ctx.save(); rr(ctx, x + 256, ys + 16, 48, 48, 11); ctx.clip(); ctx.translate(x + 256, ys + 16); iconConcept(ctx, 48, n); ctx.restore();
+    }
+    void H;
+  }
+  conceptSheet.size = [2240, 1330];
+
+  // ---------------------------------------------------------------- эндкард ролика
+  // t — секунды с начала эндкарда. Ни одного неподвижного кадра: плитки игры плывут
+  // по направлению своих стрелок, вся сцена медленно наезжает. iconImg — готовая иконка (canvas).
+  const ease = { out: q => 1 - Math.pow(1 - q, 3), back: q => { const c = 1.9; return 1 + (c + 1) * Math.pow(q - 1, 3) + c * Math.pow(q - 1, 2); } };
+  const seg = (v, a, b) => clamp((v - a) / (b - a), 0, 1);
+  function endcard(ctx, w, h, t, lang, iconImg) {
+    const T = TEXT[lang] || TEXT.en;
+    const m = Math.min(w, h), land = w > h;
+    const g = ctx.createLinearGradient(0, 0, w * 0.4, h);
+    g.addColorStop(0, '#EAF3FC'); g.addColorStop(1, '#B3CDEB');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+    const ix = land ? w * 0.3 : w / 2, iy = land ? h * 0.5 : h * 0.3;
+    const rg = ctx.createRadialGradient(ix, iy, 0, ix, iy, m * 0.75);
+    rg.addColorStop(0, 'rgba(255, 255, 255, 0.85)'); rg.addColorStop(1, 'rgba(255, 255, 255, 0)');
+    ctx.fillStyle = rg; ctx.fillRect(0, 0, w, h);
+    // плывущие плитки (детерминированно)
+    const r = rng(29);
+    for (let k = 0; k < 16; k++) {
+      const s = m * (0.055 + r() * 0.06), dir = (r() * 4) | 0, [dx, dy] = DIRS[dir];
+      const sp = m * (0.05 + r() * 0.05), a = 0.2 + r() * 0.16;
+      const span = (dx ? w : h) + s * 2;
+      let x = r() * w, y = r() * h;
+      if (dx) x = ((x + dx * sp * t) % span + span) % span - s; else y = ((y + dy * sp * t) % span + span) % span - s;
+      R.drawTile(ctx, x, y, s, dir, 1, 1, a, 0, false);
+    }
+    const z = 1 + 0.035 * t;
+    ctx.save();
+    ctx.translate(w / 2, h / 2); ctx.scale(z, z); ctx.translate(-w / 2, -h / 2);
+    // иконка: выпрыгивает с отскоком
+    const pi = seg(t, 0.05, 0.6);
+    if (pi > 0 && iconImg) {
+      const S = (land ? h * 0.42 : w * 0.5) * (0.7 + 0.3 * ease.back(pi));
+      ctx.save();
+      ctx.shadowColor = 'rgba(40, 75, 120, 0.35)'; ctx.shadowBlur = m * 0.05; ctx.shadowOffsetY = m * 0.018;
+      ctx.globalAlpha = Math.min(1, pi * 2);
+      ctx.drawImage(iconImg, ix - S / 2, iy - S / 2, S, S);
+      ctx.restore();
+    }
+    // название и вопрос: въезжают снизу
+    const box = land ? { x: w * 0.5, y: h * 0.2, w: w * 0.44, h: h * 0.4 } : { x: w * 0.07, y: h * 0.5, w: w * 0.86, h: h * 0.2 };
+    const sm = q => q * q * (3 - 2 * q);
+    const pt = sm(seg(t, 0.2, 0.75)), pl = sm(seg(t, 0.36, 0.9));
+    ctx.save();
+    ctx.globalAlpha = pt; ctx.translate(0, (1 - pt) * m * 0.05);
+    const tt = title(ctx, T.title, box, { color: COL.ink, shadow: 'rgba(255, 255, 255, 0.85)', align: land ? 'left' : 'center', maxPx: m * (land ? 0.2 : 0.17) });
+    ctx.restore();
+    const hookPx = Math.round(m * (land ? 0.06 : 0.058));
+    ctx.save();
+    ctx.globalAlpha = pl; ctx.translate(0, (1 - pl) * m * 0.05);
+    label(ctx, T.A, land ? box.x : w / 2, tt.bottom + m * 0.045, land ? box.w : w * 0.88, hookPx,
+      { bg: COL.ink, color: '#FFFFFF', shadow: 'rgba(60, 40, 20, 0.25)', align: land ? 'left' : 'center' });
+    ctx.restore();
+    ctx.restore();
+  }
+
+  window.PromoArt = { cover, icon, levelState, layout, TEXT, iconConcept, conceptSheet, CONCEPT_NAMES, vtile, endcard };
 })();

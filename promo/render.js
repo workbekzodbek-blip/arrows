@@ -95,6 +95,8 @@ async function drawPng(page, w, h, call) {
     c.width = w; c.height = h;
     const ctx = c.getContext('2d');
     if (call.kind === 'cover') PromoArt.cover(ctx, w, h, call.variant, call.lang, call.over);
+    else if (call.kind === 'concept') PromoArt.iconConcept(ctx, w, call.n);
+    else if (call.kind === 'sheet') PromoArt.conceptSheet(ctx, w, h);
     else PromoArt.icon(ctx, w, call.maskable, call.design);
     return c.toDataURL('image/png');
   }, { w, h, call });
@@ -110,8 +112,8 @@ function save(file, buf) {
 // ---------------------------------------------------------------- захват настоящей игры
 // Страница игры с виртуальными часами (src/vclock.js) и «режиссёром» (src/director.js).
 // Размер кадра w×h в пикселях = CSS-вьюпорт w/2 × h/2 при плотности 2 (как у телефона).
-async function capturePage(browser, base, lang, w, h) {
-  const dpr = Math.min(w, h) >= 720 ? 2 : 1;
+async function capturePage(browser, base, lang, w, h, dprOverride) {
+  const dpr = dprOverride || (Math.min(w, h) >= 720 ? 2 : 1);
   const ctx = await browser.newContext({ viewport: { width: Math.round(w / dpr), height: Math.round(h / dpr) }, deviceScaleFactor: dpr });
   await ctx.addInitScript({ path: path.join(__dirname, 'src', 'vclock.js') });
   const page = await ctx.newPage();
@@ -161,25 +163,160 @@ async function renderScreenshots(browser, base, only) {
 }
 
 // ---------------------------------------------------------------- видео
+// Ролик 15 с — один дубль настоящей игры, без склеек:
+//   0–2 с   хук: честная позиция «свободна ровно одна стрелка» крупным планом + вопрос зрителю;
+//   2–3.5 с напряжение: тап мимо → тряска, красная вспышка, минус сердце; тап по верной → вылетает;
+//   3.4–11.3 с очистка: каждая стрелка вылетает по-настоящему, темп растёт, каскады;
+//   11.8 с  последняя стрелка в slow-motion → победа, звёзды (ускоренно);
+//   13.45 с эндкард: иконка, название, «Сможешь очистить поле?».
 const VIDEO_SIZES = [[1920, 1080], [1080, 1920]];
+const VIDEO_CSS_SHORT = 432;                            // короткая сторона кадра в CSS-пикселях (1080 / 2.5)
+const TRAILER = {
+  level: 773,             // уровень хука: максимум «плотности» среди позиций с ровно одной свободной стрелкой (см. hookState)
+  duration: 15,
+  text: {
+    ru: { hook1: 'Только один ход верный.', hook2: 'Какой?' },
+    en: { hook1: 'Only one move works.', hook2: 'Which one?' }
+  },
+  t: { wrong: 2.0, key: 3.0, payoff: 3.42, follow: 3.0, hookOut: 3.12, clearEnd: 11.2, final: 11.72, endIn: 13.5 },
+  // скорость игрового времени по времени ролика: разгон к концу, slow-motion последней стрелки,
+  // звёзды победы — ускоренно; между точками — плавно
+  speed: [[0, 1], [7.4, 1], [10.6, 1.25], [11.4, 1.25], [11.68, 0.3], [12.24, 0.3], [12.4, 1.3], [13.5, 1.3], [13.7, 1]],
+  endWipe: 0.45,
+  // ритм очистки: интервал между «долями» iv0 → iv1 (масштаб подбирается под t.clearEnd),
+  // каскады: доля прогресса, с которой на долю приходится 2, 3, 4 стрелки; шаг внутри каскада
+  rhythm: { iv0: 0.42, iv1: 0.16, curve: 1, g: [0.5, 0.85, 1.01], stagger: 0.075 },
+  camPad: 0.22, pushIn: 0.06, camMinCells: 3.3, camTau: { zoom: 0.6, pan: 0.45 },
+  follow: { push: 0.08, lean: 0.28 },        // очистка: наезд и «наклон» камеры к месту ходов
+  // композиция в CSS-пикселях (кадр 432×768 и 768×432; HUD игры сверху / слева)
+  layout: {
+    port: { hook: { x: 16, y: 70, w: 400, l1: 27, l2: 48 },
+      boxHook: { x: 8, y: 172, w: 416, h: 588 }, boxPlay: { x: 8, y: 70, w: 416, h: 690 } },
+    land: { panel: 290, hook: { x: 16, y: 132, w: 258, l1: 30, l2: 56 },
+      boxHook: { x: 292, y: 8, w: 468, h: 416 }, boxPlay: { x: 150, y: 8, w: 610, h: 416 } }
+  }
+};
 
-// Монтажный лист ролика (мс от начала). Все ходы — настоящие тапы по стрелкам
-// в порядке решения уровня; между сценами — склейки (новый уровень появляется волной).
-function videoPlan() {
-  const A = [];
-  // 0–2.5 с — хук: каскад на большом круглом поле (уровень 150); к первому кадру он уже идёт
-  A.push({ t: -700, type: 'start', level: 150, clear: 12, skipAppear: true });
-  for (let t = -650; t <= 2420; t += 45) A.push({ t, type: 'tap' });
-  // 2.5–5.7 с — простые ходы: уровень 1, спокойные тапы с отметкой касания
-  A.push({ t: 2500, type: 'start', level: 1 });
-  for (const t of [3250, 3750, 4250, 4750, 5200]) A.push({ t, type: 'tap', ripple: true });
-  // 5.75–9.3 с — насыщенное поле: «сердце» 118, волна появления, тапы с ускорением
-  A.push({ t: 5750, type: 'start', level: 118 });
-  for (let t = 6950, gap = 260; t < 9300; t += gap, gap = Math.max(120, gap - 15)) A.push({ t, type: 'tap' });
-  // 9.4–12 с — очистка: то же поле ближе к концу, финальный каскад → победа (≈12.15 с) → звёзды
-  A.push({ t: 9400, type: 'start', level: 118, clear: 70 - 16, skipAppear: true });
-  for (let k = 0; k < 16; k++) A.push({ t: 9600 + k * 130, type: 'tap' });
-  return { actions: A, from: -800, duration: 15500 };
+// Честная позиция хука. Состояние, где свободна ровно одна стрелка k, — это ровно множество
+// стрелок, которые (транзитивно) ждут k: всё остальное убирается по порядку решения уровня,
+// а внутри этого множества свободна только k. Берём k с самым большим множеством и проверяем симуляцией.
+function hookState(level) {
+  const { LevelGenerator, Board } = require(path.join(ROOT, 'game.js'));
+  const DIRS = [[0, -1], [1, 0], [0, 1], [-1, 0]];
+  const d = LevelGenerator.generate(level);
+  const N = d.grid.length;
+  const waits = Array.from({ length: N }, () => []);     // k → стрелки, у которых k на пути
+  for (let j = 0; j < N; j++) {
+    if (d.grid[j] < 0) continue;
+    const [dx, dy] = DIRS[d.grid[j]];
+    for (let c = j % d.cols + dx, r = ((j / d.cols) | 0) + dy; c >= 0 && c < d.cols && r >= 0 && r < d.rows; c += dx, r += dy) {
+      if (d.grid[r * d.cols + c] >= 0) waits[r * d.cols + c].push(j);
+    }
+  }
+  let best = null;
+  for (let k = 0; k < N; k++) {
+    if (d.grid[k] < 0) continue;
+    const S = new Set([k]), st = [k];
+    while (st.length) for (const j of waits[st.pop()]) if (!S.has(j)) { S.add(j); st.push(j); }
+    if (!best || S.size > best.S.size) best = { k, S };
+  }
+  const clear = d.solution.filter(i => !best.S.has(i));
+  const b = new Board(d);
+  for (const i of clear) { if (!b.canRemove(i)) throw new Error('hookState: порядок нарушен'); b.remove(i); }
+  const free = b.removable();
+  if (free.length !== 1 || free[0] !== best.k) throw new Error('hookState: свободна не ровно одна стрелка');
+  // неверный ход — «соблазнительная» стрелка: упирается прямо в ключевую, а до неё больше всего пустых клеток
+  const gap = i => { let n = 0; const [dx, dy] = DIRS[b.grid[i]];
+    for (let c = i % b.cols + dx, r = ((i / b.cols) | 0) + dy; c >= 0 && c < b.cols && r >= 0 && r < b.rows && b.grid[r * b.cols + c] < 0; c += dx, r += dy) n++;
+    return n; };
+  const wrong = [...best.S].filter(i => i !== best.k && b.firstBlocker(i) === best.k).sort((p, q) => gap(q) - gap(p))[0];
+  let c0 = 99, r0 = 99, c1 = -1, r1 = -1;
+  for (const i of best.S) { const c = i % d.cols, r = (i / d.cols) | 0; c0 = Math.min(c0, c); c1 = Math.max(c1, c); r0 = Math.min(r0, r); r1 = Math.max(r1, r); }
+  return { d, b, Board, key: best.k, S: best.S, clear, wrong, box: [c0, r0, c1, r1] };
+}
+
+// Расписание очистки: «доли» с ускорением (интервал iv0 → iv1), на доле — каскад из g стрелок
+// с шагом stagger. В каскад берём стрелки одного направления рядом друг с другом и «домино»
+// (стрелка, стоявшая прямо за только что улетевшей). Последней остаётся стрелка, которая
+// никому не мешает, — её ход отдельно, в slow-motion.
+function clearSchedule(h, o) {
+  const b = Object.assign(Object.create(h.Board.prototype), h.b, { grid: Int8Array.from(h.b.grid) });
+  b.remove(h.key);
+  const rc = i => [i % b.cols, (i / b.cols) | 0];
+  const depth = new Map();
+  { const t = Object.assign(Object.create(h.Board.prototype), b, { grid: Int8Array.from(b.grid) });
+    for (let L = 0; t.remaining; L++) { const f = t.removable(); f.forEach(i => depth.set(i, L)); f.forEach(i => t.remove(i)); } }
+  const maxD = Math.max(...depth.values());
+  const final = [...depth].find(([, dd]) => dd === maxD)[0];
+  const taps = [];
+  let t = o.t0, ref = rc(h.wrong), refDir = b.grid[h.wrong], first = true;
+  while (b.remaining > 1) {
+    const u = Math.min(1, (t - o.t0) / (o.t1 - o.t0));
+    const g = first ? 1 : u < o.g[0] ? 1 : u < o.g[1] ? 2 : u < o.g[2] ? 3 : 4;
+    const grp = [];
+    for (let s = 0; s < g && b.remaining > 1; s++) {
+      let free = b.removable().filter(i => i !== final);
+      if (!free.length) break;
+      if (first) free = [h.wrong];                            // первый ход после ключевой — та, что была «мимо»
+      const prev = grp.length ? grp[grp.length - 1] : null;
+      const score = i => {
+        const [c, r] = rc(i), p = prev != null ? rc(prev) : ref;
+        let sc = Math.hypot(c - p[0], r - p[1]);
+        if (prev != null && b.grid[i] === b.grid[prev]) sc -= (c === p[0] || r === p[1]) ? 4 : 2.5;
+        if (prev == null && b.grid[i] === refDir) sc -= 0.8;
+        return sc;
+      };
+      free.sort((p, q) => score(p) - score(q) || p - q);
+      const i = free[0];
+      grp.push(i);
+      taps.push({ v: +(t + s * o.stagger).toFixed(3), i, inGroup: s, u });
+      b.remove(i);
+      first = false;
+    }
+    ref = rc(grp[grp.length - 1]); refDir = b.grid[grp[0]];
+    t += o.iv0 + (o.iv1 - o.iv0) * Math.pow(u, o.curve) + (grp.length - 1) * o.stagger;
+  }
+  return { taps, final };
+}
+
+function trailerPlan() {
+  const P = JSON.parse(JSON.stringify(TRAILER));
+  const h = hookState(P.level);
+  P.key = h.key; P.wrong = h.wrong; P.clear = h.clear; P.hookBox = h.box;
+  // темп подбираем так, чтобы обычные ходы закончились к t.clearEnd
+  const base = Object.assign({ t0: P.t.payoff, t1: P.t.clearEnd }, P.rhythm);
+  let lo = 0.4, hi = 3, sch = null;
+  for (let it = 0; it < 40; it++) {
+    const m = (lo + hi) / 2;
+    sch = clearSchedule(h, Object.assign({}, base, { iv0: base.iv0 * m, iv1: base.iv1 * m }));
+    if (sch.taps[sch.taps.length - 1].v > P.t.clearEnd) hi = m; else lo = m;
+    P.tempo = { iv0: +(base.iv0 * m).toFixed(3), iv1: +(base.iv1 * m).toFixed(3) };
+  }
+  const ev = [];
+  ev.push({ v: P.t.wrong, type: 'tap', i: h.wrong });
+  ev.push({ v: P.t.key, type: 'tap', i: h.key, pitch: 1 });
+  for (const x of sch.taps) ev.push({ v: x.v, type: 'tap', i: x.i, pitch: +(1 + 0.42 * x.u).toFixed(3), gain: x.inGroup ? 0.82 : 1 });
+  ev.push({ v: P.t.final, type: 'tap', i: sch.final, slow: true });
+  ev.push({ v: P.t.endIn + 0.2, type: 'sound', name: 'click', pitch: 1 });
+  P.events = ev;
+  P.final = sch.final;
+  // палец: появляется, «думает» над соседней стрелкой, жмёт мимо, потом верно, и ведёт первые ходы
+  const cols = h.d.cols, ctr = i => [i % cols + 0.5, ((i / cols) | 0) + 0.5];
+  const w = ctr(h.wrong);
+  const decoy = [...h.S].filter(i => i !== h.key && i !== h.wrong)
+    .sort((p, q) => Math.hypot(ctr(p)[0] - w[0] + 0.01, ctr(p)[1] - w[1]) - Math.hypot(ctr(q)[0] - w[0] + 0.01, ctr(q)[1] - w[1]))[0];
+  const path = [
+    { v: 1.0, pt: [w[0] - 2.2, w[1] + 2.6] },
+    { v: 1.42, pt: ctr(decoy) },
+    { v: 1.6, pt: ctr(decoy) },
+    { v: P.t.wrong, pt: w, tap: true },
+    { v: P.t.wrong + 0.42, pt: [w[0] - 0.15, w[1] + 0.35] },
+    { v: P.t.key, pt: ctr(h.key), tap: true }
+  ];
+  const lead = sch.taps.slice(0, 5);
+  lead.forEach(x => path.push({ v: x.v, pt: ctr(x.i), tap: true }));
+  P.finger = { from: 1.0, to: lead[lead.length - 1].v + 0.12, path };
+  return P;
 }
 
 function ffmpeg(args, opts) {
@@ -190,44 +327,42 @@ const waitExit = proc => new Promise((res, rej) => proc.on('close', code => (cod
 async function renderVideo(browser, base, lang, w, h, file, fps) {
   fps = fps || 60;
   const t0 = Date.now();
-  const page = await capturePage(browser, base, lang, w, h);
-  const plan = videoPlan();
-  await page.evaluate(p => __D.load(p.actions, p.from), plan);
-  // пре-ролл: каскад начинается до первого кадра
-  for (let t = plan.from + 1000 / fps; t < 0; t += 1000 / fps) {
-    if (await page.evaluate(t => __D.advanceTo(t), t)) await settle(page);
-  }
-  await page.evaluate(() => { __D.advanceTo(0); __D.v0 = __V.t; });
+  const plan = trailerPlan();
+  const dpr = Math.min(w, h) / VIDEO_CSS_SHORT;
+  const page = await capturePage(browser, base, lang, w, h, dpr);
+  await page.addScriptTag({ path: path.join(__dirname, 'src', 'art.js') });
+  await page.addScriptTag({ path: path.join(__dirname, 'src', 'trailer.js') });
+  await page.evaluate(() => Promise.all(['800 40px Inter', '900 40px Inter'].map(f => document.fonts.load(f))).catch(() => {}));
+  await page.evaluate(({ plan, lang }) => __T.setup(plan, lang), { plan, lang });
   await settle(page);
+  const log = await page.evaluate(() => __T.ready());
+  await settle(page);
+  if (lang === LANGS[0] && w > h) log.forEach(l => console.log('  ·', l));
 
   fs.mkdirSync(path.dirname(file), { recursive: true });
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'arrows-video-'));
   const vOnly = path.join(tmp, 'video.mp4'), wavFile = path.join(tmp, 'audio.wav');
   const enc = ffmpeg(['-f', 'image2pipe', '-framerate', String(fps), '-c:v', 'png', '-i', '-',
     '-c:v', 'libx264', '-preset', 'slow', '-crf', '17', '-pix_fmt', 'yuv420p', '-profile:v', 'high', '-an', vOnly]);
-  const frames = Math.round(plan.duration / 1000 * fps);
+  const frames = Math.round(plan.duration * fps);
+  const states = {};
   for (let f = 0; f < frames; f++) {
-    if (await page.evaluate(t => __D.advanceTo(t), f * 1000 / fps)) await settle(page);
+    const st = await page.evaluate(v => __T.frame(v), f / fps);
+    if (!states[st]) states[st] = (f / fps).toFixed(2);
     const png = await page.screenshot({ type: 'png' });
     if (!enc.stdin.write(png)) await new Promise(r => enc.stdin.once('drain', r));
   }
   enc.stdin.end();
   await waitExit(enc);
 
-  // звук: события игры (свисты в каскаде — не чаще раза в 110 мс), музыка игры громче, чем в игре
-  const events = await page.evaluate(() => __V.sounds.map(s => ({ name: s.name, t: (s.t - __D.v0) / 1000 })));
-  let last = -1;
-  const thin = events.filter(e => {
-    if (e.name !== 'whoosh') return true;
-    if (e.t - last < 0.11) return false;
-    last = e.t; return true;
-  });
-  const dur = plan.duration / 1000;
-  const audio = await page.evaluate(({ ev, dur }) => __D.renderAudio(ev, dur, 0.06, 0.7), { ev: thin, dur });   // музыка тише звуков, как в игре
-  fs.writeFileSync(wavFile, Buffer.from(audio.wav, 'base64'));
+  // звук: события игры по времени ролика + музыка игры (тише звуков)
+  const events = await page.evaluate(() => __T.sounds);
+  // музыка — на игровом уровне громкости (AudioManager.MUSIC_VOLUME), звуки — как в игре (0.7)
+  const wav = await page.evaluate(({ ev, dur }) => __T.renderAudio(ev, dur, ArrowsGame.AudioManager.MUSIC_VOLUME, 0.7), { ev: events, dur: plan.duration });
+  fs.writeFileSync(wavFile, Buffer.from(wav, 'base64'));
   await page.context().close();
 
-  // громкость: двухпроходная линейная нормализация до −16 LUFS (сохраняет соотношение звуков и музыки)
+  // громкость: двухпроходная линейная нормализация до −16 LUFS (соотношение звуков и музыки сохраняется)
   const meas = await new Promise((res, rej) => {
     const pr = spawn('ffmpeg', ['-hide_banner', '-nostats', '-i', wavFile, '-af', 'loudnorm=I=-16:TP=-1.5:LRA=20:print_format=json', '-f', 'null', '-']);
     let err = ''; pr.stderr.on('data', d => { err += d; });
@@ -235,14 +370,16 @@ async function renderVideo(browser, base, lang, w, h, file, fps) {
   });
   const ln = `loudnorm=I=-16:TP=-1.5:LRA=20:measured_I=${meas.input_i}:measured_TP=${meas.input_tp}` +
     `:measured_LRA=${meas.input_lra}:measured_thresh=${meas.input_thresh}:offset=${meas.target_offset}:linear=true`;
+  const dur = plan.duration;
   const mux = ffmpeg(['-i', vOnly, '-i', wavFile, '-map', '0:v', '-map', '1:a', '-c:v', 'copy',
-    '-af', `${ln},afade=t=out:st=${(dur - 0.7).toFixed(2)}:d=0.7`,
+    '-af', `${ln},afade=t=out:st=${(dur - 0.5).toFixed(2)}:d=0.5`,
     '-c:a', 'aac', '-b:a', '192k', '-ar', '48000', '-movflags', '+faststart', '-shortest', file]);
   await waitExit(mux);
-  if (process.env.PROMO_KEEP) console.log('  (временные файлы оставлены:', tmp + ')', JSON.stringify(thin.slice(0, 6)), '…', thin.length);
+  if (process.env.PROMO_KEEP) console.log('  (временные файлы оставлены:', tmp + ')');
   else fs.rmSync(tmp, { recursive: true, force: true });
   const mb = fs.statSync(file).size / 1048576;
-  console.log('  ✓', path.relative(OUT, file), `(${mb.toFixed(1)} MB, ${frames} кадров, ${thin.length} звуков, ${((Date.now() - t0) / 1000).toFixed(0)} с)`);
+  console.log('  ✓', path.relative(OUT, file), `(${mb.toFixed(1)} MB, ${frames} кадров, ${events.length} звуков, ` +
+    `победа ${states.won || '—'} с, ${((Date.now() - t0) / 1000).toFixed(0)} с)`);
 }
 
 async function renderVideos(browser, base) {
@@ -251,12 +388,128 @@ async function renderVideos(browser, base) {
   }
 }
 
+// ---------------------------------------------------------------- проверка видео
+// 1) Склейки. Кадры уменьшаются до 160×90 (серые) и бьются на блоки 8×8. Блок «изменился»,
+//    если его нельзя найти в соседнем кадре со сдвигом до ±10 пикселей (≈ ±120 px в кадре 1920;
+//    средняя разница > 12);
+//    сравнение в обе стороны — ловится и появившееся, и пропавшее содержимое. Движение
+//    (полёт стрелок, камера) так объясняется, а склейка — нет. Склейка: изменилось ≥ 3 % блоков
+//    и втрое больше, чем в соседних кадрах. Проверено на прошлой версии ролика: обе её склейки
+//    дают 7,7–16 % блоков, а быстрые полёты и камера нового ролика — не больше 2,3 %.
+// 2) Статика: подряд идущие кадры (¼ разрешения) без заметного изменения
+//    (меньше 24 пикселей с |Δ| ≥ 3) — не дольше 0,7 с.
+// 3) Контактный лист: кадр каждые 0,5 с с отметкой времени.
+function probe(file) {
+  const out = execFileSync('ffprobe', ['-v', 'error', '-select_streams', 'v:0', '-show_entries', 'stream=width,height,r_frame_rate,nb_frames', '-of', 'json', file]);
+  const s = JSON.parse(out).streams[0];
+  const [a, b] = s.r_frame_rate.split('/').map(Number);
+  return { w: s.width, h: s.height, fps: a / b, frames: +s.nb_frames };
+}
+function grayFrames(file, w, h) {
+  const buf = execFileSync('ffmpeg', ['-v', 'error', '-i', file, '-vf', `scale=${w}:${h}:flags=area,format=gray`, '-f', 'rawvideo', '-'], { maxBuffer: 1 << 30 });
+  const n = Math.floor(buf.length / (w * h));
+  return { n, at: k => buf.subarray(k * w * h, (k + 1) * w * h) };
+}
+function changedBlocks(a, b, w, h, R, thr) {
+  let ch = 0, tot = 0;
+  const lim = thr * 64;
+  for (let by = 0; by + 8 <= h; by += 8) for (let bx = 0; bx + 8 <= w; bx += 8) {
+    tot++;
+    let best = Infinity;
+    for (let r = 0; r <= R && best > lim; r++) {          // от малых сдвигов к большим, пока блок не найден
+      for (let dy = -r; dy <= r && best > lim; dy++) for (let dx = -r; dx <= r && best > lim; dx++) {
+        if (Math.max(Math.abs(dx), Math.abs(dy)) !== r) continue;
+        if (bx + dx < 0 || by + dy < 0 || bx + dx + 8 > w || by + dy + 8 > h) continue;
+        let sad = 0;
+        for (let y = 0; y < 8 && sad < best; y++) {
+          const ra = (by + dy + y) * w + bx + dx, rb = (by + y) * w + bx;
+          for (let x = 0; x < 8; x++) sad += Math.abs(a[ra + x] - b[rb + x]);
+        }
+        if (sad < best) best = sad;
+      }
+    }
+    if (best > lim) ch++;
+  }
+  return ch / tot;
+}
+function checkVideo(file, sheetFile) {
+  const p = probe(file);
+  const land = p.w > p.h;
+  const [sw, sh] = land ? [160, 90] : [90, 160];
+  const small = grayFrames(file, sw, sh);
+  const ch = [0];
+  // в обе стороны: появившееся (нет в прошлом кадре) и пропавшее (нет в новом)
+  for (let k = 1; k < small.n; k++) {
+    const a = small.at(k - 1), b = small.at(k);
+    ch.push(Math.max(changedBlocks(a, b, sw, sh, 10, 12), changedBlocks(b, a, sw, sh, 10, 12)));
+  }
+  const jumps = [];
+  let maxC = 0, maxAt = 0;
+  for (let k = 1; k < ch.length; k++) {
+    const near = [];
+    for (let j = Math.max(1, k - 15); j <= Math.min(ch.length - 1, k + 15); j++) if (j !== k) near.push(ch[j]);
+    near.sort((x, y) => x - y);
+    const med = near.length ? near[near.length >> 1] : 0;
+    if (ch[k] > maxC) { maxC = ch[k]; maxAt = k / p.fps; }
+    if (ch[k] >= 0.03 && ch[k] > 3 * med + 0.008) jumps.push({ t: +(k / p.fps).toFixed(2), blocks: +(ch[k] * 100).toFixed(1) });
+  }
+  const [qw, qh] = [Math.round(p.w / 4), Math.round(p.h / 4)];
+  const q = grayFrames(file, qw, qh);
+  const statics = [];
+  let run = 0, longest = 0, longestAt = 0;
+  for (let k = 1; k <= q.n; k++) {
+    let moved = 0;
+    if (k < q.n) { const a = q.at(k - 1), b = q.at(k); for (let i = 0; i < a.length && moved < 24; i++) if (Math.abs(a[i] - b[i]) >= 3) moved++; }
+    if (k < q.n && moved < 24) run++;
+    else {
+      if (run / p.fps > longest) { longest = run / p.fps; longestAt = (k - run - 1) / p.fps; }
+      if (run / p.fps > 0.7) statics.push({ from: +((k - run - 1) / p.fps).toFixed(2), dur: +(run / p.fps).toFixed(2) });
+      run = 0;
+    }
+  }
+  // контактный лист: кадр каждые 0,5 с, подпись времени
+  const font = ['/usr/share/fonts/opentype/inter/Inter-Bold.otf', '/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf'].find(f => fs.existsSync(f));
+  const tw = land ? 384 : 216, th = land ? 216 : 384, cols = land ? 6 : 10;
+  const count = Math.ceil(p.frames / p.fps / 0.5), rows = Math.ceil(count / cols);
+  const label = `drawtext=${font ? `fontfile=${font}:` : ''}text='%{eif\\:t\\:d}.%{eif\\:mod(t*10\\,10)\\:d} s':x=8:y=8:fontsize=${land ? 20 : 18}:fontcolor=white:box=1:boxcolor=black@0.6:boxborderw=5`;
+  if (sheetFile) {
+    fs.mkdirSync(path.dirname(sheetFile), { recursive: true });
+    execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', file, '-vf',
+      `select='isnan(prev_selected_t)+gte(t-prev_selected_t\\,0.499)',scale=${tw}:${th},${label},tile=${cols}x${rows}:padding=4:color=white`,
+      '-frames:v', '1', '-q:v', '3', sheetFile]);
+  }
+  const ok = !jumps.length && !statics.length;
+  return { ok, jumps, statics, maxBlocks: +(maxC * 100).toFixed(1), maxAt: +maxAt.toFixed(2), longest: +longest.toFixed(2), longestAt: +longestAt.toFixed(2) };
+}
+
+function checkVideos(files) {
+  const list = files && files.length ? files.map(f => path.resolve(f))
+    : LANGS.flatMap(lang => VIDEO_SIZES.map(([w, h]) => path.join(OUT, 'video', lang, `arrow-logic-${lang}-${w}x${h}.mp4`)));
+  const lines = [];
+  let allOk = true;
+  for (const file of list) {
+    if (!fs.existsSync(file)) continue;
+    const name = path.basename(file, '.mp4');
+    const sheet = path.join(OUT, 'video', 'check', `${name}-contact.jpg`);
+    const r = checkVideo(file, sheet);
+    allOk = allOk && r.ok;
+    const line = `${r.ok ? '✓' : '✗'} ${name}: склеек ${r.jumps.length} (макс. ${r.maxBlocks} % блоков без объяснения движением, на ${r.maxAt} с), ` +
+      `статики > 0,7 с: ${r.statics.length} (самый долгий неподвижный участок ${r.longest} с на ${r.longestAt} с)` +
+      (r.jumps.length ? '\n    склейки: ' + JSON.stringify(r.jumps.slice(0, 8)) : '') +
+      (r.statics.length ? '\n    статика: ' + JSON.stringify(r.statics) : '');
+    console.log(' ', line);
+    lines.push(line);
+  }
+  if (lines.length) fs.writeFileSync(path.join(OUT, 'video', 'check', 'report.txt'), lines.join('\n') + '\n');
+  return allOk;
+}
+
 // ---------------------------------------------------------------- архив
 function packZip() {
   const zipFile = path.join(OUT, 'promo-all.zip');
   fs.rmSync(zipFile, { force: true });
   const items = ['icons', 'covers', 'screenshots', 'video', 'descriptions.md', 'README.md'].filter(x => fs.existsSync(path.join(OUT, x)));
-  execFileSync('zip', ['-q', '-r', '-X', zipFile, ...items], { cwd: OUT });
+  execFileSync('zip', ['-q', '-r', '-X', zipFile, ...items, '-x', 'video/check/*'], { cwd: OUT });
   console.log('  ✓ promo-all.zip', `(${(fs.statSync(zipFile).size / 1048576).toFixed(1)} MB)`);
 }
 
@@ -266,6 +519,18 @@ async function renderIcons(browser, base) {
   save(path.join(OUT, 'icons', 'icon-512.png'), await drawPng(page, 512, 512, { kind: 'icon' }));
   save(path.join(OUT, 'icons', 'icon-1024.png'), await drawPng(page, 1024, 1024, { kind: 'icon' }));
   save(path.join(OUT, 'icons', 'icon-maskable-512.png'), await drawPng(page, 512, 512, { kind: 'icon', maskable: true }));
+  await page.context().close();
+}
+
+// Концепты новой иконки (основную не заменяют): 512 и 64 px + лист сравнения с макетом каталога
+async function renderConcepts(browser, base) {
+  const page = await artPage(browser, base);
+  const dir = path.join(OUT, 'icons', 'concepts');
+  for (let n = 1; n <= 4; n++) {
+    for (const s of [512, 64]) save(path.join(dir, `concept-${n}-${s}.png`), await drawPng(page, s, s, { kind: 'concept', n }));
+  }
+  const [w, h] = await page.evaluate(() => PromoArt.conceptSheet.size);
+  save(path.join(dir, 'sheet.png'), await drawPng(page, w, h, { kind: 'sheet' }));
   await page.context().close();
 }
 
@@ -282,6 +547,11 @@ async function main() {
   const { groups, opt } = parseArgs(process.argv.slice(2));
   const all = groups.length === 0;
   const want = g => all || groups.includes(g);
+  if (groups[0] === 'check') {                       // node promo/render.js check [файлы.mp4…]
+    console.log('Проверка видео');
+    if (!checkVideos(groups.slice(1))) process.exitCode = 1;
+    return;
+  }
   const srv = await serve();
   const base = `http://127.0.0.1:${srv.address().port}`;
   const browser = await chromium.launch();
@@ -300,7 +570,9 @@ async function main() {
     }
     if (groups.includes('video') && (opt.w || opt.out)) {
       const w = +opt.w || 1920, h = +opt.h || 1080, lang = opt.lang || 'ru';
-      await renderVideo(browser, base, lang, w, h, path.resolve(opt.out || `video-${lang}-${w}x${h}.mp4`), +opt.fps || 60);
+      const out = path.resolve(opt.out || `video-${lang}-${w}x${h}.mp4`);
+      await renderVideo(browser, base, lang, w, h, out, +opt.fps || 60);
+      if (!checkVideos([out])) process.exitCode = 1;
       return;
     }
     if (groups.includes('screenshot')) {
@@ -311,9 +583,13 @@ async function main() {
       return;
     }
     if (want('icons')) { console.log('Иконки'); await renderIcons(browser, base); }
+    if (want('concepts')) { console.log('Концепты иконки'); await renderConcepts(browser, base); }
     if (want('covers')) { console.log('Обложки'); await renderCovers(browser, base); }
     if (want('screenshots')) { console.log('Скриншоты'); await renderScreenshots(browser, base); }
-    if (want('video')) { console.log('Видео'); await renderVideos(browser, base); }
+    if (want('video')) {
+      console.log('Видео'); await renderVideos(browser, base);
+      console.log('Проверка видео'); if (!checkVideos()) process.exitCode = 1;
+    }
     if (want('zip')) { console.log('Архив'); packZip(); }
   } finally {
     await browser.close();
@@ -322,4 +598,4 @@ async function main() {
 }
 
 if (require.main === module) main().catch(e => { console.error(e); process.exit(1); });
-module.exports = { serve, artPage, drawPng, openGame, capturePage, settle, renderShot, renderVideo, SHOTS };
+module.exports = { serve, artPage, drawPng, openGame, capturePage, settle, renderShot, renderVideo, SHOTS, trailerPlan, hookState, checkVideo, changedBlocks, grayFrames, TRAILER };
