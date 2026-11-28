@@ -90,6 +90,8 @@
       toMenu: 'В меню',
       retry: 'Продолжить',
       adBadge: 'AD',
+      livesLabel: 'Жизни',
+      soundLabel: 'Звук',
       adRewarded: 'Реклама за награду…',
       adInterstitial: 'Реклама…',
       adTapToClose: 'Нажми, чтобы закрыть без награды',
@@ -115,6 +117,8 @@
       toMenu: 'Menu',
       retry: 'Continue',
       adBadge: 'AD',
+      livesLabel: 'Lives',
+      soundLabel: 'Sound',
       adRewarded: 'Ad for a reward…',
       adInterstitial: 'Advertisement…',
       adTapToClose: 'Tap to close without reward',
@@ -139,6 +143,7 @@
     },
     apply(root) {
       root.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = this.t(el.dataset.i18n); });
+      root.querySelectorAll('[data-i18n-aria]').forEach(el => { el.setAttribute('aria-label', this.t(el.dataset.i18nAria)); });
       document.documentElement.lang = this.code;
       document.title = this.t('title');
     }
@@ -661,6 +666,7 @@
     helpMode: false,
     hintIdx: -1,
     levelStart: 0,
+    readyAt: 0,        // момент (nowSec), когда все стрелки появились полностью
 
     init(canvas) {
       this.canvas = canvas;
@@ -702,6 +708,7 @@
       this.hintIdx = -1;
       this.helpMode = false;
       this.levelStart = t;
+      let lastAppear = 0;
       for (let i = 0; i < board.grid.length; i++) {
         const d = board.grid[i];
         if (d < 0) continue;
@@ -711,7 +718,9 @@
           appear: 0.05 + (c + r) * 0.035,
           shake: -1, flash: -1, blockFlash: -1
         });
+        lastAppear = Math.max(lastAppear, 0.05 + (c + r) * 0.035);
       }
+      this.readyAt = t + lastAppear + 0.38;   // 0.38 — длительность появления (drawStatic)
       this.computeLayout();
     },
 
@@ -952,6 +961,7 @@
 
       const bind = (el, fn) => el.addEventListener('click', e => {
         e.preventDefault();
+        el.blur();   // чтобы пробел/Enter не повторяли действие
         if (AdsManager.busy) return;   // во время рекламы ввод заблокирован
         AudioManager.unlock();
         AudioManager.click();
@@ -1072,6 +1082,7 @@
     board: null,
     errors: 0,
     timer: 0,
+    inputLockUntil: 0, // nowSec(): до этого момента тапы по полю игнорируются
 
     init() {
       SaveManager.load();
@@ -1102,6 +1113,7 @@
       const canvas = Renderer.canvas;
       canvas.addEventListener('pointerdown', e => {
         e.preventDefault();
+        if (e.button !== 0) return;   // только основная кнопка мыши / касание
         const rect = canvas.getBoundingClientRect();
         this.onTap(e.clientX - rect.left, e.clientY - rect.top);
       });
@@ -1135,7 +1147,10 @@
       UI.showGame(n);   // сначала показываем HUD/тип, чтобы размер stage был финальным
       const r = Renderer.canvas.parentElement.getBoundingClientRect();
       Renderer.resize(r.width, r.height);
-      Renderer.setBoard(this.board, nowSec());
+      const t0 = nowSec();
+      Renderer.setBoard(this.board, t0);
+      // защита от случайных тапов: пока стрелки появляются и ~300 мс после смены экрана
+      this.inputLockUntil = Math.max(Renderer.readyAt, t0 + 0.3);
       this.refreshRemovable();
       UI.updateLives(Lives.count(), false);
       this.refreshLivesTimer();
@@ -1166,6 +1181,7 @@
 
     onTap(x, y) {
       if (this.state !== 'playing' || AdsManager.busy) return;
+      if (nowSec() < this.inputLockUntil) return;
       AudioManager.unlock();
       const i = Renderer.hit(x, y);
       if (i < 0 || this.board.grid[i] < 0) return;
