@@ -51,6 +51,9 @@
       .promo-land .lives { gap: 9px; }
       .promo-land .level-label { font-size: 22px; }
       #win .card { zoom: 1.22; }
+      /* в игре экран победы нарочно быстрый (0,18 / 0,28 с); в ролике — прежние 0,3 / 0,45 с,
+         иначе автопроверка видит в появлении карточки «склейку» */
+      #win { animation-duration: 0.3s; } #win .win-card { animation-duration: 0.45s; }
       #promoFx, #promoEnd { position: fixed; left: 0; top: 0; width: 100vw; height: 100vh; pointer-events: none; }
       #promoFx { z-index: 30; }
       #promoEnd { z-index: 40; visibility: hidden; }
