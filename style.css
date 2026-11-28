@@ -255,7 +255,8 @@ button:disabled { opacity: 0.45; cursor: default; }
 .menu-card { padding-top: 34px; }
 
 .logo { width: 150px; height: auto; }
-.title { font-size: 34px; font-weight: 800; letter-spacing: 0.5px; }
+/* название в одну строку: на узких экранах шрифт чуть меньше («Логика стрелок» на 320 px) */
+.title { font-size: clamp(26px, 8.2vw, 34px); font-weight: 800; letter-spacing: 0.5px; line-height: 1.15; }
 
 .progress {
   display: flex;

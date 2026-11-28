@@ -1,5 +1,5 @@
 /*
- * «Стрелки» — прототип логической головоломки для Яндекс Игр.
+ * «Логика стрелок» / Arrow Logic — логическая головоломка для Яндекс Игр и других площадок.
  * Canvas 2D, без движков и внешних библиотек.
  *
  * Модули: CONFIG, I18N/Lang, Platform (Playgama Bridge), LevelGenerator,
@@ -86,11 +86,13 @@
   // I18N
   // ============================================================
   // Языки: ru, en, es, pt (бразильский), de, fr, it, pl, tr, ja.
+  // Название игры (title) — как в консолях площадок: ru «Логика стрелок»,
+  // остальные языки — бренд «Arrow Logic» (не переводим).
   // Переводы — короткие, «игровые», не дословные. Во французском перед ! : стоит
   // неразрывный пробел ( ), чтобы знак не переносился на новую строку.
   const I18N = {
     ru: {
-      title: 'Стрелки',
+      title: 'Логика стрелок',
       play: 'Играть',
       menuLevel: 'Уровень {n}',
       level: 'Уровень {n}',
@@ -117,7 +119,7 @@
       lastLife: 'Последняя жизнь — свободные стрелки подсвечены'
     },
     en: {
-      title: 'Arrows',
+      title: 'Arrow Logic',
       play: 'Play',
       menuLevel: 'Level {n}',
       level: 'Level {n}',
@@ -144,7 +146,7 @@
       lastLife: 'Last life — free arrows are highlighted'
     },
     es: {
-      title: 'Flechas',
+      title: 'Arrow Logic',
       play: 'Jugar',
       menuLevel: 'Nivel {n}',
       level: 'Nivel {n}',
@@ -171,7 +173,7 @@
       lastLife: '¡Última vida! Las flechas libres brillan'
     },
     pt: {
-      title: 'Setas',
+      title: 'Arrow Logic',
       play: 'Jogar',
       menuLevel: 'Nível {n}',
       level: 'Nível {n}',
@@ -198,7 +200,7 @@
       lastLife: 'Última vida! As setas livres estão brilhando'
     },
     de: {
-      title: 'Pfeile',
+      title: 'Arrow Logic',
       play: 'Spielen',
       menuLevel: 'Level {n}',
       level: 'Level {n}',
@@ -225,7 +227,7 @@
       lastLife: 'Letztes Leben! Freie Pfeile leuchten auf'
     },
     fr: {
-      title: 'Flèches',
+      title: 'Arrow Logic',
       play: 'Jouer',
       menuLevel: 'Niveau {n}',
       level: 'Niveau {n}',
@@ -252,7 +254,7 @@
       lastLife: 'Dernière vie ! Les flèches libres brillent'
     },
     it: {
-      title: 'Frecce',
+      title: 'Arrow Logic',
       play: 'Gioca',
       menuLevel: 'Livello {n}',
       level: 'Livello {n}',
@@ -279,7 +281,7 @@
       lastLife: 'Ultima vita! Le frecce libere si illuminano'
     },
     pl: {
-      title: 'Strzałki',
+      title: 'Arrow Logic',
       play: 'Graj',
       menuLevel: 'Poziom {n}',
       level: 'Poziom {n}',
@@ -306,7 +308,7 @@
       lastLife: 'Ostatnie życie! Wolne strzałki świecą'
     },
     tr: {
-      title: 'Oklar',
+      title: 'Arrow Logic',
       play: 'Oyna',
       menuLevel: 'Bölüm {n}',
       level: 'Bölüm {n}',
@@ -333,7 +335,7 @@
       lastLife: 'Son can! Serbest oklar parlıyor'
     },
     ja: {
-      title: '矢印パズル',
+      title: 'Arrow Logic',
       play: 'プレイ',
       menuLevel: 'レベル {n}',
       level: 'レベル {n}',
