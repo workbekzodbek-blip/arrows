@@ -27,6 +27,14 @@
           <span class="pill-text" data-i18n="hint"></span>
           <span class="ad-badge" data-i18n="adBadge"></span>
         </button>
+        <button id="musicBtn" class="icon-btn mute-btn music-btn" type="button" data-i18n-aria="musicLabel">
+          <svg viewBox="0 0 24 24" class="ico" aria-hidden="true">
+            <path d="M9.6 16.6V6.9l9-2.1v9.8" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/>
+            <circle cx="7.2" cy="16.9" r="2.5" fill="currentColor"/>
+            <circle cx="16.2" cy="14.7" r="2.5" fill="currentColor"/>
+            <path class="snd-off slash" d="M4.2 4.2l15.6 15.6" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/>
+          </svg>
+        </button>
         <button id="muteBtn" class="icon-btn mute-btn" type="button" data-i18n-aria="soundLabel">
           <svg viewBox="0 0 24 24" class="ico" aria-hidden="true">
             <path d="M4 9.2h3.6L12.4 5v14l-4.8-4.2H4z" fill="currentColor"/>
@@ -45,13 +53,23 @@
 
     <!-- ===== Главное меню ===== -->
     <section id="menu" class="screen hidden">  <!-- показывается после инициализации -->
-      <button id="menuMuteBtn" class="icon-btn mute-btn corner-btn" type="button" data-i18n-aria="soundLabel">
+      <div class="corner-btns">
+      <button id="menuMusicBtn" class="icon-btn mute-btn music-btn" type="button" data-i18n-aria="musicLabel">
+        <svg viewBox="0 0 24 24" class="ico" aria-hidden="true">
+          <path d="M9.6 16.6V6.9l9-2.1v9.8" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/>
+          <circle cx="7.2" cy="16.9" r="2.5" fill="currentColor"/>
+          <circle cx="16.2" cy="14.7" r="2.5" fill="currentColor"/>
+          <path class="snd-off slash" d="M4.2 4.2l15.6 15.6" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/>
+        </svg>
+      </button>
+      <button id="menuMuteBtn" class="icon-btn mute-btn" type="button" data-i18n-aria="soundLabel">
         <svg viewBox="0 0 24 24" class="ico" aria-hidden="true">
           <path d="M4 9.2h3.6L12.4 5v14l-4.8-4.2H4z" fill="currentColor"/>
           <path class="snd-on" d="M15.5 8.8a4.4 4.4 0 0 1 0 6.4M18 6.4a7.8 7.8 0 0 1 0 11.2" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
           <path class="snd-off" d="M15.6 9.4l5 5.2M20.6 9.4l-5 5.2" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
         </svg>
       </button>
+      </div>
       <div class="card menu-card">
         <svg class="logo" viewBox="0 0 120 44" aria-hidden="true">
           <g stroke="#fff" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" fill="none">

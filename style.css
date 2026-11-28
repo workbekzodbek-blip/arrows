@@ -77,7 +77,8 @@ button:disabled { opacity: 0.45; cursor: default; }
   flex: 0 0 auto;
   height: 60px;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  /* сердца по центру, пока хватает места; на узких экранах кнопки справа сдвигают их левее */
+  grid-template-columns: minmax(0, 1fr) auto minmax(max-content, 1fr);
   align-items: center;
   padding: 0 14px;
   gap: 8px;
@@ -171,6 +172,9 @@ button:disabled { opacity: 0.45; cursor: default; }
 .mute-btn .snd-off { display: none; }
 .mute-btn.muted .snd-on { display: none; }
 .mute-btn.muted .snd-off { display: inline; }
+/* музыка выключена: нота бледнее, поверх — косая черта с «вырезом» под цвет кнопки */
+.music-btn.muted circle, .music-btn.muted path:not(.slash) { opacity: 0.45; }
+.music-btn .slash { paint-order: stroke; }
 
 /* Узкие экраны: подсказка — круглая иконка, значок AD в углу */
 @media (max-width: 560px) {
@@ -190,12 +194,17 @@ button:disabled { opacity: 0.45; cursor: default; }
 }
 
 @media (max-width: 380px) {
-  .hud { padding: 0 10px; }
+  .hud { padding: 0 10px; gap: 6px; }
+  .hud-right { gap: 6px; }
+  .hud .icon-btn, .hud .pill-btn { width: 36px; height: 36px; }
+  .lives { gap: 4px; }
   .level-label { font-size: 15px; }
   .heart { width: 21px; height: 21px; }
 }
 @media (max-width: 340px) {
   .level-label { font-size: 14px; }
+  .hud { padding: 0 8px; }
+  .hud .icon-btn, .hud .pill-btn { width: 34px; height: 34px; }
 }
 
 /* ===== Поле ===== */
@@ -307,10 +316,12 @@ button:disabled { opacity: 0.45; cursor: default; }
 }
 .secondary-btn:active { transform: scale(0.97); }
 
-.corner-btn {
+.corner-btns {
   position: absolute;
   top: calc(14px + var(--safe-top));
   right: 14px;
+  display: flex;
+  gap: 8px;
 }
 
 .screen-title { font-size: 28px; font-weight: 800; }

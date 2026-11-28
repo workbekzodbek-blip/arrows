@@ -110,7 +110,8 @@
       retry: 'Продолжить',
       adBadge: 'AD',
       livesLabel: 'Жизни',
-      soundLabel: 'Звук',
+      soundLabel: 'Звуки',
+      musicLabel: 'Музыка',
       adRewarded: 'Реклама за награду…',
       adInterstitial: 'Реклама…',
       adTapToClose: 'Нажми, чтобы закрыть без награды',
@@ -137,7 +138,8 @@
       retry: 'Continue',
       adBadge: 'AD',
       livesLabel: 'Lives',
-      soundLabel: 'Sound',
+      soundLabel: 'Sounds',
+      musicLabel: 'Music',
       adRewarded: 'Ad for a reward…',
       adInterstitial: 'Advertisement…',
       adTapToClose: 'Tap to close without reward',
@@ -164,7 +166,8 @@
       retry: 'Continuar',
       adBadge: 'AD',
       livesLabel: 'Vidas',
-      soundLabel: 'Sonido',
+      soundLabel: 'Sonidos',
+      musicLabel: 'Música',
       adRewarded: 'Anuncio con recompensa…',
       adInterstitial: 'Anuncio…',
       adTapToClose: 'Toca para cerrar sin recompensa',
@@ -191,7 +194,8 @@
       retry: 'Continuar',
       adBadge: 'AD',
       livesLabel: 'Vidas',
-      soundLabel: 'Som',
+      soundLabel: 'Sons',
+      musicLabel: 'Música',
       adRewarded: 'Anúncio com recompensa…',
       adInterstitial: 'Anúncio…',
       adTapToClose: 'Toque para fechar sem recompensa',
@@ -218,7 +222,8 @@
       retry: 'Weiterspielen',
       adBadge: 'AD',
       livesLabel: 'Leben',
-      soundLabel: 'Ton',
+      soundLabel: 'Soundeffekte',
+      musicLabel: 'Musik',
       adRewarded: 'Werbung für eine Belohnung…',
       adInterstitial: 'Werbung…',
       adTapToClose: 'Tippen zum Schließen ohne Belohnung',
@@ -245,7 +250,8 @@
       retry: 'Continuer',
       adBadge: 'AD',
       livesLabel: 'Vies',
-      soundLabel: 'Son',
+      soundLabel: 'Effets sonores',
+      musicLabel: 'Musique',
       adRewarded: 'Pub avec récompense…',
       adInterstitial: 'Publicité…',
       adTapToClose: 'Touche pour fermer sans récompense',
@@ -272,7 +278,8 @@
       retry: 'Continua',
       adBadge: 'AD',
       livesLabel: 'Vite',
-      soundLabel: 'Audio',
+      soundLabel: 'Effetti sonori',
+      musicLabel: 'Musica',
       adRewarded: 'Annuncio con premio…',
       adInterstitial: 'Pubblicità…',
       adTapToClose: 'Tocca per chiudere senza premio',
@@ -299,7 +306,8 @@
       retry: 'Graj dalej',
       adBadge: 'AD',
       livesLabel: 'Życia',
-      soundLabel: 'Dźwięk',
+      soundLabel: 'Dźwięki',
+      musicLabel: 'Muzyka',
       adRewarded: 'Reklama z nagrodą…',
       adInterstitial: 'Reklama…',
       adTapToClose: 'Dotknij, aby zamknąć bez nagrody',
@@ -326,7 +334,8 @@
       retry: 'Devam et',
       adBadge: 'AD',
       livesLabel: 'Canlar',
-      soundLabel: 'Ses',
+      soundLabel: 'Ses efektleri',
+      musicLabel: 'Müzik',
       adRewarded: 'Ödüllü reklam…',
       adInterstitial: 'Reklam…',
       adTapToClose: 'Ödülsüz kapatmak için dokun',
@@ -353,7 +362,8 @@
       retry: 'つづける',
       adBadge: '広告',
       livesLabel: 'ライフ',
-      soundLabel: 'サウンド',
+      soundLabel: '効果音',
+      musicLabel: '音楽',
       adRewarded: 'リワード広告…',
       adInterstitial: '広告…',
       adTapToClose: 'タップで閉じる（報酬なし）',
@@ -684,7 +694,8 @@
   const SaveManager = {
     // lives — текущие сердца; livesTs — момент (getNow), от которого идёт
     // отсчёт следующего восстановления (0, когда сердца полные)
-    data: { level: 1, stars: {}, muted: false, lives: CONFIG.LIVES, livesTs: 0 },
+    // muted — звуки выключены, musicMuted — музыка выключена
+    data: { level: 1, stars: {}, muted: false, musicMuted: false, lives: CONFIG.LIVES, livesTs: 0 },
     async load() {
       let d = null;
       if (Platform.ready) {
@@ -702,6 +713,8 @@
         this.data.level = Math.max(1, (d.level | 0) || 1);
         this.data.stars = (d.stars && typeof d.stars === 'object') ? d.stars : {};
         this.data.muted = !!d.muted;
+        // старые сохранения: была одна кнопка звука — выключенный звук выключает и музыку
+        this.data.musicMuted = typeof d.musicMuted === 'boolean' ? d.musicMuted : !!d.muted;
         if (typeof d.lives === 'number') this.data.lives = clamp(d.lives | 0, 0, CONFIG.LIVES);
         this.data.livesTs = Math.max(0, Number(d.livesTs) || 0);
       } catch (e) { /* приватный режим / битые данные — играем с нуля */ }
@@ -731,6 +744,7 @@
       return s;
     },
     setMuted(m) { this.data.muted = !!m; this.save(); },
+    setMusicMuted(m) { this.data.musicMuted = !!m; this.save(); },
     setLives(lives, ts) { this.data.lives = lives; this.data.livesTs = ts; this.save(); }
   };
 
@@ -777,15 +791,270 @@
   };
 
   // ============================================================
+  // Music — генеративная фоновая музыка (Web Audio, без файлов).
+  // Спокойный лоу-фай/эмбиент: пэды на септаккордах, мягкий бас, редкие ноты
+  // «челесты». Все узлы создаются ОДИН раз в build(); дальше меняются только
+  // частоты и огибающие — новые узлы во время игры не появляются.
+  // Используется только из AudioManager.
+  // ============================================================
+  const Music = {
+    BPM: 66,
+    BEATS_PER_CHORD: 8,           // 2 такта на аккорд
+    LOOKAHEAD: 1.5,               // сек: насколько вперёд планируем события
+    // Аккорды (MIDI): все диатонические в до мажоре, мягкие септ-/секстаккорды
+    CHORDS: {
+      Cmaj7: [0, 4, 7, 11], Am7: [9, 0, 4, 7], Fmaj7: [5, 9, 0, 4], G6: [7, 11, 2, 4],
+      Em7: [4, 7, 11, 2], Dm7: [2, 5, 9, 0]
+    },
+    ROOT: { Cmaj7: 36, Am7: 45, Fmaj7: 41, G6: 43, Em7: 40, Dm7: 38 },   // бас (C2..A2)
+    PROGRESSIONS: [
+      ['Cmaj7', 'Am7', 'Fmaj7', 'G6'],
+      ['Fmaj7', 'Em7', 'Dm7', 'Cmaj7'],
+      ['Am7', 'Dm7', 'G6', 'Cmaj7'],
+      ['Cmaj7', 'Fmaj7', 'Em7', 'Am7'],
+      ['Dm7', 'G6', 'Cmaj7', 'Am7'],
+      ['Fmaj7', 'G6', 'Em7', 'Am7']
+    ],
+    // Мелодия: пентатоника до мажора E4..A5 (без высоких частот)
+    SCALE: [64, 67, 69, 72, 74, 76, 79, 81],
+    MEL_VOICES: 8,
+
+    built: false,
+    playing: false,
+
+    build(ctx, dest) {
+      if (this.built) return;
+      this.ctx = ctx;
+      const g = v => { const n = ctx.createGain(); n.gain.value = v; return n; };
+      // общий фильтр: срезаем верх
+      this.tone = ctx.createBiquadFilter();
+      this.tone.type = 'lowpass'; this.tone.frequency.value = 2000; this.tone.Q.value = 0.4;
+      this.tone.connect(dest);
+      // «пространство»: эхо с затуханием и фильтром в петле
+      this.send = g(0.32);
+      this.delay = ctx.createDelay(2);
+      this.delay.delayTime.value = (60 / this.BPM) * 0.75;
+      this.fb = g(0.38);
+      this.dlp = ctx.createBiquadFilter(); this.dlp.type = 'lowpass'; this.dlp.frequency.value = 1300;
+      this.send.connect(this.delay); this.delay.connect(this.dlp); this.dlp.connect(this.fb);
+      this.fb.connect(this.delay); this.dlp.connect(this.tone);
+
+      // пэды: 2 банка по 4 голоса (по 2 слегка расстроенных треугольника), кроссфейд между аккордами
+      this.padFilter = ctx.createBiquadFilter();
+      this.padFilter.type = 'lowpass'; this.padFilter.frequency.value = 850; this.padFilter.Q.value = 0.5;
+      this.padFilter.connect(this.tone);
+      this.lfo = ctx.createOscillator(); this.lfo.frequency.value = 0.045;
+      this.lfoAmt = g(260); this.lfo.connect(this.lfoAmt); this.lfoAmt.connect(this.padFilter.frequency);
+      this.lfo.start();
+      this.banks = [0, 1].map(() => [0, 1, 2, 3].map(() => {
+        const vg = g(0);
+        const oscs = [-5, 5].map(cents => {
+          const o = ctx.createOscillator(); o.type = 'triangle'; o.detune.value = cents;
+          o.connect(vg); o.start(); return o;
+        });
+        vg.connect(this.padFilter);
+        return { oscs, gain: vg, level: 0 };   // level — уровень, к которому голос пришёл
+      }));
+      this.bank = 0;
+
+      // бас: один синус
+      this.bassOsc = ctx.createOscillator(); this.bassOsc.type = 'sine';
+      this.bassGain = g(0); this.bassOsc.connect(this.bassGain); this.bassGain.connect(this.tone);
+      this.bassOsc.start();
+
+      // ноты «челесты»: пул голосов (основной тон + тихая октава), переиспользуются по кругу
+      this.mel = [];
+      for (let i = 0; i < this.MEL_VOICES; i++) {
+        const vg = g(0);
+        const o1 = ctx.createOscillator(); o1.type = 'sine';
+        const o2 = ctx.createOscillator(); o2.type = 'sine';
+        const og = g(0.16);
+        o1.connect(vg); o2.connect(og); og.connect(vg);
+        vg.connect(this.tone); vg.connect(this.send);
+        o1.start(); o2.start();
+        this.mel.push({ o1, o2, gain: vg, freeAt: 0 });
+      }
+      this.built = true;
+    },
+
+    midi(n) { return 440 * Math.pow(2, (n - 69) / 12); },
+
+    start() {
+      if (!this.built || this.playing) return;
+      this.playing = true;
+      const now = this.ctx.currentTime;
+      if (!this.nextTime || this.nextTime < now) {
+        this.nextTime = now + 0.1;
+        this.prog = null; this.step = 4;
+      }
+    },
+    stop() { this.playing = false; },
+
+    // Планировщик: вызывается по таймеру AudioManager; планирует аккорды до now + LOOKAHEAD.
+    // Пока контекст на паузе (suspend), его время стоит — ничего лишнего не планируется.
+    tick(until) {
+      if (!this.playing) return;
+      const end = until != null ? until : this.ctx.currentTime + this.LOOKAHEAD;
+      const chordLen = this.BEATS_PER_CHORD * 60 / this.BPM;
+      // если таймер долго не вызывался (вкладка в фоне) — не догоняем прошлое
+      if (this.nextTime < this.ctx.currentTime - 0.05) this.nextTime = this.ctx.currentTime + 0.1;
+      while (this.nextTime < end) {
+        this.chord(this.nextTime, chordLen);
+        this.nextTime += chordLen;
+      }
+    },
+
+    // Выбор следующего аккорда: прогрессии по 4 аккорда, каждая следующая — случайная другая;
+    // у каждой прогрессии своя «плотность» мелодии (иногда — только пэды, «передышка»).
+    nextChord() {
+      if (!this.prog || this.step >= 4) {
+        const options = this.PROGRESSIONS.filter(p => p !== this.prog);
+        this.prog = options[Math.floor(Math.random() * options.length)];
+        this.step = 0;
+        const r = Math.random();
+        this.density = r < 0.15 ? 0 : r < 0.45 ? 0.14 : r < 0.8 ? 0.22 : 0.3;
+        // иногда повторяем запомненный мотив (с транспозицией) — узнаваемость без зацикливания
+        this.useMotif = this.motif && this.motif.length > 2 && Math.random() < 0.35;
+        this.motifShift = Math.floor(Math.random() * 3) - 1;
+        if (!this.useMotif) this.motif = [];
+      }
+      return this.prog[this.step++];
+    },
+
+    // Расположение аккорда с плавным голосоведением (минимум движения голосов)
+    voicing(name) {
+      const pcs = this.CHORDS[name];
+      const prev = this.lastVoicing || [55, 60, 64, 67];
+      let best = null, bestCost = Infinity;
+      for (let inv = 0; inv < 4; inv++) {
+        for (let base = 48; base <= 60; base++) {
+          if ((base % 12) !== pcs[inv]) continue;
+          const v = [base]; let ok = true;
+          for (let k = 1; k < 4; k++) {
+            let n = v[k - 1] + 1;
+            while ((n % 12) !== pcs[(inv + k) % 4]) n++;
+            v.push(n);
+          }
+          if (v[0] < 50 || v[3] > 74) ok = false;
+          if (!ok) continue;
+          const cost = v.reduce((s, n, k) => s + Math.abs(n - prev[k]), 0) + Math.random() * 2;
+          if (cost < bestCost) { bestCost = cost; best = v; }
+        }
+      }
+      this.lastVoicing = best;
+      return best;
+    },
+
+    chord(t, len) {
+      const name = this.nextChord();
+      const notes = this.voicing(name);
+      // пэды: новый банк плавно входит, старый плавно уходит
+      const fadeIn = 2.2, fadeOut = 2.8, padVol = 0.075;
+      const outBank = this.banks[this.bank];
+      this.bank = 1 - this.bank;
+      const inBank = this.banks[this.bank];
+      // затухание начинается с фактического уровня голоса — без скачков громкости
+      outBank.forEach(v => {
+        v.gain.gain.cancelScheduledValues(t);
+        v.gain.gain.setValueAtTime(v.level, t);
+        v.gain.gain.linearRampToValueAtTime(0, t + fadeOut);
+        v.level = 0;
+      });
+      inBank.forEach((v, k) => {
+        const f = this.midi(notes[k]);
+        v.oscs.forEach(o => o.frequency.setValueAtTime(f, t));
+        v.level = padVol * (0.85 + Math.random() * 0.3);
+        v.gain.gain.cancelScheduledValues(t);
+        v.gain.gain.setValueAtTime(0, t);
+        v.gain.gain.linearRampToValueAtTime(v.level, t + fadeIn);
+      });
+      // бас: мягкая атака, медленное затухание
+      const bg = this.bassGain.gain;
+      // остаток предыдущей ноты баса к моменту t (экспонента ниже) — продолжаем с него
+      const rest = this.bassPlayed ? Math.max(0.0001, 0.16 * Math.exp(-(len - 0.4) / 2.2)) : 0.0001;
+      this.bassPlayed = true;
+      bg.cancelScheduledValues(t);
+      bg.setValueAtTime(rest, t);
+      this.bassOsc.frequency.setValueAtTime(this.midi(this.ROOT[name]), t);
+      bg.linearRampToValueAtTime(0.16, t + 0.35);
+      bg.setTargetAtTime(0.0001, t + 0.4, 2.2);
+      this.melody(t, len, name);
+    },
+
+    // Мелодия на аккорд: 16 восьмых, редкие ноты; случайное блуждание по пентатонике
+    // с предпочтением шагов, на сильных долях — тона аккорда.
+    melody(t, len, name) {
+      const slot = len / 16;
+      const pcs = this.CHORDS[name];
+      if (this.useMotif) {
+        const part = this.motif.filter(m => m.step === this.step - 1);
+        part.forEach(m => {
+          const idx = clamp(m.idx + this.motifShift, 0, this.SCALE.length - 1);
+          this.note(t + m.s * slot, this.SCALE[idx], m.vel);
+        });
+        return;
+      }
+      if (this.density === 0) return;
+      if (this.idx == null) this.idx = 3;
+      for (let s = 0; s < 16; s++) {
+        const strong = s % 4 === 0;
+        const p = this.density * (strong ? 1.6 : s % 2 === 0 ? 0.9 : 0.45);
+        if (Math.random() >= p) continue;
+        const r = Math.random();
+        let step = r < 0.32 ? 1 : r < 0.64 ? -1 : r < 0.78 ? 2 : r < 0.92 ? -2 : 0;
+        let idx = clamp(this.idx + step, 0, this.SCALE.length - 1);
+        if (strong) {   // на сильной доле — ближайший тон аккорда
+          for (let d = 0; d < this.SCALE.length; d++) {
+            const a = idx + d, b = idx - d;
+            if (a < this.SCALE.length && pcs.includes(this.SCALE[a] % 12)) { idx = a; break; }
+            if (b >= 0 && pcs.includes(this.SCALE[b] % 12)) { idx = b; break; }
+          }
+        }
+        this.idx = idx;
+        const vel = 0.6 + Math.random() * 0.4;
+        this.note(t + s * slot, this.SCALE[idx], vel);
+        if (this.motif.length < 24) this.motif.push({ step: this.step - 1, s, idx, vel });
+      }
+    },
+
+    // Нота «челесты»: мягкая атака, долгое естественное затухание
+    note(t, n, vel) {
+      let v = this.mel[0];
+      for (const x of this.mel) if (x.freeAt < v.freeAt) v = x;
+      const f = this.midi(n);
+      v.o1.frequency.setValueAtTime(f, t);
+      v.o2.frequency.setValueAtTime(f * 2, t);
+      const gg = v.gain.gain;
+      gg.cancelScheduledValues(t);
+      gg.setValueAtTime(0.0001, t);
+      gg.linearRampToValueAtTime(0.11 * vel, t + 0.025);
+      gg.setTargetAtTime(0.0001, t + 0.03, 0.75);
+      v.freeAt = t + 3.5;
+    }
+  };
+
+  // ============================================================
   // AudioManager (Web Audio API, звуки синтезируются)
   // ============================================================
   const AudioManager = {
+    // Граф: sfx (звуки, вкл/выкл) ─┐
+    //       music (музыка, вкл/выкл) ┴→ master (плавная пауза) → выход
     ctx: null,
     master: null,
+    sfx: null,
+    musicBus: null,
     noise: null,
-    muted: false,
+    muted: false,        // звуки выключены
+    musicMuted: false,   // музыка выключена
+    // Громкость музыки подобрана замером (взвешенный по слуху уровень): в среднем
+    // на ~10–15 дБ тише звуков игры, самые громкие моменты не громче щелчка.
+    MUSIC_VOLUME: 0.045,
     pauses: new Set(),   // причины паузы звука: ad, hidden, blur, platform, platformAudio
+    _running: null,
+    _suspendTimer: 0,
+    _musicTimer: 0,
 
+    // Вызывается из обработчиков касаний: первое касание создаёт контекст и запускает музыку
     unlock() {
       if (!this.ctx) {
         const AC = global.AudioContext || global.webkitAudioContext;
@@ -793,8 +1062,18 @@
         try {
           this.ctx = new AC();
           this.master = this.ctx.createGain();
-          this.master.gain.value = this.muted ? 0 : 0.7;
+          this.master.gain.value = this.pauses.size ? 0 : 1;
           this.master.connect(this.ctx.destination);
+          this.sfx = this.ctx.createGain();
+          this.sfx.gain.value = this.muted ? 0 : 0.7;
+          this.sfx.connect(this.master);
+          this.musicBus = this.ctx.createGain();
+          this.musicBus.gain.value = 0;
+          this.musicBus.connect(this.master);
+          Music.build(this.ctx, this.musicBus);
+          // планировщик музыки: только планирует события вперёд, узлы не создаёт
+          this._musicTimer = setInterval(() => Music.tick(), 250);
+          if (!this.musicMuted) this._musicOn(2.5);   // плавное нарастание после первого касания
           // буфер белого шума для «свиста»
           const len = Math.floor(this.ctx.sampleRate * 0.5);
           this.noise = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
@@ -804,16 +1083,45 @@
       }
       this._sync();
     },
+    // Пауза: плавно уводим общий уровень в 0 и затем останавливаем контекст;
+    // снятие паузы: возобновляем контекст и плавно возвращаем уровень.
     _sync() {
       if (!this.ctx) return;
-      const shouldRun = this.pauses.size === 0;
+      const run = this.pauses.size === 0;
       // iOS Safari бывает в состоянии 'interrupted' — его тоже возобновляем
-      if (shouldRun && this.ctx.state !== 'running' && this.ctx.state !== 'closed') this.ctx.resume().catch(() => {});
-      if (!shouldRun && this.ctx.state === 'running') this.ctx.suspend().catch(() => {});
+      if (run && this.ctx.state !== 'running' && this.ctx.state !== 'closed') this.ctx.resume().catch(() => {});
+      if (run === this._running) return;
+      this._running = run;
+      clearTimeout(this._suspendTimer);
+      this._ramp(this.master.gain, run ? 1 : 0, run ? 1.2 : 0.45);
+      if (!run) {
+        this._suspendTimer = setTimeout(() => {
+          if (this.pauses.size && this.ctx.state === 'running') this.ctx.suspend().catch(() => {});
+        }, 550);
+      }
+    },
+    _ramp(param, to, sec) {
+      const t = this.ctx.currentTime;
+      param.cancelScheduledValues(t);
+      param.setValueAtTime(param.value, t);
+      param.linearRampToValueAtTime(to, t + sec);
+    },
+    _musicOn(sec) {
+      Music.start();
+      Music.tick();
+      this._ramp(this.musicBus.gain, this.MUSIC_VOLUME, sec);
     },
     setMuted(m) {
       this.muted = !!m;
-      if (this.master) this.master.gain.setTargetAtTime(this.muted ? 0 : 0.7, this.ctx.currentTime, 0.02);
+      if (this.sfx) this._ramp(this.sfx.gain, this.muted ? 0 : 0.7, 0.05);
+    },
+    setMusicMuted(m) {
+      this.musicMuted = !!m;
+      if (!this.ctx) return;   // музыка стартует при первом касании (unlock)
+      if (this.musicMuted) {
+        this._ramp(this.musicBus.gain, 0, 0.6);
+        Music.stop();
+      } else this._musicOn(2);
     },
     setPaused(reason, on) {
       if (on) this.pauses.add(reason); else this.pauses.delete(reason);
@@ -836,7 +1144,7 @@
       g.gain.setValueAtTime(0.0001, t);
       g.gain.exponentialRampToValueAtTime(vol, t + 0.012);
       g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-      o.connect(g); g.connect(this.master);
+      o.connect(g); g.connect(this.sfx);
       o.start(t); o.stop(t + dur + 0.05);
     },
 
@@ -856,7 +1164,7 @@
       g.gain.setValueAtTime(0.0001, t);
       g.gain.exponentialRampToValueAtTime(0.32, t + 0.06);
       g.gain.exponentialRampToValueAtTime(0.0001, t + 0.34);
-      src.connect(bp); bp.connect(g); g.connect(this.master);
+      src.connect(bp); bp.connect(g); g.connect(this.sfx);
       src.start(t); src.stop(t + 0.4);
       this.tone(880, 0.05, 'sine', 0.08, 1200); // лёгкий «тик» в начале
     },
@@ -867,7 +1175,7 @@
       const lp = this.ctx.createBiquadFilter();
       lp.type = 'lowpass';
       lp.frequency.value = 900;
-      lp.connect(this.master);
+      lp.connect(this.sfx);
       [[200, 120, 0], [150, 95, 0.05]].forEach(([f1, f2, d]) => {
         const o = this.ctx.createOscillator();
         const g = this.ctx.createGain();
@@ -1355,6 +1663,7 @@
       this.els = {
         hud: $('hud'), level: $('levelLabel'), lives: $('lives'),
         hintBtn: $('hintBtn'), muteBtn: $('muteBtn'), menuMuteBtn: $('menuMuteBtn'),
+        musicBtn: $('musicBtn'), menuMusicBtn: $('menuMusicBtn'),
         tip: $('tip'), menu: $('menu'), menuLevel: $('menuLevel'), menuStars: $('menuStars'),
         playBtn: $('playBtn'), win: $('win'), stars: $('stars'), winText: $('winText'),
         nextBtn: $('nextBtn'), lose: $('lose'), retryBtn: $('retryBtn'),
@@ -1381,6 +1690,8 @@
       bind(this.els.hintBtn, () => game.hint());
       bind(this.els.muteBtn, () => game.toggleMute());
       bind(this.els.menuMuteBtn, () => game.toggleMute());
+      bind(this.els.musicBtn, () => game.toggleMusic());
+      bind(this.els.menuMusicBtn, () => game.toggleMusic());
     },
 
     hideScreens() {
@@ -1445,6 +1756,11 @@
       this.els.menuMuteBtn.classList.toggle('muted', m);
     },
 
+    setMusicMuted(m) {
+      this.els.musicBtn.classList.toggle('muted', m);
+      this.els.menuMusicBtn.classList.toggle('muted', m);
+    },
+
     showWin(stars, errors) {
       this.hideScreens();
       this.els.winText.textContent = errors === 0 ? Lang.t('winPerfect') : Lang.t('winErrors', { n: errors });
@@ -1498,10 +1814,12 @@
       Lang.detect();
       Lang.apply(document);
       AudioManager.setMuted(SaveManager.data.muted);
+      AudioManager.setMusicMuted(SaveManager.data.musicMuted);
 
       Renderer.init(document.getElementById('board'));
       UI.init(this);
       UI.setMuted(SaveManager.data.muted);
+      UI.setMusicMuted(SaveManager.data.musicMuted);
       this.bindInput();
       this.bindSystem();
       Lives.update();   // восстановление за время, пока игра была закрыта
@@ -1743,6 +2061,13 @@
       SaveManager.setMuted(m);
       AudioManager.setMuted(m);
       UI.setMuted(m);
+    },
+
+    toggleMusic() {
+      const m = !SaveManager.data.musicMuted;
+      SaveManager.setMusicMuted(m);
+      AudioManager.setMusicMuted(m);
+      UI.setMusicMuted(m);
     }
   };
 
@@ -1753,7 +2078,7 @@
     // Node: для тестов генератора
     module.exports = { LevelGenerator, Board, CONFIG, mulberry32, seedFromLevel };
   } else {
-    global.ArrowsGame = { Game, Platform, Lang, LevelGenerator, Board, SaveManager, Lives, AdsManager, AudioManager, Renderer, UI, CONFIG };
+    global.ArrowsGame = { Game, Platform, Lang, LevelGenerator, Board, SaveManager, Lives, AdsManager, AudioManager, Music, Renderer, UI, CONFIG };
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => Game.init());
     else Game.init();
   }
