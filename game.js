@@ -2,8 +2,8 @@
  * «Стрелки» — прототип логической головоломки для Яндекс Игр.
  * Canvas 2D, без движков и внешних библиотек.
  *
- * Модули: CONFIG, I18N/Lang, LevelGenerator, Board, Renderer, UI,
- *         SaveManager, AdsManager, AudioManager, Game.
+ * Модули: CONFIG, I18N/Lang, Platform (Playgama Bridge), LevelGenerator,
+ *         Board, Renderer, UI, SaveManager, Lives, AdsManager, AudioManager, Game.
  */
 'use strict';
 
@@ -23,10 +23,10 @@
     CURVE_END_LEVEL: 100,       // к этому уровню сложность выходит на максимум
     TIP_UNTIL_LEVEL: 3,         // подсказка-текст внизу на первых уровнях
     SAVE_KEY: 'arrows_save_v1',
-    FAKE_AD_MS: 1200,
-    // Заглушка лимита платформы: интерстишл не чаще раза в N мс,
-    // иначе onClose(false) — как это делает Яндекс (интервал задаётся в консоли).
-    FAKE_INTERSTITIAL_COOLDOWN_MS: 60 * 1000
+    FAKE_AD_MS: 1200,           // длительность рекламы-заглушки (только локально)
+    BRIDGE_INIT_TIMEOUT_MS: 15000, // не дождались bridge.initialize() — стартуем без него
+    SERVER_TIME_TIMEOUT_MS: 3000,
+    AD_OPEN_TIMEOUT_MS: 20000   // реклама так и не открылась — возвращаем игру
   };
 
   // 0 — вверх, 1 — вправо, 2 — вниз, 3 — влево
@@ -57,10 +57,25 @@
     return 'rgb(' + Math.round(lerp(ca[0], cb[0], t)) + ',' +
       Math.round(lerp(ca[1], cb[1], t)) + ',' + Math.round(lerp(ca[2], cb[2], t)) + ')';
   }
-  const nowSec = () => performance.now() / 1000;
-  // Единая точка «реального» времени (мс) для жизней и рекламы.
-  // В Яндекс Играх заменить на серверное время: ysdk.serverTime()
-  function getNow() { return Date.now(); }
+  // Игровые часы (сек) для анимаций и игровых задержек: на паузе стоят.
+  const Clock = {
+    pausedAt: null,
+    lost: 0,
+    now() {
+      const real = performance.now() / 1000;
+      return (this.pausedAt !== null ? this.pausedAt : real) - this.lost;
+    },
+    setPaused(p) {
+      const real = performance.now() / 1000;
+      if (p && this.pausedAt === null) this.pausedAt = real;
+      else if (!p && this.pausedAt !== null) { this.lost += real - this.pausedAt; this.pausedAt = null; }
+    }
+  };
+  const nowSec = () => Clock.now();
+  // Единая точка реального времени (мс) для жизней и рекламы: серверное время
+  // платформы через Bridge, если оно есть (Platform.timeOffset), иначе Date.now().
+  // На паузе НЕ останавливается.
+  function getNow() { return Date.now() + Platform.timeOffset; }
   function formatTime(ms) {
     const s = Math.max(0, Math.ceil(ms / 1000));
     const ss = s % 60;
@@ -95,6 +110,7 @@
       adRewarded: 'Реклама за награду…',
       adInterstitial: 'Реклама…',
       adTapToClose: 'Нажми, чтобы закрыть без награды',
+      adUnavailable: 'Реклама сейчас недоступна, попробуй позже',
       hintActive: 'Подсказка уже на поле',
       lastLife: 'Последняя жизнь — свободные стрелки подсвечены'
     },
@@ -122,6 +138,7 @@
       adRewarded: 'Ad for a reward…',
       adInterstitial: 'Advertisement…',
       adTapToClose: 'Tap to close without reward',
+      adUnavailable: 'Ad is not available right now, try again later',
       hintActive: 'A hint is already shown',
       lastLife: 'Last life — free arrows are highlighted'
     }
@@ -129,12 +146,10 @@
 
   const Lang = {
     code: 'ru',
+    // Язык платформы через Bridge (на Яндексе это ysdk.environment.i18n.lang): ru → ru, остальное → en
     detect() {
-      // В Яндекс Играх заменить на ysdk.environment.i18n.lang
-      const nav = (typeof navigator !== 'undefined' && (navigator.language || '')) || 'ru';
-      const l = nav.slice(0, 2).toLowerCase();
-      const cis = ['ru', 'uk', 'be', 'kk', 'uz', 'ky', 'tg', 'hy', 'az'];
-      this.code = cis.includes(l) ? 'ru' : (I18N[l] ? l : 'en');
+      const l = Platform.language().slice(0, 2).toLowerCase();
+      this.code = l === 'ru' ? 'ru' : 'en';
     },
     t(key, vars) {
       let s = (I18N[this.code] && I18N[this.code][key]) || I18N.en[key] || key;
@@ -148,6 +163,78 @@
       document.title = this.t('title');
     }
   };
+
+  // ============================================================
+  // Platform — тонкая обёртка над Playgama Bridge (window.bridge, v2.4.4)
+  // Все прямые обращения к bridge — только здесь, в SaveManager и AdsManager.
+  // ============================================================
+  const Platform = {
+    ready: false,      // bridge.initialize() завершился успешно
+    timeOffset: 0,     // серверное время − Date.now(), мс
+
+    get bridge() { return global.bridge || null; },
+
+    // до/без успешного initialize() модули Bridge не трогаем (иначе он пишет ошибки в консоль)
+    id() {
+      try { return this.ready ? String(this.bridge.platform.id) : 'none'; } catch (e) { return 'none'; }
+    },
+    // Локальный запуск без площадки: Bridge определяет платформу как 'mock'
+    isLocal() {
+      const id = this.id();
+      if (id === 'mock') return true;
+      if (id !== 'none') return false;
+      const h = global.location ? global.location.hostname : '';
+      return !h || h === 'localhost' || h === '127.0.0.1';
+    },
+    language() {
+      try { return this.ready ? String(this.bridge.platform.language || '') : ''; } catch (e) { return ''; }
+    },
+
+    // Не бросает: при ошибке или таймауте игра стартует без Bridge
+    async init() {
+      const b = this.bridge;
+      if (!b) { console.warn('[Platform] Bridge не загружен — игра без платформы'); return; }
+      try {
+        await withTimeout(b.initialize(), CONFIG.BRIDGE_INIT_TIMEOUT_MS);
+        this.ready = true;
+      } catch (e) {
+        console.warn('[Platform] bridge.initialize() не удался — без рекламы, сохранения в localStorage', e);
+        return;
+      }
+      // серверное время — только на реальной площадке (локально без внешних запросов)
+      if (this.id() !== 'mock') {
+        try {
+          const t = Number(await withTimeout(b.platform.getServerTime(), CONFIG.SERVER_TIME_TIMEOUT_MS));
+          if (t > 1e12) this.timeOffset = t - Date.now();
+        } catch (e) { /* нет серверного времени — Date.now() */ }
+      }
+    },
+
+    // game_ready, level_started, level_completed, level_failed, level_paused, level_resumed
+    send(message, options) {
+      if (!this.ready) return;
+      try { this.bridge.platform.sendMessage(message, options).catch(() => {}); } catch (e) { /* ignore */ }
+    },
+
+    // Пауза/звук от площадки (реклама, сворачивание, game_api_pause и т.п.)
+    onPause(fn) {
+      if (!this.ready) return;
+      this.bridge.platform.on(this.bridge.EVENT_NAME.PAUSE_STATE_CHANGED, p => fn(!!p));
+      if (this.bridge.platform.isPaused) fn(true);
+    },
+    onAudio(fn) {
+      if (!this.ready) return;
+      this.bridge.platform.on(this.bridge.EVENT_NAME.AUDIO_STATE_CHANGED, on => fn(!!on));
+      if (!this.bridge.platform.isAudioEnabled) fn(false);
+    }
+  };
+
+  function withTimeout(promise, ms) {
+    return new Promise((resolve, reject) => {
+      const t = setTimeout(() => reject(new Error('timeout')), ms);
+      Promise.resolve(promise).then(v => { clearTimeout(t); resolve(v); }, e => { clearTimeout(t); reject(e); });
+    });
+  }
 
   // ============================================================
   // PRNG
@@ -364,17 +451,26 @@
   }
 
   // ============================================================
-  // SaveManager (localStorage)
+  // SaveManager: bridge.storage (облако площадки, где есть) → фолбэк localStorage
+  // Пишем только при изменении прогресса (Bridge сам отправляет в облако не чаще раза в 5 с).
   // ============================================================
   const SaveManager = {
     // lives — текущие сердца; livesTs — момент (getNow), от которого идёт
     // отсчёт следующего восстановления (0, когда сердца полные)
     data: { level: 1, stars: {}, muted: false, lives: CONFIG.LIVES, livesTs: 0 },
-    load() {
+    async load() {
+      let d = null;
+      if (Platform.ready) {
+        try { d = await Platform.bridge.storage.get(CONFIG.SAVE_KEY); } catch (e) { d = this._loadLocal(); }
+      } else d = this._loadLocal();
+      if (typeof d === 'string') { try { d = JSON.parse(d); } catch (e) { d = null; } }
+      this._apply(d);
+    },
+    _loadLocal() {
+      try { return JSON.parse(localStorage.getItem(CONFIG.SAVE_KEY) || 'null'); } catch (e) { return null; }
+    },
+    _apply(d) {
       try {
-        const raw = localStorage.getItem(CONFIG.SAVE_KEY);
-        if (!raw) return;
-        const d = JSON.parse(raw);
         if (!d || typeof d !== 'object') return;
         this.data.level = Math.max(1, (d.level | 0) || 1);
         this.data.stars = (d.stars && typeof d.stars === 'object') ? d.stars : {};
@@ -384,7 +480,17 @@
       } catch (e) { /* приватный режим / битые данные — играем с нуля */ }
     },
     save() {
-      try { localStorage.setItem(CONFIG.SAVE_KEY, JSON.stringify(this.data)); } catch (e) { /* ignore */ }
+      const json = JSON.stringify(this.data);
+      if (Platform.ready) {
+        try {
+          Platform.bridge.storage.set(CONFIG.SAVE_KEY, json).catch(() => this._saveLocal(json));
+          return;
+        } catch (e) { /* ниже — localStorage */ }
+      }
+      this._saveLocal(json);
+    },
+    _saveLocal(json) {
+      try { localStorage.setItem(CONFIG.SAVE_KEY, json); } catch (e) { /* ignore */ }
     },
     completeLevel(level, stars) {
       const prev = this.data.stars[level] | 0;
@@ -461,8 +567,7 @@
     master: null,
     noise: null,
     muted: false,
-    pausedByAd: false,
-    pausedByHidden: false,
+    pauses: new Set(),   // причины паузы звука: ad, hidden, blur, platform, platformAudio
 
     unlock() {
       if (!this.ctx) {
@@ -484,17 +589,22 @@
     },
     _sync() {
       if (!this.ctx) return;
-      const shouldRun = !this.pausedByAd && !this.pausedByHidden;
-      if (shouldRun && this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
+      const shouldRun = this.pauses.size === 0;
+      // iOS Safari бывает в состоянии 'interrupted' — его тоже возобновляем
+      if (shouldRun && this.ctx.state !== 'running' && this.ctx.state !== 'closed') this.ctx.resume().catch(() => {});
       if (!shouldRun && this.ctx.state === 'running') this.ctx.suspend().catch(() => {});
     },
     setMuted(m) {
       this.muted = !!m;
       if (this.master) this.master.gain.setTargetAtTime(this.muted ? 0 : 0.7, this.ctx.currentTime, 0.02);
     },
-    pauseForAd() { this.pausedByAd = true; this._sync(); },
-    resumeAfterAd() { this.pausedByAd = false; this._sync(); },
-    setHidden(h) { this.pausedByHidden = h; this._sync(); },
+    setPaused(reason, on) {
+      if (on) this.pauses.add(reason); else this.pauses.delete(reason);
+      this._sync();
+    },
+    pauseForAd() { this.setPaused('ad', true); },
+    resumeAfterAd() { this.setPaused('ad', false); },
+    setHidden(h) { this.setPaused('hidden', h); },
 
     _ready() { return this.ctx && !this.muted && this.ctx.state === 'running'; },
 
@@ -569,47 +679,126 @@
   // ============================================================
   // AdsManager (заглушки)
   // ============================================================
-  // Колбэки повторяют SDK Яндекса:
-  //   showRewarded({ onRewarded, onClose, onError })  -> ysdk.adv.showRewardedVideo({ callbacks })
-  //   showInterstitial({ onClose(wasShown), onError }) -> ysdk.adv.showFullscreenAdv({ callbacks })
-  // На время рекламы: звук выключен, ввод заблокирован (busy). Всё возвращается
-  // ДО вызова колбэков игры — при любом исходе.
+  // Интерфейс (не зависит от площадки):
+  //   showRewarded({ placement, onRewarded, onClose, onError })
+  //   showInterstitial({ placement, onClose(wasShown), onError })
+  //   showBanner() / hideBanner()
+  // Реализации:
+  //   'bridge' — Playgama Bridge: bridge.advertisement.showInterstitial/showRewarded/showBanner,
+  //              итог узнаём по событиям INTERSTITIAL_STATE_CHANGED / REWARDED_STATE_CHANGED;
+  //   'fake'   — заглушка, только для локального запуска без площадки;
+  //   'none'   — Bridge не поднялся на площадке: рекламы нет.
+  // Частоту интерстишлов контролирует Bridge/площадка: если показ не разрешён,
+  // приходит FAILED → onClose(false). На время рекламы: звук выключен, ввод
+  // заблокирован (busy); всё возвращается ДО колбэков игры — при любом исходе.
   const AdsManager = {
     busy: false,
+    mode: 'fake',
     fakeMode: 'ok',              // заглушка: 'ok' | 'error' — для проверки onError из консоли
-    lastInterstitial: -Infinity,
+    onPauseChange: null,         // Game подписывается: пауза/звук на время показа
+
+    init() {
+      this.mode = Platform.ready && !Platform.isLocal() ? 'bridge'
+        : Platform.isLocal() ? 'fake' : 'none';
+      console.log('[Ads] mode:', this.mode, 'platform:', Platform.id());
+    },
 
     showRewarded(cb = {}) {
       if (this.busy) { if (cb.onError) cb.onError(new Error('ad busy')); return; }
-      console.log('[Ads] rewarded: show');
-      this._fake(Lang.t('adRewarded'), true, outcome => {
+      const done = outcome => {
         console.log('[Ads] rewarded:', outcome);
-        if (outcome === 'error') { if (cb.onError) cb.onError(new Error('fake ad error')); return; }
+        if (outcome === 'error') { if (cb.onError) cb.onError(new Error('ad failed')); return; }
         if (outcome === 'complete' && cb.onRewarded) cb.onRewarded();
         if (cb.onClose) cb.onClose();
-      });
+      };
+      if (this.mode === 'bridge') this._bridgeShow('rewarded', cb.placement, done);
+      else if (this.mode === 'fake') this._fake(Lang.t('adRewarded'), true, done);
+      else done('error');
     },
 
     showInterstitial(cb = {}) {
       if (this.busy) { if (cb.onError) cb.onError(new Error('ad busy')); return; }
-      if (getNow() - this.lastInterstitial < CONFIG.FAKE_INTERSTITIAL_COOLDOWN_MS) {
-        console.log('[Ads] interstitial: skipped by platform limit');
-        if (cb.onClose) cb.onClose(false);
-        return;
-      }
-      console.log('[Ads] interstitial: show');
-      this._fake(Lang.t('adInterstitial'), false, outcome => {
+      const done = outcome => {
         console.log('[Ads] interstitial:', outcome);
-        if (outcome === 'error') { if (cb.onError) cb.onError(new Error('fake ad error')); return; }
-        this.lastInterstitial = getNow();
-        if (cb.onClose) cb.onClose(true);
-      });
+        if (outcome === 'error') { if (cb.onError) cb.onError(new Error('ad failed')); return; }
+        if (cb.onClose) cb.onClose(outcome === 'complete');
+      };
+      if (this.mode === 'bridge') this._bridgeShow('interstitial', cb.placement, done);
+      else if (this.mode === 'fake') this._fake(Lang.t('adInterstitial'), false, done);
+      else done('skipped');
     },
 
-    // outcome: 'complete' | 'closed' (закрыли раньше, без награды) | 'error'
+    // Стики-баннер: только если площадка поддерживает
+    showBanner() {
+      if (this.mode !== 'bridge') return;
+      try {
+        const ads = Platform.bridge.advertisement;
+        if (ads.isBannerSupported) ads.showBanner('bottom');
+      } catch (e) { /* ignore */ }
+    },
+    hideBanner() {
+      if (this.mode !== 'bridge') return;
+      try {
+        const ads = Platform.bridge.advertisement;
+        if (ads.isBannerSupported) ads.hideBanner();
+      } catch (e) { /* ignore */ }
+    },
+
+    _setPaused(on) {
+      if (this.onPauseChange) this.onPauseChange(on);
+      else if (on) AudioManager.pauseForAd(); else AudioManager.resumeAfterAd();
+    },
+
+    // outcome: 'complete' (досмотрели) | 'closed' (закрыли без награды) | 'skipped' (не показана) | 'error'
+    _bridgeShow(kind, placement, done) {
+      const b = Platform.bridge, ads = b.advertisement;
+      const isRewarded = kind === 'rewarded';
+      const ST = isRewarded ? b.REWARDED_STATE : b.INTERSTITIAL_STATE;
+      const event = isRewarded ? b.EVENT_NAME.REWARDED_STATE_CHANGED : b.EVENT_NAME.INTERSTITIAL_STATE_CHANGED;
+      const current = isRewarded ? ads.rewardedState : ads.interstitialState;
+      // Bridge молча игнорирует показ, пока идёт другая реклама
+      if (current === ST.LOADING || current === ST.OPENED || current === ST.REWARDED) {
+        done(isRewarded ? 'error' : 'skipped');
+        return;
+      }
+      this.busy = true;
+      if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+      let opened = false, rewarded = false, settled = false, paused = false;
+      const finish = outcome => {
+        if (settled) return;
+        settled = true;
+        ads.off(event, onState);
+        clearTimeout(guard);
+        if (paused) this._setPaused(false);
+        this.busy = false;
+        done(outcome);
+      };
+      const onState = state => {
+        if (state === ST.OPENED) {
+          opened = true;
+          clearTimeout(guard);
+          if (!paused) { paused = true; this._setPaused(true); }
+        } else if (isRewarded && state === ST.REWARDED) {
+          rewarded = true;
+        } else if (state === ST.CLOSED) {
+          finish(isRewarded ? (rewarded ? 'complete' : 'closed') : (opened ? 'complete' : 'skipped'));
+        } else if (state === ST.FAILED) {
+          finish(isRewarded ? 'error' : 'skipped');
+        }
+      };
+      // реклама так и не открылась (зависла загрузка) — возвращаем игру
+      const guard = setTimeout(() => finish(isRewarded ? 'error' : 'skipped'), CONFIG.AD_OPEN_TIMEOUT_MS);
+      ads.on(event, onState);
+      try {
+        if (isRewarded) ads.showRewarded(placement || null);
+        else ads.showInterstitial(placement || null);
+      } catch (e) { finish(isRewarded ? 'error' : 'skipped'); }
+    },
+
+    // Заглушка для локального запуска. outcome: 'complete' | 'closed' | 'error'
     _fake(text, closable, done) {
       this.busy = true;
-      AudioManager.pauseForAd();
+      this._setPaused(true);
       if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
       let settled = false;
       const finish = outcome => {
@@ -617,7 +806,7 @@
         settled = true;
         clearTimeout(timer);
         UI.hideAd();
-        AudioManager.resumeAfterAd();
+        this._setPaused(false);
         this.busy = false;
         done(outcome);
       };
@@ -1081,11 +1270,16 @@
     level: 1,
     board: null,
     errors: 0,
-    timer: 0,
+    pending: null,     // игровая задержка { at, fn } по игровым часам — на паузе не идёт
+    pauses: new Set(), // причины паузы: platform, hidden, blur, ad
     inputLockUntil: 0, // nowSec(): до этого момента тапы по полю игнорируются
 
-    init() {
-      SaveManager.load();
+    // Старт: сначала Bridge (если упал — играем без него), потом сохранения и язык
+    async init() {
+      await Platform.init();
+      AdsManager.init();
+      AdsManager.onPauseChange = on => this.setPause('ad', on);
+      await SaveManager.load();
       Lang.detect();
       Lang.apply(document);
       AudioManager.setMuted(SaveManager.data.muted);
@@ -1098,16 +1292,38 @@
       Lives.update();   // восстановление за время, пока игра была закрыта
       UI.updateLives(Lives.count(), false);
       this.refreshLivesTimer();
-      setInterval(() => this.tick(), 1000);
+      setInterval(() => this.tick(), 1000);   // жизни — по реальному времени, без паузы
       UI.showMenu();
+      AdsManager.showBanner();
 
-      const loop = (ms) => {
-        Renderer.draw(ms / 1000);
+      const loop = () => {
+        const t = nowSec();
+        if (this.pending && t >= this.pending.at) { const fn = this.pending.fn; this.pending = null; fn(); }
+        Renderer.draw(t);
         requestAnimationFrame(loop);
       };
-      requestAnimationFrame(loop);
-      // Для Яндекс Игр: здесь вызвать ysdk.features.LoadingAPI.ready()
+      // game_ready — когда меню отрисовано и готово к нажатию (на Яндексе = LoadingAPI.ready())
+      requestAnimationFrame(() => {
+        loop();
+        requestAnimationFrame(() => Platform.send('game_ready'));
+      });
     },
+
+    // Игровая задержка (останавливается на паузе вместе с анимациями)
+    delay(fn, ms) { this.pending = { at: nowSec() + ms / 1000, fn }; },
+
+    // Пауза: звук выключен, игровые часы (анимации, задержки) стоят, ввод по полю игнорируется.
+    // Таймер восстановления сердец идёт дальше — он по реальному времени (getNow).
+    setPause(reason, on) {
+      const was = this.pauses.size > 0;
+      if (on) this.pauses.add(reason); else this.pauses.delete(reason);
+      const now = this.pauses.size > 0;
+      AudioManager.setPaused(reason, on);
+      if (was === now) return;
+      Clock.setPaused(now);
+      if (this.state === 'playing') Platform.send(now ? 'level_paused' : 'level_resumed', { level: this.level });
+    },
+    isPaused() { return this.pauses.size > 0; },
 
     bindInput() {
       const canvas = Renderer.canvas;
@@ -1128,7 +1344,13 @@
       document.addEventListener('dblclick', prevent);
       document.addEventListener('touchmove', e => { if (e.touches.length > 1) e.preventDefault(); }, { passive: false });
       document.addEventListener('pointerdown', () => AudioManager.unlock(), { once: true });
-      document.addEventListener('visibilitychange', () => AudioManager.setHidden(document.hidden));
+      // пауза при потере фокуса: вкладка скрыта, окно без фокуса, пауза от площадки
+      document.addEventListener('visibilitychange', () => this.setPause('hidden', document.hidden));
+      global.addEventListener('blur', () => this.setPause('blur', true));
+      global.addEventListener('focus', () => this.setPause('blur', false));
+      if (document.hidden) this.setPause('hidden', true);
+      Platform.onPause(p => this.setPause('platform', p));
+      Platform.onAudio(on => AudioManager.setPaused('platformAudio', !on));
     },
 
     // С 0 сердец уровень не начинается — показываем экран «Нет жизней»
@@ -1138,8 +1360,9 @@
     },
 
     startLevel(n) {
-      clearTimeout(this.timer);
+      this.pending = null;
       if (Lives.count() <= 0) { this.showNoLives(); return; }
+      AdsManager.hideBanner();
       this.level = n;
       this.errors = 0;
       this.state = 'playing';
@@ -1156,6 +1379,7 @@
       this.refreshLivesTimer();
       UI.setHintEnabled(true);
       if (Lives.count() === 1) this.enableHelp();
+      Platform.send('level_started', { level: n });
     },
 
     refreshRemovable() {
@@ -1180,7 +1404,7 @@
     },
 
     onTap(x, y) {
-      if (this.state !== 'playing' || AdsManager.busy) return;
+      if (this.state !== 'playing' || AdsManager.busy || this.isPaused()) return;
       if (nowSec() < this.inputLockUntil) return;
       AudioManager.unlock();
       const i = Renderer.hit(x, y);
@@ -1217,16 +1441,19 @@
       // без ошибок — +1 сердце (не выше максимума)
       const bonusHeart = this.errors === 0 && Lives.gain();
       if (bonusHeart) { UI.updateLives(Lives.count(), true); this.refreshLivesTimer(); }
-      this.timer = setTimeout(() => {
+      Platform.send('level_completed', { level: this.level });
+      this.delay(() => {
         AudioManager.win();
         UI.showWin(stars, this.errors, bonusHeart);
+        AdsManager.showBanner();
       }, 600);
     },
 
     lose() {
       this.state = 'lost';
       UI.setHintEnabled(false);
-      this.timer = setTimeout(() => {
+      Platform.send('level_failed', { level: this.level });
+      this.delay(() => {
         AudioManager.lose();
         this.showNoLives();
       }, 650);
@@ -1236,6 +1463,7 @@
       this.state = 'nolives';
       UI.setHintEnabled(false);
       UI.showNoLives(Lives.count(), Lives.msToNext());
+      AdsManager.showBanner();
     },
 
     // Интерстишл после каждого пройденного уровня, до загрузки следующего.
@@ -1246,7 +1474,7 @@
       const target = this.level + 1;
       let done = false;
       const go = () => { if (done) return; done = true; this.startLevel(target); };
-      AdsManager.showInterstitial({ onClose: go, onError: go });
+      AdsManager.showInterstitial({ placement: 'level_complete', onClose: go, onError: go });
     },
 
     // «Продолжить» на экране «Нет жизней», когда сердце восстановилось по таймеру
@@ -1261,6 +1489,7 @@
       if (this.state !== 'nolives' || AdsManager.busy) return;
       let rewarded = false;
       AdsManager.showRewarded({
+        placement: 'restore_lives',
         onRewarded: () => { rewarded = true; },
         onClose: () => {
           if (!rewarded || this.state !== 'nolives') return;
@@ -1269,22 +1498,25 @@
           this.refreshLivesTimer();
           this.play();
         },
-        onError: () => { /* остаёмся на экране */ }
+        onError: () => UI.toast(Lang.t('adUnavailable'))   // остаёмся на экране
       });
     },
 
     toMenu() {
-      clearTimeout(this.timer);
+      this.pending = null;
       this.state = 'menu';
       this.board = null;
       Renderer.clear();
       UI.showMenu();
+      AdsManager.showBanner();
     },
 
     hint() {
       if (this.state !== 'playing' || AdsManager.busy) return;
       if (Renderer.hintIdx >= 0) { UI.toast(Lang.t('hintActive')); return; }
       AdsManager.showRewarded({
+        placement: 'hint',
+        onError: () => UI.toast(Lang.t('adUnavailable')),
         onRewarded: () => {
           if (this.state !== 'playing') return;
           const list = this.board.removable();
@@ -1309,7 +1541,7 @@
     // Node: для тестов генератора
     module.exports = { LevelGenerator, Board, CONFIG, mulberry32, seedFromLevel };
   } else {
-    global.ArrowsGame = { Game, LevelGenerator, Board, SaveManager, Lives, AdsManager, AudioManager, Renderer, UI, CONFIG };
+    global.ArrowsGame = { Game, Platform, LevelGenerator, Board, SaveManager, Lives, AdsManager, AudioManager, Renderer, UI, CONFIG };
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => Game.init());
     else Game.init();
   }

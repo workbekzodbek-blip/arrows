@@ -44,7 +44,7 @@
     <div id="tip" class="tip hidden" data-i18n="tip"></div>
 
     <!-- ===== Главное меню ===== -->
-    <section id="menu" class="screen">
+    <section id="menu" class="screen hidden">  <!-- показывается после инициализации -->
       <button id="menuMuteBtn" class="icon-btn mute-btn corner-btn" type="button" data-i18n-aria="soundLabel">
         <svg viewBox="0 0 24 24" class="ico" aria-hidden="true">
           <path d="M4 9.2h3.6L12.4 5v14l-4.8-4.2H4z" fill="currentColor"/>
@@ -114,6 +114,8 @@
     <div id="toast" class="toast"></div>
   </div>
 
+  <!-- Playgama Bridge v2.4.4 (локальная копия, npm @playgama/bridge dist/playgama-bridge.js) -->
+  <script src="playgama-bridge.js"></script>
   <script src="game.js"></script>
 </body>
 </html>

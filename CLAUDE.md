@@ -1,21 +1,43 @@
-# Проект: «Стрелки» — головоломка для Яндекс Игр
+# Проект: «Стрелки» — головоломка для Яндекс Игр и других площадок (через Playgama Bridge)
 
 ## Стек
 - Чистый HTML5 + CSS + JavaScript, Canvas 2D. Без движков, фреймворков, сборщиков и npm-зависимостей.
-- Никаких внешних запросов, CDN, шрифтов и ссылок (кроме SDK Яндекс Игр, когда подключим).
+- Никаких внешних запросов, CDN, шрифтов и ссылок. Единственный SDK — Playgama Bridge, лежит локально (`playgama-bridge.js`); запросы делает только он сам (SDK площадки, её реклама/облако).
 
 ## Архитектура
-- Модули: Game, LevelGenerator, Board, Renderer, UI, SaveManager, Lives, AdsManager, AudioManager, i18n.
-- Время (жизни, реклама) — только через getNow(), чтобы потом заменить на серверное время SDK.
+- Модули: Game, Platform, LevelGenerator, Board, Renderer, UI, SaveManager, Lives, AdsManager, AudioManager, i18n.
+- Реальное время (жизни) — только через getNow() (серверное время площадки, иначе Date.now()); на паузе не останавливается.
+- Игровое время (анимации, задержки win/lose) — только через nowSec()/Game.delay(): на паузе стоит. Не использовать setTimeout для игровых событий.
 - Все тексты только через i18n {ru, en}.
-- Сохранения только через SaveManager, реклама только через AdsManager, звук только через AudioManager — чтобы потом заменить реализацию на SDK Яндекса в одном месте.
+- Сохранения только через SaveManager, реклама только через AdsManager, звук только через AudioManager, всё остальное от площадки — только через Platform. Прямые обращения к `window.bridge` — только в Platform, SaveManager и AdsManager.
 - Генератор уровней детерминирован от seed = номер уровня; у каждого уровня гарантировано решение (обратная сборка). Не ломать это свойство.
 
-## Требования Яндекс Игр (держать в голове всегда)
-- SDK v2, вызов LoadingAPI.ready() когда игрок может начать играть.
-- Звук и игра на паузе при потере фокуса вкладки и во время рекламы.
-- Язык определяется через SDK (ysdk.environment.i18n.lang).
-- Реклама только после Game Ready; интерстишл — не чаще, чем разрешено.
+## Playgama Bridge (v2.4.4)
+- Файл `playgama-bridge.js` (лицензия LGPL-3.0 — файл не модифицировать) — копия `dist/playgama-bridge.js` из npm `@playgama/bridge@2.4.4` (все адаптеры площадок внутри, без CDN). Обновлять только целиком на новый релиз из github.com/playgama/bridge, сверяя API по исходникам/README этого релиза.
+- Конфиг `playgama-bridge-config.json` рядом с index.html: `loadingScreenType: none`, плейсменты рекламы `level_complete` (интерстишл), `hint` и `restore_lives` (за награду). ID игр площадок — в `platforms.<id>` этого файла, если площадка требует.
+- Старт: `Game.init()` → `Platform.init()` = `bridge.initialize()` (таймаут 15 с). Ошибка/таймаут → игра всё равно стартует: реклама выключена (на реальной площадке) или заглушка (локально), сохранения в localStorage.
+- Локально Bridge определяет платформу как `mock`: реклама — заглушка AdsManager, серверное время не запрашивается, аналитика Bridge не шлётся. Запускать через локальный сервер (`python3 -m http.server`), т.к. по `file://` браузер не даёт Bridge прочитать конфиг (игра работает, но в консоли ошибки).
+
+Где какие методы Bridge вызываются:
+| Что | Где | Вызов Bridge |
+|---|---|---|
+| Инициализация | Platform.init | `bridge.initialize()` |
+| Серверное время | Platform.init → getNow() | `bridge.platform.getServerTime()` (кроме mock) |
+| Язык | Lang.detect | `bridge.platform.language` (ru → ru, иначе en) |
+| Игра готова | Game.init, после отрисовки меню | `sendMessage('game_ready')` (на Яндексе = LoadingAPI.ready) |
+| Разметка геймплея | Game: startLevel / win / lose / setPause | `sendMessage('level_started' / 'level_completed' / 'level_failed' / 'level_paused' / 'level_resumed', { level })` (на Яндексе = GameplayAPI.start/stop) |
+| Пауза и звук площадки | Game.bindSystem | `bridge.platform.on(PAUSE_STATE_CHANGED)`, `on(AUDIO_STATE_CHANGED)` |
+| Межстраничная реклама | AdsManager.showInterstitial (Game.next) | `bridge.advertisement.showInterstitial('level_complete')` + `INTERSTITIAL_STATE_CHANGED` |
+| Реклама за награду | AdsManager.showRewarded (Game.hint, Game.restoreLives) | `showRewarded('hint' / 'restore_lives')` + `REWARDED_STATE_CHANGED`; награда только при состоянии `rewarded` |
+| Баннер | AdsManager.showBanner/hideBanner (меню, победа, «Нет жизней» / старт уровня) | `showBanner('bottom')`, `hideBanner()` — если `isBannerSupported` |
+| Сохранения | SaveManager.load/save | `bridge.storage.get/set('arrows_save_v1')` (облако, если доступно; иначе Bridge сам пишет в localStorage), фолбэк — localStorage |
+
+## Требования площадок (держать в голове всегда)
+- game_ready — только когда игрок может начать играть (меню отрисовано), один раз.
+- Звук и игра на паузе при потере фокуса (visibilitychange, blur/focus, пауза площадки) и во время рекламы. Таймер сердец при этом идёт.
+- Язык — только от площадки через Bridge; navigator.language не использовать.
+- Частоту интерстишлов контролирует Bridge/площадка; свой лимит не добавлять. Награда за rewarded — только после реального просмотра.
+- Реклама только после game_ready (Bridge сам не покажет интерстишл раньше).
 - Адаптив: телефон (портрет) и ПК, без скролла страницы, без выделения текста и контекстного меню.
 
 ## Правила работы
