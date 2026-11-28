@@ -10,7 +10,8 @@
 
 ## Архитектура
 - Модули: Game, Platform, LevelGenerator, Board, Renderer, UI, SaveManager, Lives, AdsManager, AudioManager (+ Music), i18n.
-- Реальное время (жизни) — только через getNow() (серверное время площадки, иначе Date.now()); на паузе не останавливается.
+- Жизни (Lives) — 3 сердца НА УРОВЕНЬ, без таймеров и без сохранения: каждый старт уровня и «Начать заново» — снова 3 сердца и новая попытка. Ошибка (тап по заблокированной стрелке) — −1 сердце; на последнем сердце свободные стрелки подсвечиваются.
+- Последнее сердце потеряно → экран «Уровень не пройден»: «Продолжить (+1 ❤)» за rewarded `restore_lives` (только при реальном просмотре: +1 сердце, то же поле, `level_resumed`; закрыл раньше/реклама недоступна — остаёмся на экране с тостом) и бесплатное «Начать заново». Продолжить можно не больше `CONFIG.MAX_CONTINUES` = 2 раз за попытку, потом кнопка скрыта. Ошибки при продолжении не обнуляются — звёзды по ошибкам за всю попытку.
 - Игровое время (анимации, задержки win/lose) — только через nowSec()/Game.delay(): на паузе стоит. Не использовать setTimeout для игровых событий.
 - Все тексты только через i18n: ru, en, es, pt (бразильский), de, fr, it, pl, tr, ja. Новый ключ — сразу во все 10 языков, переводы короткие «игровые»; после правок текстов проверять вёрстку на 320 и 390 px для каждого языка (de/fr самые длинные). Для японского — только системные шрифты (`html:lang(ja)` в style.css).
 - Сохранения только через SaveManager, реклама только через AdsManager, звук только через AudioManager, всё остальное от площадки — только через Platform. Прямые обращения к `window.bridge` — только в Platform, SaveManager и AdsManager.
@@ -26,19 +27,18 @@
 | Что | Где | Вызов Bridge |
 |---|---|---|
 | Инициализация | Platform.init | `bridge.initialize()` |
-| Серверное время | Platform.init → getNow() | `bridge.platform.getServerTime()` (кроме mock) |
 | Язык | Lang.detect | `bridge.platform.language` → код до `-`/`_` (pt-BR → pt); поддерживаемый → он, иначе en. `?lang=xx` в адресе — только для ручной проверки |
 | Игра готова | Game.init, после отрисовки меню | `sendMessage('game_ready')` (на Яндексе = LoadingAPI.ready) |
 | Разметка геймплея | Game: startLevel / win / lose / setPause | `sendMessage('level_started' / 'level_completed' / 'level_failed' / 'level_paused' / 'level_resumed', { level })` (на Яндексе = GameplayAPI.start/stop) |
 | Пауза и звук площадки | Game.bindSystem | `bridge.platform.on(PAUSE_STATE_CHANGED)`, `on(AUDIO_STATE_CHANGED)` |
 | Межстраничная реклама | AdsManager.showInterstitial (Game.next) | `bridge.advertisement.showInterstitial('level_complete')` + `INTERSTITIAL_STATE_CHANGED` |
-| Реклама за награду | AdsManager.showRewarded (Game.hint, Game.restoreLives) | `showRewarded('hint' / 'restore_lives')` + `REWARDED_STATE_CHANGED`; награда только при состоянии `rewarded` |
-| Баннер | AdsManager.showBanner/hideBanner (меню, победа, «Нет жизней» / старт уровня) | `showBanner('bottom')`, `hideBanner()` — если `isBannerSupported` |
-| Сохранения | SaveManager.load/save | `bridge.storage.get/set('arrows_save_v1')` (облако, если доступно; иначе Bridge сам пишет в localStorage), фолбэк — localStorage |
+| Реклама за награду | AdsManager.showRewarded (Game.hint, Game.continueForAd) | `showRewarded('hint' / 'restore_lives')` + `REWARDED_STATE_CHANGED`; награда только при состоянии `rewarded` |
+| Баннер | AdsManager.showBanner/hideBanner (меню, победа, «Уровень не пройден» / старт и продолжение уровня) | `showBanner('bottom')`, `hideBanner()` — если `isBannerSupported` |
+| Сохранения | SaveManager.load/save | `bridge.storage.get/set('arrows_save_v1')` (облако, если доступно; иначе Bridge сам пишет в localStorage), фолбэк — localStorage. Хранятся level, stars, muted, musicMuted; поля lives/livesTs старых сохранений игнорируются |
 
 ## Требования площадок (держать в голове всегда)
 - game_ready — только когда игрок может начать играть (меню отрисовано), один раз.
-- Звук и игра на паузе при потере фокуса (visibilitychange, blur/focus, пауза площадки) и во время рекламы. Таймер сердец при этом идёт.
+- Звук и игра на паузе при потере фокуса (visibilitychange, blur/focus, пауза площадки) и во время рекламы.
 - Язык — только от площадки через Bridge; navigator.language не использовать. `?lang=xx` — только для тестов.
 - Частоту интерстишлов контролирует Bridge/площадка; свой лимит не добавлять. Награда за rewarded — только после реального просмотра.
 - Реклама только после game_ready (Bridge сам не покажет интерстишл раньше).

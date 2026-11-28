@@ -13,8 +13,8 @@
   // CONFIG
   // ============================================================
   const CONFIG = {
-    LIVES: 3,                   // максимум сердец; сердца общие для всех уровней
-    LIFE_REGEN_MS: 15 * 60 * 1000, // +1 сердце каждые 15 минут, пока их меньше максимума
+    LIVES: 3,                   // сердец на уровень: каждый старт/перезапуск уровня — снова 3
+    MAX_CONTINUES: 2,           // «Продолжить за рекламу» (+1 сердце) — не больше 2 раз за попытку
     // На последнем сердце свободные стрелки пульсируют (помощь игроку).
     SHAPES_FROM_LEVEL: 20,      // фигурные поля с этого уровня
     SHAPE_CHANCE: 0.4,          // доля фигурных уровней после SHAPES_FROM_LEVEL
@@ -25,7 +25,6 @@
     SAVE_KEY: 'arrows_save_v1',
     FAKE_AD_MS: 1200,           // длительность рекламы-заглушки (только локально)
     BRIDGE_INIT_TIMEOUT_MS: 15000, // не дождались bridge.initialize() — стартуем без него
-    SERVER_TIME_TIMEOUT_MS: 3000,
     AD_OPEN_TIMEOUT_MS: 20000   // реклама так и не открылась — возвращаем игру
   };
 
@@ -72,15 +71,6 @@
     }
   };
   const nowSec = () => Clock.now();
-  // Единая точка реального времени (мс) для жизней и рекламы: серверное время
-  // платформы через Bridge, если оно есть (Platform.timeOffset), иначе Date.now().
-  // На паузе НЕ останавливается.
-  function getNow() { return Date.now() + Platform.timeOffset; }
-  function formatTime(ms) {
-    const s = Math.max(0, Math.ceil(ms / 1000));
-    const ss = s % 60;
-    return Math.floor(s / 60) + ':' + (ss < 10 ? '0' : '') + ss;
-  }
 
   // ============================================================
   // I18N
@@ -102,12 +92,10 @@
       winPerfect: 'Без единой ошибки!',
       winErrors: 'Ошибок: {n}',
       next: 'Дальше',
-      noLivesTitle: 'Нет жизней',
-      nextHeartIn: 'Следующее сердце через {t}',
-      heartRestored: 'Сердце восстановилось!',
-      restoreLives: 'Восстановить все за рекламу',
-      toMenu: 'В меню',
-      retry: 'Продолжить',
+      failTitle: 'Уровень не пройден',
+      continueAd: 'Продолжить',
+      restart: 'Начать заново',
+      adNotWatched: 'Реклама закрыта раньше — без награды',
       adBadge: 'AD',
       livesLabel: 'Жизни',
       soundLabel: 'Звуки',
@@ -130,12 +118,10 @@
       winPerfect: 'Flawless!',
       winErrors: 'Mistakes: {n}',
       next: 'Next',
-      noLivesTitle: 'Out of lives',
-      nextHeartIn: 'Next heart in {t}',
-      heartRestored: 'A heart has been restored!',
-      restoreLives: 'Refill all with an ad',
-      toMenu: 'Menu',
-      retry: 'Continue',
+      failTitle: 'Level failed',
+      continueAd: 'Continue',
+      restart: 'Restart',
+      adNotWatched: 'Ad closed early — no reward',
       adBadge: 'AD',
       livesLabel: 'Lives',
       soundLabel: 'Sounds',
@@ -158,12 +144,10 @@
       winPerfect: '¡Sin ningún error!',
       winErrors: 'Errores: {n}',
       next: 'Siguiente',
-      noLivesTitle: 'Sin vidas',
-      nextHeartIn: 'Próxima vida en {t}',
-      heartRestored: '¡Recuperaste una vida!',
-      restoreLives: 'Recuperar todas con un anuncio',
-      toMenu: 'Menú',
-      retry: 'Continuar',
+      failTitle: 'Nivel no superado',
+      continueAd: 'Continuar',
+      restart: 'Reiniciar',
+      adNotWatched: 'Anuncio cerrado antes: sin premio',
       adBadge: 'AD',
       livesLabel: 'Vidas',
       soundLabel: 'Sonidos',
@@ -186,12 +170,10 @@
       winPerfect: 'Sem nenhum erro!',
       winErrors: 'Erros: {n}',
       next: 'Próximo',
-      noLivesTitle: 'Sem vidas',
-      nextHeartIn: 'Próxima vida em {t}',
-      heartRestored: 'Você recuperou uma vida!',
-      restoreLives: 'Recuperar todas com um anúncio',
-      toMenu: 'Menu',
-      retry: 'Continuar',
+      failTitle: 'Fase não concluída',
+      continueAd: 'Continuar',
+      restart: 'Recomeçar',
+      adNotWatched: 'Anúncio fechado antes: sem prêmio',
       adBadge: 'AD',
       livesLabel: 'Vidas',
       soundLabel: 'Sons',
@@ -214,12 +196,10 @@
       winPerfect: 'Ganz ohne Fehler!',
       winErrors: 'Fehler: {n}',
       next: 'Weiter',
-      noLivesTitle: 'Keine Leben mehr',
-      nextHeartIn: 'Nächstes Leben in {t}',
-      heartRestored: 'Ein Leben ist zurück!',
-      restoreLives: 'Alle Leben per Werbung auffüllen',
-      toMenu: 'Menü',
-      retry: 'Weiterspielen',
+      failTitle: 'Level verloren',
+      continueAd: 'Weiter',
+      restart: 'Neu starten',
+      adNotWatched: 'Werbung abgebrochen – keine Belohnung',
       adBadge: 'AD',
       livesLabel: 'Leben',
       soundLabel: 'Soundeffekte',
@@ -242,12 +222,10 @@
       winPerfect: 'Sans aucune erreur !',
       winErrors: 'Erreurs : {n}',
       next: 'Suivant',
-      noLivesTitle: 'Plus de vies',
-      nextHeartIn: 'Prochaine vie dans {t}',
-      heartRestored: 'Une vie est revenue !',
-      restoreLives: 'Tout récupérer avec une pub',
-      toMenu: 'Menu',
-      retry: 'Continuer',
+      failTitle: 'Niveau raté',
+      continueAd: 'Continuer',
+      restart: 'Recommencer',
+      adNotWatched: 'Pub fermée trop tôt : pas de bonus',
       adBadge: 'AD',
       livesLabel: 'Vies',
       soundLabel: 'Effets sonores',
@@ -270,12 +248,10 @@
       winPerfect: 'Nessun errore!',
       winErrors: 'Errori: {n}',
       next: 'Avanti',
-      noLivesTitle: 'Vite finite',
-      nextHeartIn: 'Prossima vita tra {t}',
-      heartRestored: 'Una vita è tornata!',
-      restoreLives: 'Ricaricale tutte con un video',
-      toMenu: 'Menu',
-      retry: 'Continua',
+      failTitle: 'Livello fallito',
+      continueAd: 'Continua',
+      restart: 'Ricomincia',
+      adNotWatched: 'Video chiuso prima: niente premio',
       adBadge: 'AD',
       livesLabel: 'Vite',
       soundLabel: 'Effetti sonori',
@@ -298,12 +274,10 @@
       winPerfect: 'Bez żadnego błędu!',
       winErrors: 'Błędy: {n}',
       next: 'Dalej',
-      noLivesTitle: 'Brak żyć',
-      nextHeartIn: 'Następne życie za {t}',
-      heartRestored: 'Życie odnowione!',
-      restoreLives: 'Odnów wszystkie za reklamę',
-      toMenu: 'Menu',
-      retry: 'Graj dalej',
+      failTitle: 'Poziom nieukończony',
+      continueAd: 'Graj dalej',
+      restart: 'Od nowa',
+      adNotWatched: 'Reklama przerwana — bez nagrody',
       adBadge: 'AD',
       livesLabel: 'Życia',
       soundLabel: 'Dźwięki',
@@ -326,12 +300,10 @@
       winPerfect: 'Hiç hata yok!',
       winErrors: 'Hata: {n}',
       next: 'Sonraki',
-      noLivesTitle: 'Can kalmadı',
-      nextHeartIn: 'Yeni can: {t}',
-      heartRestored: 'Bir can yenilendi!',
-      restoreLives: 'Reklam izle, canları doldur',
-      toMenu: 'Menü',
-      retry: 'Devam et',
+      failTitle: 'Bölüm geçilemedi',
+      continueAd: 'Devam et',
+      restart: 'Yeniden başla',
+      adNotWatched: 'Reklam erken kapandı, ödül yok',
       adBadge: 'AD',
       livesLabel: 'Canlar',
       soundLabel: 'Ses efektleri',
@@ -354,12 +326,10 @@
       winPerfect: 'ノーミス！',
       winErrors: 'ミス：{n}回',
       next: '次へ',
-      noLivesTitle: 'ライフ切れ',
-      nextHeartIn: '次のライフまで {t}',
-      heartRestored: 'ライフが1つ回復！',
-      restoreLives: '広告を見て全回復',
-      toMenu: 'メニュー',
-      retry: 'つづける',
+      failTitle: 'レベル失敗',
+      continueAd: 'つづける',
+      restart: 'やり直す',
+      adNotWatched: '途中で閉じたので報酬なし',
       adBadge: '広告',
       livesLabel: 'ライフ',
       soundLabel: '効果音',
@@ -407,7 +377,6 @@
   // ============================================================
   const Platform = {
     ready: false,      // bridge.initialize() завершился успешно
-    timeOffset: 0,     // серверное время − Date.now(), мс
 
     get bridge() { return global.bridge || null; },
 
@@ -436,14 +405,6 @@
         this.ready = true;
       } catch (e) {
         console.warn('[Platform] bridge.initialize() не удался — без рекламы, сохранения в localStorage', e);
-        return;
-      }
-      // серверное время — только на реальной площадке (локально без внешних запросов)
-      if (this.id() !== 'mock') {
-        try {
-          const t = Number(await withTimeout(b.platform.getServerTime(), CONFIG.SERVER_TIME_TIMEOUT_MS));
-          if (t > 1e12) this.timeOffset = t - Date.now();
-        } catch (e) { /* нет серверного времени — Date.now() */ }
       }
     },
 
@@ -692,10 +653,9 @@
   // Пишем только при изменении прогресса (Bridge сам отправляет в облако не чаще раза в 5 с).
   // ============================================================
   const SaveManager = {
-    // lives — текущие сердца; livesTs — момент (getNow), от которого идёт
-    // отсчёт следующего восстановления (0, когда сердца полные)
-    // muted — звуки выключены, musicMuted — музыка выключена
-    data: { level: 1, stars: {}, muted: false, musicMuted: false, lives: CONFIG.LIVES, livesTs: 0 },
+    // muted — звуки выключены, musicMuted — музыка выключена.
+    // Сердца не сохраняются (они на уровень); поля lives/livesTs старых сохранений игнорируются
+    data: { level: 1, stars: {}, muted: false, musicMuted: false },
     async load() {
       let d = null;
       if (Platform.ready) {
@@ -715,8 +675,6 @@
         this.data.muted = !!d.muted;
         // старые сохранения: была одна кнопка звука — выключенный звук выключает и музыку
         this.data.musicMuted = typeof d.musicMuted === 'boolean' ? d.musicMuted : !!d.muted;
-        if (typeof d.lives === 'number') this.data.lives = clamp(d.lives | 0, 0, CONFIG.LIVES);
-        this.data.livesTs = Math.max(0, Number(d.livesTs) || 0);
       } catch (e) { /* приватный режим / битые данные — играем с нуля */ }
     },
     save() {
@@ -744,50 +702,22 @@
       return s;
     },
     setMuted(m) { this.data.muted = !!m; this.save(); },
-    setMusicMuted(m) { this.data.musicMuted = !!m; this.save(); },
-    setLives(lives, ts) { this.data.lives = lives; this.data.livesTs = ts; this.save(); }
+    setMusicMuted(m) { this.data.musicMuted = !!m; this.save(); }
   };
 
   // ============================================================
-  // Lives — постоянные сердца с восстановлением по времени
+  // Lives — сердца на уровень (не сохраняются, без таймеров).
+  // Каждый старт/перезапуск уровня — 3 сердца и сброс счётчика продолжений.
   // ============================================================
   const Lives = {
-    count() { return SaveManager.data.lives; },
-
-    // Начисляет восстановленные сердца (в т.ч. за время, пока игра была закрыта).
-    // Возвращает, сколько сердец добавилось.
-    update() {
-      const d = SaveManager.data, max = CONFIG.LIVES;
-      if (d.lives >= max) {
-        if (d.livesTs) SaveManager.setLives(max, 0);
-        return 0;
-      }
-      const now = getNow();
-      // нет отсчёта или часы ушли назад — начинаем отсчёт заново
-      if (!d.livesTs || d.livesTs > now) { SaveManager.setLives(d.lives, now); return 0; }
-      const n = Math.floor((now - d.livesTs) / CONFIG.LIFE_REGEN_MS);
-      if (n <= 0) return 0;
-      const lives = Math.min(max, d.lives + n);
-      const gained = lives - d.lives;
-      SaveManager.setLives(lives, lives >= max ? 0 : d.livesTs + n * CONFIG.LIFE_REGEN_MS);
-      return gained;
-    },
-
-    msToNext() {
-      const d = SaveManager.data;
-      if (d.lives >= CONFIG.LIVES || !d.livesTs) return 0;
-      return Math.max(0, d.livesTs + CONFIG.LIFE_REGEN_MS - getNow());
-    },
-
-    lose() {
-      this.update();
-      const d = SaveManager.data;
-      if (d.lives <= 0) return;
-      // отсчёт стартует, только когда сердца были полными; иначе продолжается
-      SaveManager.setLives(d.lives - 1, d.lives >= CONFIG.LIVES ? getNow() : d.livesTs);
-    },
-
-    refill() { SaveManager.setLives(CONFIG.LIVES, 0); }
+    n: CONFIG.LIVES,
+    continues: 0,      // сколько раз продолжили за рекламу в этой попытке
+    count() { return this.n; },
+    reset() { this.n = CONFIG.LIVES; this.continues = 0; },
+    lose() { if (this.n > 0) this.n--; },
+    canContinue() { return this.continues < CONFIG.MAX_CONTINUES; },
+    // +1 сердце за досмотренную рекламу
+    addContinue() { this.continues++; this.n = Math.min(CONFIG.LIVES, this.n + 1); }
   };
 
   // ============================================================
@@ -1666,12 +1596,10 @@
         musicBtn: $('musicBtn'), menuMusicBtn: $('menuMusicBtn'),
         tip: $('tip'), menu: $('menu'), menuLevel: $('menuLevel'), menuStars: $('menuStars'),
         playBtn: $('playBtn'), win: $('win'), stars: $('stars'), winText: $('winText'),
-        nextBtn: $('nextBtn'), lose: $('lose'), retryBtn: $('retryBtn'),
-        noLivesText: $('noLivesText'), restoreBtn: $('restoreBtn'), menuBtn: $('menuBtn'),
+        nextBtn: $('nextBtn'), lose: $('lose'), continueBtn: $('continueBtn'), restartBtn: $('restartBtn'),
         ad: $('ad'), adText: $('adText'), adClose: $('adClose'), toast: $('toast')
       };
-      this.els.lives.innerHTML = HEART_SVG.repeat(CONFIG.LIVES) + '<span class="lives-timer hidden"></span>';
-      this.els.livesTimer = this.els.lives.querySelector('.lives-timer');
+      this.els.lives.innerHTML = HEART_SVG.repeat(CONFIG.LIVES);
       this.els.ad.addEventListener('click', () => { if (this.adCloseFn) this.adCloseFn(); });
 
       const bind = (el, fn) => el.addEventListener('click', e => {
@@ -1684,9 +1612,8 @@
       });
       bind(this.els.playBtn, () => game.play());
       bind(this.els.nextBtn, () => game.next());
-      bind(this.els.retryBtn, () => game.retry());
-      bind(this.els.restoreBtn, () => game.restoreLives());
-      bind(this.els.menuBtn, () => game.toMenu());
+      bind(this.els.continueBtn, () => game.continueForAd());
+      bind(this.els.restartBtn, () => game.restart());
       bind(this.els.hintBtn, () => game.hint());
       bind(this.els.muteBtn, () => game.toggleMute());
       bind(this.els.menuMuteBtn, () => game.toggleMute());
@@ -1729,24 +1656,11 @@
       });
     },
 
-    // маленький таймер под сердцами, пока их меньше максимума
-    updateLivesTimer(lives, ms) {
-      const full = lives >= CONFIG.LIVES;
-      this.els.livesTimer.classList.toggle('hidden', full);
-      if (!full) this.els.livesTimer.textContent = formatTime(ms);
-    },
-
-    showNoLives(lives, ms) {
+    // «Уровень не пройден»: «Продолжить (+1 ❤)» за рекламу — пока не исчерпан лимит
+    showFail(canContinue) {
       this.hideScreens();
+      this.els.continueBtn.classList.toggle('hidden', !canContinue);
       this.els.lose.classList.remove('hidden');
-      this.updateNoLives(lives, ms);
-    },
-
-    updateNoLives(lives, ms) {
-      const has = lives > 0;
-      this.els.noLivesText.textContent = has ? Lang.t('heartRestored') : Lang.t('nextHeartIn', { t: formatTime(ms) });
-      this.els.retryBtn.classList.toggle('hidden', !has);
-      this.els.restoreBtn.classList.toggle('hidden', lives >= CONFIG.LIVES);
     },
 
     setHintEnabled(on) { this.els.hintBtn.disabled = !on; },
@@ -1797,7 +1711,7 @@
   // Game — оркестратор
   // ============================================================
   const Game = {
-    state: 'menu',   // menu | playing | won | lost | nolives | transition
+    state: 'menu',   // menu | playing | won | lost (анимация проигрыша) | failed (экран) | transition
     level: 1,
     board: null,
     errors: 0,
@@ -1822,10 +1736,7 @@
       UI.setMusicMuted(SaveManager.data.musicMuted);
       this.bindInput();
       this.bindSystem();
-      Lives.update();   // восстановление за время, пока игра была закрыта
       UI.updateLives(Lives.count(), false);
-      this.refreshLivesTimer();
-      setInterval(() => this.tick(), 1000);   // жизни — по реальному времени, без паузы
       UI.showMenu();
       AdsManager.showBanner();
 
@@ -1846,7 +1757,6 @@
     delay(fn, ms) { this.pending = { at: nowSec() + ms / 1000, fn }; },
 
     // Пауза: звук выключен, игровые часы (анимации, задержки) стоят, ввод по полю игнорируется.
-    // Таймер восстановления сердец идёт дальше — он по реальному времени (getNow).
     setPause(reason, on) {
       const was = this.pauses.size > 0;
       if (on) this.pauses.add(reason); else this.pauses.delete(reason);
@@ -1886,15 +1796,12 @@
       Platform.onAudio(on => AudioManager.setPaused('platformAudio', !on));
     },
 
-    // С 0 сердец уровень не начинается — показываем экран «Нет жизней»
-    play() {
-      if (Lives.count() <= 0) { this.showNoLives(); return; }
-      this.startLevel(SaveManager.data.level);
-    },
+    play() { this.startLevel(SaveManager.data.level); },
 
+    // Новый уровень или перезапуск: всегда 3 сердца и новая попытка
     startLevel(n) {
       this.pending = null;
-      if (Lives.count() <= 0) { this.showNoLives(); return; }
+      Lives.reset();
       AdsManager.hideBanner();
       this.level = n;
       this.errors = 0;
@@ -1909,9 +1816,7 @@
       this.inputLockUntil = Math.max(Renderer.readyAt, t0 + 0.3);
       this.refreshRemovable();
       UI.updateLives(Lives.count(), false);
-      this.refreshLivesTimer();
       UI.setHintEnabled(true);
-      if (Lives.count() === 1) this.enableHelp();
       Platform.send('level_started', { level: n });
     },
 
@@ -1919,21 +1824,11 @@
       Renderer.removableSet = new Set(this.board.removable());
     },
 
-    refreshLivesTimer() { UI.updateLivesTimer(Lives.count(), Lives.msToNext()); },
-
     // На последнем сердце подсвечиваем свободные стрелки
     enableHelp() {
       if (Renderer.helpMode) return;
       Renderer.helpMode = true;
       UI.toast(Lang.t('lastLife'));
-    },
-
-    // Раз в секунду: восстановление сердец и таймеры
-    tick() {
-      const gained = Lives.update();
-      if (gained > 0) UI.updateLives(Lives.count(), true);
-      this.refreshLivesTimer();
-      if (this.state === 'nolives') UI.updateNoLives(Lives.count(), Lives.msToNext());
     },
 
     onTap(x, y) {
@@ -1959,7 +1854,6 @@
         AudioManager.error();
         if (navigator.vibrate) { try { navigator.vibrate(35); } catch (e) { /* ignore */ } }
         UI.updateLives(Lives.count(), true);
-        this.refreshLivesTimer();
         if (Lives.count() <= 0) this.lose();
         else if (Lives.count() === 1) this.enableHelp();
       }
@@ -1985,14 +1879,14 @@
       Platform.send('level_failed', { level: this.level });
       this.delay(() => {
         AudioManager.lose();
-        this.showNoLives();
+        this.showFail();
       }, 650);
     },
 
-    showNoLives() {
-      this.state = 'nolives';
+    showFail() {
+      this.state = 'failed';
       UI.setHintEnabled(false);
-      UI.showNoLives(Lives.count(), Lives.msToNext());
+      UI.showFail(Lives.canContinue());
       AdsManager.showBanner();
     },
 
@@ -2007,38 +1901,41 @@
       AdsManager.showInterstitial({ placement: 'level_complete', onClose: go, onError: go });
     },
 
-    // «Продолжить» на экране «Нет жизней», когда сердце восстановилось по таймеру
-    retry() {
-      if (this.state !== 'nolives') return;
-      this.play();
+    // «Начать заново» — бесплатно, тот же уровень с 3 сердцами
+    restart() {
+      if (this.state !== 'failed') return;
+      this.startLevel(this.level);
     },
 
-    // «Восстановить все за рекламу»: награда только за досмотренную рекламу,
-    // иначе остаёмся на экране «Нет жизней»
-    restoreLives() {
-      if (this.state !== 'nolives' || AdsManager.busy) return;
+    // «Продолжить (+1 ❤)»: награда только за досмотренную рекламу (restore_lives).
+    // Закрыли раньше или реклама недоступна — остаёмся на экране с сообщением.
+    continueForAd() {
+      if (this.state !== 'failed' || AdsManager.busy || !Lives.canContinue()) return;
       let rewarded = false;
       AdsManager.showRewarded({
         placement: 'restore_lives',
         onRewarded: () => { rewarded = true; },
         onClose: () => {
-          if (!rewarded || this.state !== 'nolives') return;
-          Lives.refill();
-          UI.updateLives(Lives.count(), true);
-          this.refreshLivesTimer();
-          this.play();
+          if (this.state !== 'failed') return;
+          if (!rewarded) { UI.toast(Lang.t('adNotWatched')); return; }
+          this.resumeAfterContinue();
         },
-        onError: () => UI.toast(Lang.t('adUnavailable'))   // остаёмся на экране
+        onError: () => UI.toast(Lang.t('adUnavailable'))
       });
     },
 
-    toMenu() {
-      this.pending = null;
-      this.state = 'menu';
-      this.board = null;
-      Renderer.clear();
-      UI.showMenu();
-      AdsManager.showBanner();
+    // То же поле, +1 сердце; ошибки (и звёзды) не обнуляются
+    resumeAfterContinue() {
+      Lives.addContinue();
+      AdsManager.hideBanner();
+      this.state = 'playing';
+      UI.showGame(this.level);
+      UI.updateLives(Lives.count(), true);
+      UI.setHintEnabled(true);
+      this.inputLockUntil = nowSec() + 0.3;
+      this.refreshRemovable();
+      if (Lives.count() === 1) { Renderer.helpMode = false; this.enableHelp(); }
+      Platform.send('level_resumed', { level: this.level });
     },
 
     hint() {

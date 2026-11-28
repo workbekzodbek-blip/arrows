@@ -97,20 +97,6 @@ button:disabled { opacity: 0.45; cursor: default; }
 }
 
 .lives { display: flex; gap: 6px; position: relative; }
-/* таймер до следующего сердца — под сердцами, не влияет на ширину HUD */
-.lives-timer {
-  position: absolute;
-  left: 50%;
-  top: 100%;
-  transform: translateX(-50%);
-  margin-top: 1px;
-  font-size: 11px;
-  font-weight: 700;
-  line-height: 1;
-  color: var(--ink-soft);
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
 .heart {
   width: 24px;
   height: 24px;
@@ -303,6 +289,21 @@ button:disabled { opacity: 0.45; cursor: default; }
   font-size: 17px;
   line-height: 1.2;
 }
+
+/* «Продолжить (+1 ❤)» + значок рекламы */
+.primary-btn.btn-continue {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 4px 6px;
+  padding-left: 10px;
+  padding-right: 10px;
+}
+.plus-heart { display: inline-flex; align-items: center; gap: 1px; white-space: nowrap; }
+.btn-heart { width: 18px; height: 18px; color: #fff; }
+.btn-continue .ad-badge { font-size: 11px; padding: 3px 6px; }
+@media (max-width: 360px) { .primary-btn.btn-continue { font-size: 16px; } }
 
 .secondary-btn {
   width: 100%;

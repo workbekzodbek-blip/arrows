@@ -1,8 +1,8 @@
 # Описания для площадок — «Логика стрелок» / Arrow Logic
 
 Название: **ru — «Логика стрелок»**, на всех остальных языках — **«Arrow Logic»** (как в игре и консолях).
-Всё ниже — правда об игре: 1000+ генерируемых уровней (с 20-го — фигурные поля), 3 сердца на все уровни
-(+1 за 15 минут или все сразу за рекламу), 3 звезды за уровень без ошибок, подсказка за рекламу, без таймера.
+Всё ниже — правда об игре: 1000+ генерируемых уровней (с 20-го — фигурные поля), 3 сердца на каждый уровень
+(закончились — начни уровень заново или продолжи за рекламу +1 сердце, до 2 раз), 3 звезды за уровень без ошибок, подсказка за рекламу, без таймера.
 Короткие описания проверены: не длиннее 80 символов (длина указана в скобках).
 
 ---
@@ -18,7 +18,7 @@
 - **Телефон:** нажимай на стрелку пальцем.
 - **ПК:** щёлкай по стрелке мышью.
 - Стрелка улетает, только если путь до края поля свободен; если путь занят — минус сердце.
-- Сердец три: одно восстанавливается за 15 минут, все сразу — за просмотр рекламы.
+- На каждый уровень — три сердца. Закончились — начни уровень заново или продолжи с того же места за просмотр рекламы.
 - Пройди уровень без ошибок — получишь 3 звезды. Застрял? Подсказка (за рекламу) покажет свободную стрелку.
 
 **Ключевые слова:** головоломка, логика, стрелки, пазл, без таймера, для мозга, спокойная игра, уровни
@@ -36,7 +36,7 @@ Arrow Logic is a calm puzzle game where your goal is to clear every arrow off th
 - **Phone:** tap an arrow.
 - **PC:** click an arrow with the mouse.
 - An arrow leaves only if nothing blocks its path to the edge; a blocked move costs a heart.
-- You have 3 hearts: one comes back every 15 minutes, or refill them all by watching an ad.
+- Every level gives you 3 hearts. Out of hearts? Restart the level, or watch an ad to keep going right where you left off.
 - Finish a level with no mistakes to earn 3 stars. Stuck? A hint (for an ad) highlights a free arrow.
 
 **Keywords:** puzzle, logic, arrows, brain teaser, relaxing, no timer, casual, levels
@@ -54,7 +54,7 @@ Arrow Logic es un juego de lógica relajante: tu objetivo es dejar el tablero si
 - **Móvil:** toca una flecha.
 - **PC:** haz clic en una flecha con el ratón.
 - La flecha solo sale si nada bloquea su camino hasta el borde; un movimiento bloqueado cuesta una vida.
-- Tienes 3 vidas: una se recupera cada 15 minutos, o todas a la vez viendo un anuncio.
+- Cada nivel te da 3 vidas. ¿Sin vidas? Reinicia el nivel o mira un anuncio para seguir desde donde te quedaste.
 - Supera un nivel sin errores para ganar 3 estrellas. ¿Atascado? La pista (con un anuncio) marca una flecha libre.
 
 **Palabras clave:** rompecabezas, lógica, flechas, puzzle, relajante, sin tiempo, juego mental, niveles
@@ -72,7 +72,7 @@ Arrow Logic é um quebra-cabeça tranquilo: seu objetivo é deixar o tabuleiro s
 - **Celular:** toque em uma seta.
 - **PC:** clique na seta com o mouse.
 - A seta só sai se nada bloquear o caminho até a borda; uma jogada bloqueada custa uma vida.
-- Você tem 3 vidas: uma volta a cada 15 minutos, ou todas de uma vez assistindo a um anúncio.
+- Cada fase te dá 3 vidas. Acabaram? Recomece a fase ou assista a um anúncio para continuar de onde parou.
 - Termine um nível sem erros para ganhar 3 estrelas. Travou? A dica (com anúncio) mostra uma seta livre.
 
 **Palavras-chave:** quebra-cabeça, lógica, setas, puzzle, relaxante, sem tempo, raciocínio, níveis
@@ -90,7 +90,7 @@ Arrow Logic ist ein entspanntes Denkspiel: Räume alle Pfeile vom Spielfeld. Tip
 - **Handy:** Tippe auf einen Pfeil.
 - **PC:** Klicke mit der Maus auf einen Pfeil.
 - Ein Pfeil fliegt nur, wenn nichts seinen Weg zum Rand blockiert; ein blockierter Zug kostet ein Leben.
-- Du hast 3 Leben: Eines kommt alle 15 Minuten zurück, oder du füllst alle mit einer Werbung auf.
+- Jedes Level gibt dir 3 Leben. Keine mehr übrig? Starte das Level neu oder spiel nach einer Werbung genau dort weiter.
 - Schaffe ein Level ohne Fehler für 3 Sterne. Du hängst fest? Der Tipp (gegen Werbung) zeigt einen freien Pfeil.
 
 **Schlüsselwörter:** Denkspiel, Logik, Pfeile, Puzzle, Rätsel, entspannend, ohne Zeitlimit, Level
@@ -108,7 +108,7 @@ Arrow Logic est un jeu de réflexion apaisant : ton but est de vider le plateau 
 - **Mobile :** touche une flèche.
 - **PC :** clique sur une flèche avec la souris.
 - Une flèche ne part que si rien ne bloque sa route jusqu’au bord ; un coup bloqué coûte une vie.
-- Tu as 3 vies : une revient toutes les 15 minutes, ou toutes d’un coup en regardant une pub.
+- Chaque niveau te donne 3 vies. Plus de vies ? Recommence le niveau ou regarde une pub pour continuer là où tu t’es arrêté.
 - Termine un niveau sans erreur pour gagner 3 étoiles. Bloqué ? L’indice (contre une pub) montre une flèche libre.
 
 **Mots-clés :** casse-tête, logique, flèches, puzzle, réflexion, relaxant, sans chrono, niveaux
@@ -126,7 +126,7 @@ Arrow Logic è un rompicapo rilassante: il tuo obiettivo è liberare il tabellon
 - **Telefono:** tocca una freccia.
 - **PC:** clicca su una freccia con il mouse.
 - Una freccia vola via solo se niente blocca la strada fino al bordo; una mossa bloccata costa una vita.
-- Hai 3 vite: una torna ogni 15 minuti, oppure le ricarichi tutte guardando un video pubblicitario.
+- Ogni livello ti dà 3 vite. Finite? Ricomincia il livello o guarda un video pubblicitario per continuare da dove eri rimasto.
 - Completa un livello senza errori per ottenere 3 stelle. Bloccato? L’aiuto (con un video) mostra una freccia libera.
 
 **Parole chiave:** rompicapo, logica, frecce, puzzle, rilassante, senza timer, gioco di logica, livelli
@@ -144,7 +144,7 @@ Arrow Logic to spokojna gra logiczna, w której musisz oczyścić planszę ze ws
 - **Telefon:** dotknij strzałki.
 - **PC:** kliknij strzałkę myszką.
 - Strzałka odlatuje tylko wtedy, gdy nic nie blokuje jej drogi do krawędzi; zablokowany ruch kosztuje życie.
-- Masz 3 życia: jedno wraca co 15 minut albo wszystkie od razu po obejrzeniu reklamy.
+- Każdy poziom to 3 życia. Skończyły się? Zacznij poziom od nowa albo obejrzyj reklamę i graj dalej od tego samego miejsca.
 - Przejdź poziom bez błędów, aby zdobyć 3 gwiazdki. Utknąłeś? Podpowiedź (za reklamę) pokaże wolną strzałkę.
 
 **Słowa kluczowe:** gra logiczna, łamigłówka, strzałki, puzzle, logika, relaks, bez limitu czasu, poziomy
@@ -162,7 +162,7 @@ Arrow Logic, tahtadaki tüm okları temizlemeye çalıştığın sakin bir bulma
 - **Telefon:** bir oka dokun.
 - **PC:** fareyle bir oka tıkla.
 - Ok, kenara giden yolunu hiçbir şey kapatmıyorsa uçar; engellenen hamle bir cana mal olur.
-- 3 canın var: biri her 15 dakikada bir geri gelir ya da reklam izleyerek hepsini doldurabilirsin.
+- Her bölümde 3 canın var. Canın bitti mi? Bölüme yeniden başla ya da reklam izleyip kaldığın yerden devam et.
 - Bir bölümü hatasız bitirirsen 3 yıldız kazanırsın. Takıldın mı? İpucu (reklamla) serbest bir oku gösterir.
 
 **Anahtar kelimeler:** bulmaca, mantık, oklar, zeka oyunu, puzzle, rahatlatıcı, süresiz, bölümler
@@ -180,7 +180,7 @@ Arrow Logicは、盤面のすべての矢印を消していく、のんびり遊
 - **スマホ:** 矢印をタップ。
 - **PC:** マウスで矢印をクリック。
 - 端までの道をふさぐものがなければ、矢印は飛んでいきます。ふさがれているとライフが1つ減ります。
-- ライフは3つ。15分ごとに1つ回復し、広告を見ればすぐに全回復できます。
+- ライフは各レベル3つ。なくなったらやり直すか、広告を見てその場からつづけられます。
 - ノーミスでクリアすると星3つ。行き詰まったら、ヒント（広告視聴）で動かせる矢印がわかります。
 
 **キーワード:** パズル, ロジック, 矢印, 脳トレ, 頭脳ゲーム, 癒し, 時間制限なし, レベル

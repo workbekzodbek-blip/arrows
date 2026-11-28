@@ -109,14 +109,16 @@
       </div>
     </section>
 
-    <!-- ===== Нет жизней ===== -->
+    <!-- ===== Уровень не пройден ===== -->
     <section id="lose" class="screen hidden">
       <div class="card">
-        <h2 class="screen-title" data-i18n="noLivesTitle"></h2>
-        <p id="noLivesText" class="screen-text"></p>
-        <button id="retryBtn" class="primary-btn hidden" type="button" data-i18n="retry"></button>
-        <button id="restoreBtn" class="primary-btn btn-compact" type="button" data-i18n="restoreLives"></button>
-        <button id="menuBtn" class="secondary-btn" type="button" data-i18n="toMenu"></button>
+        <h2 class="screen-title" data-i18n="failTitle"></h2>
+        <button id="continueBtn" class="primary-btn btn-compact btn-continue" type="button">
+          <span data-i18n="continueAd"></span>
+          <span class="plus-heart">(+1<svg viewBox="0 0 24 24" class="btn-heart" aria-hidden="true"><path fill="currentColor" d="M12 21s-7.4-4.5-9.6-9.2C.9 8.4 3 4.5 6.7 4.5c2.1 0 3.6 1.1 5.3 3.1 1.7-2 3.2-3.1 5.3-3.1 3.7 0 5.8 3.9 4.3 7.3C19.4 16.5 12 21 12 21z"/></svg>)</span>
+          <span class="ad-badge" data-i18n="adBadge"></span>
+        </button>
+        <button id="restartBtn" class="secondary-btn" type="button" data-i18n="restart"></button>
       </div>
     </section>
 

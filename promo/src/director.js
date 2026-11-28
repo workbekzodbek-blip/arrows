@@ -14,7 +14,7 @@
 
     // Полные сердца, без звука, без подсказок-тостов предыдущих сессий
     fresh() {
-      G.SaveManager.setLives(3, 0);
+      G.Lives.reset();
       G.UI.updateLives(3, false);
     },
 
