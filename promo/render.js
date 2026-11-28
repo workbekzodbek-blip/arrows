@@ -2,7 +2,7 @@
 /*
  * promo/render.js — перегенерирует все промо-материалы одной командой.
  *
- *   node promo/render.js                 # всё: иконки, обложки, скриншоты, видео, promo-all.zip
+ *   node promo/render.js                 # всё: иконки, обложки, скриншоты, видео, promo-images.zip + promo-video.zip
  *   node promo/render.js icons covers    # только выбранные группы (icons|covers|screenshots|video|zip)
  *   node promo/render.js cover  --w 1200 --h 630 --variant A --lang ru --out my.png   # произвольный размер
  *   node promo/render.js icon   --size 256 [--maskable] --out icon.png
@@ -33,11 +33,11 @@ const NB = '\u00A0';
 const SHOTS = [
   { id: 1, name: 'tutorial', level: 1, appear: 1300, taps: [{ dirs: [0], gap: 340, gapL: 270 }],
     caption: { ru: `Убери все стрелки с${NB}поля`, en: 'Clear every arrow off the board' } },
-  { id: 2, name: 'medium', level: 35, clear: 9, skipAppear: true, taps: [170, 120, 300],
+  { id: 2, name: 'medium', level: 15, clear: 9, skipAppear: true, taps: [170, 120, 300],
     caption: { ru: 'Думай, в каком порядке', en: 'Find the right order' } },
   { id: 3, name: 'hard', level: 118, appear: 2300, taps: [{ dirs: [0, 1, 2, 3], gap: 340, gapL: 230 }],
-    caption: { ru: `1000+ уровней и${NB}хитрые фигуры`, en: '1000+ levels, tricky shapes' } },
-  { id: 4, name: 'win', level: 35, solveAll: true, gap: 110, after: 1800,
+    caption: { ru: 'Новые поля\nв каждом забеге', en: 'New boards every run' } },
+  { id: 4, name: 'win', level: 15, solveAll: true, gap: 110, after: 1800,
     caption: { ru: 'Без таймера.\nТолько логика', en: 'No timer. Just logic' } }
 ];
 
@@ -505,12 +505,21 @@ function checkVideos(files) {
 }
 
 // ---------------------------------------------------------------- архив
+// Два архива, каждый < 50 МБ (лимит GitHub): картинки+тексты и видео.
+// Прежний promo-all.zip (56 МБ) больше не собирается — он в .gitignore.
 function packZip() {
-  const zipFile = path.join(OUT, 'promo-all.zip');
-  fs.rmSync(zipFile, { force: true });
-  const items = ['icons', 'covers', 'screenshots', 'video', 'descriptions.md', 'README.md'].filter(x => fs.existsSync(path.join(OUT, x)));
-  execFileSync('zip', ['-q', '-r', '-X', zipFile, ...items, '-x', 'video/check/*'], { cwd: OUT });
-  console.log('  ✓ promo-all.zip', `(${(fs.statSync(zipFile).size / 1048576).toFixed(1)} MB)`);
+  const packs = [
+    ['promo-images.zip', ['icons', 'covers', 'screenshots', 'descriptions.md', 'README.md']],
+    ['promo-video.zip', ['video', 'README.md']]
+  ];
+  for (const [name, list] of packs) {
+    const zipFile = path.join(OUT, name);
+    fs.rmSync(zipFile, { force: true });
+    const items = list.filter(x => fs.existsSync(path.join(OUT, x)));
+    execFileSync('zip', ['-q', '-r', '-X', zipFile, ...items, '-x', 'video/check/*'], { cwd: OUT });
+    const mb = fs.statSync(zipFile).size / 1048576;
+    console.log(`  ${mb < 50 ? '✓' : '✗'} ${name}`, `(${mb.toFixed(1)} MB)`);
+  }
 }
 
 // ---------------------------------------------------------------- группы

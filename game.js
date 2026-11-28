@@ -14,14 +14,15 @@
   // ============================================================
   const CONFIG = {
     LIVES: 3,                   // сердец на уровень: каждый старт/перезапуск уровня — снова 3
-    MAX_CONTINUES: 2,           // «Продолжить за рекламу» (+1 сердце) — не больше 2 раз за попытку
+    MAX_CONTINUES: 2,           // «Продолжить за рекламу» (+1 сердце) — не больше 2 раз за ВЕСЬ забег
     // На последнем сердце свободные стрелки пульсируют (помощь игроку).
-    SHAPES_FROM_LEVEL: 20,      // фигурные поля с этого уровня
+    TUTORIAL_LEVELS: 2,         // уровни 1–2 — обучение 4×4
+    SHAPES_FROM_LEVEL: 12,      // фигурные поля с этого уровня
     SHAPE_CHANCE: 0.4,          // доля фигурных уровней после SHAPES_FROM_LEVEL
     MAX_COLS: 10,
     MAX_ROWS: 12,
-    CURVE_END_LEVEL: 100,       // к этому уровню сложность выходит на максимум
-    TIP_UNTIL_LEVEL: 3,         // подсказка-текст внизу на первых уровнях
+    CURVE_END_LEVEL: 40,        // к этому уровню сложность выходит на максимум
+    TIP_UNTIL_LEVEL: 2,         // подсказка-текст внизу на первых уровнях (пока рекорд маленький)
     SAVE_KEY: 'arrows_save_v1',
     FAKE_AD_MS: 1200,           // длительность рекламы-заглушки (только локально)
     BRIDGE_INIT_TIMEOUT_MS: 15000, // не дождались bridge.initialize() — стартуем без него
@@ -84,15 +85,21 @@
     ru: {
       title: 'Логика стрелок',
       play: 'Играть',
-      menuLevel: 'Уровень {n}',
       level: 'Уровень {n}',
       hint: 'Подсказка',
       tip: 'Нажми на стрелку — она улетит, если путь свободен',
-      winTitle: 'Отлично!',
-      winPerfect: 'Без единой ошибки!',
-      winErrors: 'Ошибок: {n}',
       next: 'Дальше',
-      failTitle: 'Уровень не пройден',
+      levelDone: 'Уровень {n} пройден',
+      praise1: 'Отлично!',
+      praise2: 'Здорово!',
+      praise3: 'Так держать!',
+      praise4: 'Блестяще!',
+      gameOver: 'Игра окончена',
+      levelsPassed: 'Пройдено уровней',
+      best: 'Рекорд: {n}',
+      newBest: 'Новый рекорд!',
+      continueRun: 'Продолжить забег',
+      toMenu: 'В меню',
       continueAd: 'Продолжить',
       restart: 'Начать заново',
       adNotWatched: 'Реклама закрыта раньше — без награды',
@@ -110,15 +117,21 @@
     en: {
       title: 'Arrow Logic',
       play: 'Play',
-      menuLevel: 'Level {n}',
       level: 'Level {n}',
       hint: 'Hint',
       tip: 'Tap an arrow — it flies away if its path is clear',
-      winTitle: 'Great!',
-      winPerfect: 'Flawless!',
-      winErrors: 'Mistakes: {n}',
       next: 'Next',
-      failTitle: 'Level failed',
+      levelDone: 'Level {n} cleared',
+      praise1: 'Great!',
+      praise2: 'Nice!',
+      praise3: 'Keep it up!',
+      praise4: 'Brilliant!',
+      gameOver: 'Game over',
+      levelsPassed: 'Levels cleared',
+      best: 'Best: {n}',
+      newBest: 'New record!',
+      continueRun: 'Continue run',
+      toMenu: 'Menu',
       continueAd: 'Continue',
       restart: 'Restart',
       adNotWatched: 'Ad closed early — no reward',
@@ -136,15 +149,21 @@
     es: {
       title: 'Arrow Logic',
       play: 'Jugar',
-      menuLevel: 'Nivel {n}',
       level: 'Nivel {n}',
       hint: 'Pista',
       tip: 'Toca una flecha: saldrá volando si el camino está libre',
-      winTitle: '¡Genial!',
-      winPerfect: '¡Sin ningún error!',
-      winErrors: 'Errores: {n}',
       next: 'Siguiente',
-      failTitle: 'Nivel no superado',
+      levelDone: 'Nivel {n} superado',
+      praise1: '¡Genial!',
+      praise2: '¡Bien hecho!',
+      praise3: '¡Sigue así!',
+      praise4: '¡Brillante!',
+      gameOver: 'Fin de la partida',
+      levelsPassed: 'Niveles superados',
+      best: 'Récord: {n}',
+      newBest: '¡Nuevo récord!',
+      continueRun: 'Seguir la partida',
+      toMenu: 'Menú',
       continueAd: 'Continuar',
       restart: 'Reiniciar',
       adNotWatched: 'Anuncio cerrado antes: sin premio',
@@ -162,15 +181,21 @@
     pt: {
       title: 'Arrow Logic',
       play: 'Jogar',
-      menuLevel: 'Nível {n}',
       level: 'Nível {n}',
       hint: 'Dica',
       tip: 'Toque em uma seta: ela sai voando se o caminho estiver livre',
-      winTitle: 'Mandou bem!',
-      winPerfect: 'Sem nenhum erro!',
-      winErrors: 'Erros: {n}',
       next: 'Próximo',
-      failTitle: 'Fase não concluída',
+      levelDone: 'Nível {n} concluído',
+      praise1: 'Ótimo!',
+      praise2: 'Muito bem!',
+      praise3: 'Continue assim!',
+      praise4: 'Brilhante!',
+      gameOver: 'Fim de jogo',
+      levelsPassed: 'Níveis concluídos',
+      best: 'Recorde: {n}',
+      newBest: 'Novo recorde!',
+      continueRun: 'Continuar partida',
+      toMenu: 'Menu',
       continueAd: 'Continuar',
       restart: 'Recomeçar',
       adNotWatched: 'Anúncio fechado antes: sem prêmio',
@@ -188,15 +213,21 @@
     de: {
       title: 'Arrow Logic',
       play: 'Spielen',
-      menuLevel: 'Level {n}',
       level: 'Level {n}',
       hint: 'Tipp',
       tip: 'Tippe auf einen Pfeil – er fliegt los, wenn der Weg frei ist',
-      winTitle: 'Super!',
-      winPerfect: 'Ganz ohne Fehler!',
-      winErrors: 'Fehler: {n}',
       next: 'Weiter',
-      failTitle: 'Level verloren',
+      levelDone: 'Level {n} geschafft',
+      praise1: 'Super!',
+      praise2: 'Stark!',
+      praise3: 'Weiter so!',
+      praise4: 'Genial!',
+      gameOver: 'Spiel vorbei',
+      levelsPassed: 'Geschaffte Level',
+      best: 'Rekord: {n}',
+      newBest: 'Neuer Rekord!',
+      continueRun: 'Weiterspielen',
+      toMenu: 'Menü',
       continueAd: 'Weiter',
       restart: 'Neu starten',
       adNotWatched: 'Werbung abgebrochen – keine Belohnung',
@@ -214,15 +245,21 @@
     fr: {
       title: 'Arrow Logic',
       play: 'Jouer',
-      menuLevel: 'Niveau {n}',
       level: 'Niveau {n}',
       hint: 'Indice',
       tip: 'Touche une flèche : elle s’envole si la voie est libre',
-      winTitle: 'Bravo !',
-      winPerfect: 'Sans aucune erreur !',
-      winErrors: 'Erreurs : {n}',
       next: 'Suivant',
-      failTitle: 'Niveau raté',
+      levelDone: 'Niveau {n} réussi',
+      praise1: 'Bravo !',
+      praise2: 'Super !',
+      praise3: 'Continue comme ça !',
+      praise4: 'Brillant !',
+      gameOver: 'Partie terminée',
+      levelsPassed: 'Niveaux réussis',
+      best: 'Record : {n}',
+      newBest: 'Nouveau record !',
+      continueRun: 'Reprendre la partie',
+      toMenu: 'Menu',
       continueAd: 'Continuer',
       restart: 'Recommencer',
       adNotWatched: 'Pub fermée trop tôt : pas de bonus',
@@ -240,15 +277,21 @@
     it: {
       title: 'Arrow Logic',
       play: 'Gioca',
-      menuLevel: 'Livello {n}',
       level: 'Livello {n}',
       hint: 'Aiuto',
       tip: 'Tocca una freccia: vola via se la strada è libera',
-      winTitle: 'Ottimo!',
-      winPerfect: 'Nessun errore!',
-      winErrors: 'Errori: {n}',
       next: 'Avanti',
-      failTitle: 'Livello fallito',
+      levelDone: 'Livello {n} superato',
+      praise1: 'Ottimo!',
+      praise2: 'Bravo!',
+      praise3: 'Continua così!',
+      praise4: 'Fantastico!',
+      gameOver: 'Partita finita',
+      levelsPassed: 'Livelli superati',
+      best: 'Record: {n}',
+      newBest: 'Nuovo record!',
+      continueRun: 'Continua la partita',
+      toMenu: 'Menu',
       continueAd: 'Continua',
       restart: 'Ricomincia',
       adNotWatched: 'Video chiuso prima: niente premio',
@@ -266,15 +309,21 @@
     pl: {
       title: 'Arrow Logic',
       play: 'Graj',
-      menuLevel: 'Poziom {n}',
       level: 'Poziom {n}',
       hint: 'Podpowiedź',
       tip: 'Dotknij strzałki – odleci, jeśli droga jest wolna',
-      winTitle: 'Świetnie!',
-      winPerfect: 'Bez żadnego błędu!',
-      winErrors: 'Błędy: {n}',
       next: 'Dalej',
-      failTitle: 'Poziom nieukończony',
+      levelDone: 'Poziom {n} ukończony',
+      praise1: 'Świetnie!',
+      praise2: 'Brawo!',
+      praise3: 'Tak trzymaj!',
+      praise4: 'Genialnie!',
+      gameOver: 'Koniec gry',
+      levelsPassed: 'Ukończone poziomy',
+      best: 'Rekord: {n}',
+      newBest: 'Nowy rekord!',
+      continueRun: 'Kontynuuj grę',
+      toMenu: 'Menu',
       continueAd: 'Graj dalej',
       restart: 'Od nowa',
       adNotWatched: 'Reklama przerwana — bez nagrody',
@@ -292,15 +341,21 @@
     tr: {
       title: 'Arrow Logic',
       play: 'Oyna',
-      menuLevel: 'Bölüm {n}',
       level: 'Bölüm {n}',
       hint: 'İpucu',
       tip: 'Bir oka dokun: yolu açıksa uçup gider',
-      winTitle: 'Harika!',
-      winPerfect: 'Hiç hata yok!',
-      winErrors: 'Hata: {n}',
       next: 'Sonraki',
-      failTitle: 'Bölüm geçilemedi',
+      levelDone: '{n}. bölüm geçildi',
+      praise1: 'Harika!',
+      praise2: 'Süper!',
+      praise3: 'Böyle devam!',
+      praise4: 'Muhteşem!',
+      gameOver: 'Oyun bitti',
+      levelsPassed: 'Geçilen bölüm',
+      best: 'Rekor: {n}',
+      newBest: 'Yeni rekor!',
+      continueRun: 'Oyuna devam et',
+      toMenu: 'Menü',
       continueAd: 'Devam et',
       restart: 'Yeniden başla',
       adNotWatched: 'Reklam erken kapandı, ödül yok',
@@ -318,15 +373,21 @@
     ja: {
       title: 'Arrow Logic',
       play: 'プレイ',
-      menuLevel: 'レベル {n}',
       level: 'レベル {n}',
       hint: 'ヒント',
       tip: '矢印をタップ！進む先が空いていれば飛んでいくよ',
-      winTitle: 'クリア！',
-      winPerfect: 'ノーミス！',
-      winErrors: 'ミス：{n}回',
       next: '次へ',
-      failTitle: 'レベル失敗',
+      levelDone: 'レベル{n} クリア',
+      praise1: 'すごい！',
+      praise2: 'いいね！',
+      praise3: 'その調子！',
+      praise4: 'お見事！',
+      gameOver: 'ゲームオーバー',
+      levelsPassed: 'クリアしたレベル',
+      best: '最高記録：{n}',
+      newBest: '新記録！',
+      continueRun: 'つづきから',
+      toMenu: 'メニュー',
       continueAd: 'つづける',
       restart: 'やり直す',
       adNotWatched: '途中で閉じたので報酬なし',
@@ -414,6 +475,14 @@
       try { this.bridge.platform.sendMessage(message, options).catch(() => {}); } catch (e) { /* ignore */ }
     },
 
+    // Конец забега (для будущей таблицы лидеров). В Bridge 2.4.4 нет отдельного
+    // сообщения «забег окончен» — шлём gameplay_stopped со счётом (в аналитику Bridge).
+    // Таблицу лидеров (bridge.leaderboards.setScore) подключать здесь же.
+    runFinished(score, best) {
+      console.log('[Platform] run finished:', score, 'best:', best);
+      this.send('gameplay_stopped', { event: 'run_finished', score, best });
+    },
+
     // Пауза/звук от площадки (реклама, сворачивание, game_api_pause и т.п.)
     onPause(fn) {
       if (!this.ready) return;
@@ -446,12 +515,19 @@
       return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
     };
   }
-  // Перемешиваем номер уровня, чтобы соседние seed давали непохожие уровни
-  function seedFromLevel(level) {
-    let h = (level * 0x9E3779B1) ^ 0x5BD1E995;
+  function hash32(x) {
+    let h = x | 0;
     h = Math.imul(h ^ (h >>> 16), 0x85EBCA6B);
     h = Math.imul(h ^ (h >>> 13), 0xC2B2AE35);
     return (h ^ (h >>> 16)) >>> 0;
+  }
+  // Перемешиваем номер уровня, чтобы соседние seed давали непохожие уровни
+  function seedFromLevel(level) { return hash32((level * 0x9E3779B1) ^ 0x5BD1E995); }
+  // Seed уровня внутри забега: (seed забега, номер уровня). runSeed = 0 — «каноничные»
+  // уровни без забега (промо, тесты) — те же, что seedFromLevel(level).
+  function levelSeed(runSeed, level) {
+    runSeed = runSeed >>> 0;
+    return runSeed ? hash32(seedFromLevel(level) ^ Math.imul(runSeed, 0x27D4EB2F) ^ runSeed >>> 7) : seedFromLevel(level);
   }
 
   // ============================================================
@@ -476,15 +552,16 @@
 
   const LevelGenerator = {
     params(level, rng) {
-      if (level <= 5) {
-        // Обучение: 4×4, от 5 до 8 стрелок
-        return { cols: 4, rows: 4, count: Math.round(5 + (level - 1) * 0.75), density: null, shape: null };
+      if (level <= CONFIG.TUTORIAL_LEVELS) {
+        // Обучение: 4×4, 5 и 7 стрелок — коротко, забег будут начинать много раз
+        return { cols: 4, rows: 4, count: level === 1 ? 5 : 7, density: null, shape: null };
       }
-      const t = clamp((level - 6) / (CONFIG.CURVE_END_LEVEL - 6), 0, 1);
-      const e = Math.pow(t, 0.85);
+      // Дальше быстрый рост в начале (к 5–7-му уже интересно) и плавный выход на максимум
+      const t = clamp((level - CONFIG.TUTORIAL_LEVELS) / (CONFIG.CURVE_END_LEVEL - CONFIG.TUTORIAL_LEVELS), 0, 1);
+      const e = Math.pow(t, 0.6);
       let cols = Math.round(4 + (CONFIG.MAX_COLS - 4) * e);
       let rows = Math.round(4 + (CONFIG.MAX_ROWS - 4) * e);
-      const density = clamp(0.55 + 0.35 * t + (rng() - 0.5) * 0.04, 0.3, 0.92);
+      const density = clamp(0.55 + 0.35 * e + (rng() - 0.5) * 0.04, 0.3, 0.92);
 
       let shape = null;
       if (level >= CONFIG.SHAPES_FROM_LEVEL && rng() < CONFIG.SHAPE_CHANCE) {
@@ -566,9 +643,10 @@
       return { grid, order };
     },
 
-    generate(level) {
+    // runSeed — seed забега (0 — каноничные уровни для промо/тестов)
+    generate(level, runSeed = 0) {
       level = Math.max(1, level | 0);
-      const rng = mulberry32(seedFromLevel(level));
+      const rng = mulberry32(levelSeed(runSeed, level));
       const p = this.params(level, rng);
       const { cols, rows } = p;
       const { mask, shape } = this.buildMask(cols, rows, p.shape);
@@ -653,9 +731,11 @@
   // Пишем только при изменении прогресса (Bridge сам отправляет в облако не чаще раза в 5 с).
   // ============================================================
   const SaveManager = {
+    // best — рекорд (уровней пройдено за один забег);
+    // run — текущий забег или null: { seed, level (текущий уровень), lives (сердца на нём),
+    //   continues (продолжений за рекламу за весь забег), prevBest (рекорд на старте забега) };
     // muted — звуки выключены, musicMuted — музыка выключена.
-    // Сердца не сохраняются (они на уровень); поля lives/livesTs старых сохранений игнорируются
-    data: { level: 1, stars: {}, muted: false, musicMuted: false },
+    data: { best: 0, run: null, muted: false, musicMuted: false },
     async load() {
       let d = null;
       if (Platform.ready) {
@@ -663,6 +743,12 @@
       } else d = this._loadLocal();
       if (typeof d === 'string') { try { d = JSON.parse(d); } catch (e) { d = null; } }
       this._apply(d);
+      // ?reset=1 — только для тестов: сброс рекорда и забега (настройки звука остаются)
+      if (/[?&]reset=1(&|$)/.test((global.location && global.location.search) || '')) {
+        this.data.best = 0;
+        this.data.run = null;
+        this.save();
+      }
     },
     _loadLocal() {
       try { return JSON.parse(localStorage.getItem(CONFIG.SAVE_KEY) || 'null'); } catch (e) { return null; }
@@ -670,12 +756,25 @@
     _apply(d) {
       try {
         if (!d || typeof d !== 'object') return;
-        this.data.level = Math.max(1, (d.level | 0) || 1);
-        this.data.stars = (d.stars && typeof d.stars === 'object') ? d.stars : {};
+        // старые сохранения (уровни подряд + звёзды): рекорд = старый уровень − 1;
+        // stars, lives, livesTs игнорируются
+        if (typeof d.best === 'number') this.data.best = Math.max(0, d.best | 0);
+        else if (typeof d.level === 'number') this.data.best = Math.max(0, (d.level | 0) - 1);
+        this.data.run = this._validRun(d.run);
         this.data.muted = !!d.muted;
         // старые сохранения: была одна кнопка звука — выключенный звук выключает и музыку
         this.data.musicMuted = typeof d.musicMuted === 'boolean' ? d.musicMuted : !!d.muted;
       } catch (e) { /* приватный режим / битые данные — играем с нуля */ }
+    },
+    _validRun(r) {
+      if (!r || typeof r !== 'object' || !Number.isFinite(r.seed) || !(r.level >= 1)) return null;
+      return {
+        seed: r.seed >>> 0,
+        level: Math.max(1, r.level | 0),
+        lives: clamp(r.lives | 0, 0, CONFIG.LIVES),
+        continues: clamp(r.continues | 0, 0, CONFIG.MAX_CONTINUES),
+        prevBest: Math.max(0, r.prevBest | 0)
+      };
     },
     save() {
       const json = JSON.stringify(this.data);
@@ -690,34 +789,53 @@
     _saveLocal(json) {
       try { localStorage.setItem(CONFIG.SAVE_KEY, json); } catch (e) { /* ignore */ }
     },
-    completeLevel(level, stars) {
-      const prev = this.data.stars[level] | 0;
-      if (stars > prev) this.data.stars[level] = stars;
-      if (level + 1 > this.data.level) this.data.level = level + 1;
-      this.save();
-    },
-    totalStars() {
-      let s = 0;
-      for (const k in this.data.stars) s += this.data.stars[k] | 0;
-      return s;
-    },
     setMuted(m) { this.data.muted = !!m; this.save(); },
     setMusicMuted(m) { this.data.musicMuted = !!m; this.save(); }
   };
 
   // ============================================================
-  // Lives — сердца на уровень (не сохраняются, без таймеров).
-  // Каждый старт/перезапуск уровня — 3 сердца и сброс счётчика продолжений.
+  // Run — забег: уровни подряд с 1-го, счёт = пройденные уровни.
+  // Своё случайное зерно на каждый забег; сохраняется после каждого изменения,
+  // поэтому закрытая посреди забега игра продолжается с того же уровня.
+  // Забег обнуляется только проигрышем (Game.endRun).
+  // ============================================================
+  const Run = {
+    get cur() { return SaveManager.data.run; },
+    active() { return !!SaveManager.data.run; },
+    score() { const r = this.cur; return r ? r.level - 1 : 0; },   // пройдено уровней
+    start() {
+      SaveManager.data.run = {
+        seed: (Math.floor(Math.random() * 0xFFFFFFFF) >>> 0) || 1,
+        level: 1, lives: CONFIG.LIVES, continues: 0, prevBest: SaveManager.data.best
+      };
+      SaveManager.save();
+    },
+    // уровень пройден: рекорд обновляется сразу, следующий уровень — с 3 сердцами
+    completeLevel() {
+      const r = this.cur;
+      r.level++;
+      r.lives = CONFIG.LIVES;
+      if (r.level - 1 > SaveManager.data.best) SaveManager.data.best = r.level - 1;
+      SaveManager.save();
+    },
+    isNewBest() { const r = this.cur; return !!r && this.score() > r.prevBest; },
+    end() { SaveManager.data.run = null; SaveManager.save(); }
+  };
+
+  // ============================================================
+  // Lives — 3 сердца на уровень (хранятся в забеге). Без таймеров.
   // ============================================================
   const Lives = {
-    n: CONFIG.LIVES,
-    continues: 0,      // сколько раз продолжили за рекламу в этой попытке
-    count() { return this.n; },
-    reset() { this.n = CONFIG.LIVES; this.continues = 0; },
-    lose() { if (this.n > 0) this.n--; },
-    canContinue() { return this.continues < CONFIG.MAX_CONTINUES; },
-    // +1 сердце за досмотренную рекламу
-    addContinue() { this.continues++; this.n = Math.min(CONFIG.LIVES, this.n + 1); }
+    count() { return Run.cur ? Run.cur.lives : CONFIG.LIVES; },
+    lose() { const r = Run.cur; if (r && r.lives > 0) { r.lives--; SaveManager.save(); } },
+    // «Продолжить за рекламу» — не больше CONFIG.MAX_CONTINUES раз за весь забег
+    canContinue() { return !!Run.cur && Run.cur.continues < CONFIG.MAX_CONTINUES; },
+    addContinue() {
+      const r = Run.cur;
+      r.continues++;
+      r.lives = Math.min(CONFIG.LIVES, r.lives + 1);
+      SaveManager.save();
+    }
   };
 
   // ============================================================
@@ -1594,9 +1712,11 @@
         hud: $('hud'), level: $('levelLabel'), lives: $('lives'),
         hintBtn: $('hintBtn'), muteBtn: $('muteBtn'), menuMuteBtn: $('menuMuteBtn'),
         musicBtn: $('musicBtn'), menuMusicBtn: $('menuMusicBtn'),
-        tip: $('tip'), menu: $('menu'), menuLevel: $('menuLevel'), menuStars: $('menuStars'),
-        playBtn: $('playBtn'), win: $('win'), stars: $('stars'), winText: $('winText'),
-        nextBtn: $('nextBtn'), lose: $('lose'), continueBtn: $('continueBtn'), restartBtn: $('restartBtn'),
+        tip: $('tip'), menu: $('menu'), menuBest: $('menuBest'),
+        playBtn: $('playBtn'), playText: $('playText'), playSub: $('playSub'),
+        win: $('win'), winTitle: $('winTitle'), winText: $('winText'), nextBtn: $('nextBtn'),
+        lose: $('lose'), score: $('runScore'), bestLine: $('bestLine'),
+        continueBtn: $('continueBtn'), restartBtn: $('restartBtn'), menuLink: $('menuLink'),
         ad: $('ad'), adText: $('adText'), adClose: $('adClose'), toast: $('toast')
       };
       this.els.lives.innerHTML = HEART_SVG.repeat(CONFIG.LIVES);
@@ -1614,6 +1734,7 @@
       bind(this.els.nextBtn, () => game.next());
       bind(this.els.continueBtn, () => game.continueForAd());
       bind(this.els.restartBtn, () => game.restart());
+      bind(this.els.menuLink, () => game.toMenu());
       bind(this.els.hintBtn, () => game.hint());
       bind(this.els.muteBtn, () => game.toggleMute());
       bind(this.els.menuMuteBtn, () => game.toggleMute());
@@ -1629,15 +1750,21 @@
       this.hideScreens();
       this.els.hud.classList.add('hidden');
       this.els.tip.classList.add('hidden');
-      this.els.menuLevel.textContent = Lang.t('menuLevel', { n: SaveManager.data.level });
-      this.els.menuStars.textContent = String(SaveManager.totalStars());
+      this.els.menuBest.textContent = Lang.t('best', { n: SaveManager.data.best });
+      // идёт забег — «Продолжить забег» + «Уровень N», иначе «Играть»
+      const run = Run.cur;
+      this.els.playText.textContent = Lang.t(run ? 'continueRun' : 'play');
+      this.els.playSub.textContent = run ? Lang.t('level', { n: run.level }) : '';
+      this.els.playSub.classList.toggle('hidden', !run);
+      this.els.playBtn.classList.toggle('btn-run', !!run);
       this.els.menu.classList.remove('hidden');
     },
 
     showGame(level) {
       this.hideScreens();
       this.els.hud.classList.remove('hidden');
-      this.els.tip.classList.toggle('hidden', level > CONFIG.TIP_UNTIL_LEVEL);
+      // текст-подсказка — на первых уровнях, пока игрок новичок (рекорд маленький)
+      this.els.tip.classList.toggle('hidden', level > CONFIG.TIP_UNTIL_LEVEL || SaveManager.data.best > CONFIG.TIP_UNTIL_LEVEL);
       this.els.level.textContent = Lang.t('level', { n: level });
     },
 
@@ -1656,10 +1783,16 @@
       });
     },
 
-    // «Уровень не пройден»: «Продолжить (+1 ❤)» за рекламу — пока не исчерпан лимит
-    showFail(canContinue) {
+    // «Игра окончена»: счёт забега, рекорд (или «Новый рекорд!»),
+    // «Продолжить (+1 ❤)» за рекламу — пока не исчерпан лимит на забег
+    showGameOver(score, best, newBest, canContinue) {
       this.hideScreens();
+      this.els.score.textContent = String(score);
+      const b = this.els.bestLine;
+      b.textContent = newBest ? Lang.t('newBest') : Lang.t('best', { n: best });
+      b.classList.toggle('new-best', newBest);
       this.els.continueBtn.classList.toggle('hidden', !canContinue);
+      this.els.toast.classList.remove('show');   // «Последняя жизнь…» здесь уже не к месту
       this.els.lose.classList.remove('hidden');
     },
 
@@ -1675,18 +1808,12 @@
       this.els.menuMusicBtn.classList.toggle('muted', m);
     },
 
-    showWin(stars, errors) {
+    // Быстрый экран победы: «Уровень N пройден» + короткая похвала
+    showWin(level, praiseIdx) {
       this.hideScreens();
-      this.els.winText.textContent = errors === 0 ? Lang.t('winPerfect') : Lang.t('winErrors', { n: errors });
-      const list = this.els.stars.querySelectorAll('.star');
-      list.forEach(s => s.classList.remove('show', 'on'));
+      this.els.winTitle.textContent = Lang.t('levelDone', { n: level });
+      this.els.winText.textContent = Lang.t('praise' + (1 + praiseIdx % 4));
       this.els.win.classList.remove('hidden');
-      list.forEach((s, i) => {
-        if (i < stars) s.classList.add('on');
-        s.style.animationDelay = (0.25 + i * 0.18) + 's';
-        void s.getBoundingClientRect();
-        s.classList.add('show');
-      });
     },
 
     // onClose — для заглушки rewarded: тап по оверлею = закрыть без награды
@@ -1714,7 +1841,6 @@
     state: 'menu',   // menu | playing | won | lost (анимация проигрыша) | failed (экран) | transition
     level: 1,
     board: null,
-    errors: 0,
     pending: null,     // игровая задержка { at, fn } по игровым часам — на паузе не идёт
     pauses: new Set(), // причины паузы: platform, hidden, blur, ad
     inputLockUntil: 0, // nowSec(): до этого момента тапы по полю игнорируются
@@ -1736,6 +1862,10 @@
       UI.setMusicMuted(SaveManager.data.musicMuted);
       this.bindInput();
       this.bindSystem();
+      // Забег, проигранный до закрытия игры (0 сердец, без продолжения), окончен
+      // (событие площадке — после game_ready)
+      const lostRun = Run.active() && Run.cur.lives <= 0 ? { score: Run.score(), best: SaveManager.data.best } : null;
+      if (lostRun) Run.end();
       UI.updateLives(Lives.count(), false);
       UI.showMenu();
       AdsManager.showBanner();
@@ -1749,7 +1879,10 @@
       // game_ready — когда меню отрисовано и готово к нажатию (на Яндексе = LoadingAPI.ready())
       requestAnimationFrame(() => {
         loop();
-        requestAnimationFrame(() => Platform.send('game_ready'));
+        requestAnimationFrame(() => {
+          Platform.send('game_ready');
+          if (lostRun) Platform.runFinished(lostRun.score, lostRun.best);
+        });
       });
     },
 
@@ -1796,17 +1929,21 @@
       Platform.onAudio(on => AudioManager.setPaused('platformAudio', !on));
     },
 
-    play() { this.startLevel(SaveManager.data.level); },
+    // «Играть» — новый забег с 1-го уровня; «Продолжить забег» — тот же уровень и сердца
+    play() {
+      if (!Run.active()) Run.start();
+      this.startLevel(Run.cur.level);
+    },
 
-    // Новый уровень или перезапуск: всегда 3 сердца и новая попытка
+    // Уровень n текущего забега (сердца — из забега: 3 на новом уровне,
+    // после перезагрузки страницы — сколько было)
     startLevel(n) {
       this.pending = null;
-      Lives.reset();
       AdsManager.hideBanner();
+      const run = Run.cur;
       this.level = n;
-      this.errors = 0;
       this.state = 'playing';
-      this.board = new Board(LevelGenerator.generate(n));
+      this.board = new Board(LevelGenerator.generate(n, run.seed));
       UI.showGame(n);   // сначала показываем HUD/тип, чтобы размер stage был финальным
       const r = Renderer.canvas.parentElement.getBoundingClientRect();
       Renderer.resize(r.width, r.height);
@@ -1817,6 +1954,7 @@
       this.refreshRemovable();
       UI.updateLives(Lives.count(), false);
       UI.setHintEnabled(true);
+      if (Lives.count() === 1) this.enableHelp();
       Platform.send('level_started', { level: n });
     },
 
@@ -1848,7 +1986,6 @@
         this.refreshRemovable();
         if (this.board.remaining === 0) this.win();
       } else {
-        this.errors++;
         Lives.lose();
         Renderer.shake(i, blocker, t);
         AudioManager.error();
@@ -1859,18 +1996,17 @@
       }
     },
 
+    // Победа: счёт +1 (сохраняется сразу), быстрый экран «Уровень N пройден»
     win() {
       this.state = 'won';
       UI.setHintEnabled(false);
-      // звёзды — по ошибкам внутри уровня
-      const stars = clamp(3 - this.errors, 1, 3);
-      SaveManager.completeLevel(this.level, stars);
+      Run.completeLevel();
       Platform.send('level_completed', { level: this.level });
       this.delay(() => {
         AudioManager.win();
-        UI.showWin(stars, this.errors);
+        UI.showWin(this.level, Math.floor(Math.random() * 4));
         AdsManager.showBanner();
-      }, 600);
+      }, 450);
     },
 
     lose() {
@@ -1878,16 +2014,23 @@
       UI.setHintEnabled(false);
       Platform.send('level_failed', { level: this.level });
       this.delay(() => {
-        AudioManager.lose();
-        this.showFail();
+        if (Run.isNewBest()) AudioManager.win(); else AudioManager.lose();
+        this.showGameOver();
       }, 650);
     },
 
-    showFail() {
+    showGameOver() {
       this.state = 'failed';
       UI.setHintEnabled(false);
-      UI.showFail(Lives.canContinue());
+      UI.showGameOver(Run.score(), SaveManager.data.best, Run.isNewBest(), Lives.canContinue());
       AdsManager.showBanner();
+    },
+
+    // Забег окончен (проигрыш без продолжения): счёт уходит площадке, забег стирается
+    endRun() {
+      if (!Run.active()) return;
+      Platform.runFinished(Run.score(), SaveManager.data.best);
+      Run.end();
     },
 
     // Интерстишл после каждого пройденного уровня, до загрузки следующего.
@@ -1895,16 +2038,29 @@
     next() {
       if (this.state !== 'won') return;
       this.state = 'transition';
-      const target = this.level + 1;
+      const target = Run.cur.level;
       let done = false;
       const go = () => { if (done) return; done = true; this.startLevel(target); };
       AdsManager.showInterstitial({ placement: 'level_complete', onClose: go, onError: go });
     },
 
-    // «Начать заново» — бесплатно, тот же уровень с 3 сердцами
+    // «Начать заново» — новый забег с 1-го уровня
     restart() {
       if (this.state !== 'failed') return;
-      this.startLevel(this.level);
+      this.endRun();
+      this.play();
+    },
+
+    // «В меню» с экрана «Игра окончена» — забег окончен
+    toMenu() {
+      if (this.state !== 'failed') return;
+      this.endRun();
+      this.pending = null;
+      this.state = 'menu';
+      this.board = null;
+      Renderer.clear();
+      UI.showMenu();
+      AdsManager.showBanner();
     },
 
     // «Продолжить (+1 ❤)»: награда только за досмотренную рекламу (restore_lives).
@@ -1924,7 +2080,7 @@
       });
     },
 
-    // То же поле, +1 сердце; ошибки (и звёзды) не обнуляются
+    // То же поле, +1 сердце
     resumeAfterContinue() {
       Lives.addContinue();
       AdsManager.hideBanner();
@@ -1973,9 +2129,9 @@
   // ============================================================
   if (typeof module !== 'undefined' && module.exports) {
     // Node: для тестов генератора
-    module.exports = { LevelGenerator, Board, CONFIG, mulberry32, seedFromLevel };
+    module.exports = { LevelGenerator, Board, CONFIG, mulberry32, seedFromLevel, levelSeed };
   } else {
-    global.ArrowsGame = { Game, Platform, Lang, LevelGenerator, Board, SaveManager, Lives, AdsManager, AudioManager, Music, Renderer, UI, CONFIG };
+    global.ArrowsGame = { Game, Platform, Lang, LevelGenerator, Board, SaveManager, Run, Lives, AdsManager, AudioManager, Music, Renderer, UI, CONFIG };
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => Game.init());
     else Game.init();
   }

@@ -139,7 +139,7 @@
   // мгновенно до первого кадра, строго в порядке решения уровня
   T.ready = function () {
     const P = this.plan;
-    D.fresh();
+    D.fresh(P.level);
     Game.startLevel(P.level);
     D.level = P.level;
     D.data = G.LevelGenerator.generate(P.level);

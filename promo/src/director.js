@@ -12,15 +12,17 @@
     level: 0,
     data: null,
 
-    // Полные сердца, без звука, без подсказок-тостов предыдущих сессий
-    fresh() {
-      G.Lives.reset();
+    // Забег на каноничных уровнях (seed 0 — те же поля, что LevelGenerator.generate(n)),
+    // полные сердца; в сохранение промо-забег не пишется
+    fresh(n) {
+      G.SaveManager.save = () => {};
+      G.SaveManager.data.run = { seed: 0, level: n, lives: 3, continues: 0, prevBest: 0 };
       G.UI.updateLives(3, false);
     },
 
     // Старт уровня n; clear — сколько стрелок убрать заранее (мгновенно, по порядку решения)
     start(n, clear = 0, skipAppear = false) {
-      this.fresh();
+      this.fresh(n);
       G.Game.startLevel(n);
       this.level = n;
       this.data = G.LevelGenerator.generate(n);

@@ -255,16 +255,14 @@ button:disabled { opacity: 0.45; cursor: default; }
 
 .progress {
   display: flex;
-  gap: 18px;
+  gap: 6px;
   align-items: center;
   justify-content: center;
   color: var(--ink-soft);
-  font-weight: 600;
-  font-size: 16px;
+  font-weight: 700;
+  font-size: 18px;
 }
-.progress-stars { display: flex; align-items: center; gap: 5px; }
-.star-ico { color: var(--star); width: 20px; height: 20px; }
-
+.best-ico { color: var(--star); width: 22px; height: 22px; }
 .primary-btn {
   width: 100%;
   height: 56px;
@@ -328,14 +326,45 @@ button:disabled { opacity: 0.45; cursor: default; }
 .screen-title { font-size: 28px; font-weight: 800; }
 .screen-text { color: var(--ink-soft); font-size: 16px; }
 
-.stars { display: flex; align-items: flex-end; gap: 8px; height: 76px; }
-.star { width: 56px; height: 56px; fill: var(--star-empty); transform: scale(0); }
-.star.big { width: 72px; height: 72px; }
-.star.show { animation: starPop 0.45s cubic-bezier(0.2, 1.6, 0.4, 1) forwards; }
-.star.on { fill: var(--star); }
-@keyframes starPop {
-  0% { transform: scale(0) rotate(-40deg); }
-  100% { transform: scale(1) rotate(0); }
+/* «Продолжить забег» + «Уровень N» в две строки */
+#playBtn.btn-run { height: auto; min-height: 64px; padding: 8px 14px; line-height: 1.15; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.btn-sub { font-size: 14px; font-weight: 600; opacity: 0.9; }
+
+/* Экран победы — быстрый, не тормозит темп */
+#win { animation-duration: 0.18s; }
+.win-card { animation-duration: 0.28s; gap: 12px; padding-top: 26px; }
+.win-card .screen-title { font-size: 24px; line-height: 1.2; }
+.praise { color: var(--accent-dark); font-size: 19px; font-weight: 800; animation: praiseIn 0.35s cubic-bezier(0.2, 1.5, 0.4, 1) 0.1s both; }
+@keyframes praiseIn { from { opacity: 0; transform: scale(0.6); } to { opacity: 1; transform: none; } }
+
+/* «Игра окончена»: счёт крупно, рекорд ниже */
+.run-result { display: flex; flex-direction: column; align-items: center; gap: 2px; margin: -4px 0 2px; }
+.run-label { color: var(--ink-soft); font-size: 16px; font-weight: 700; }
+.run-score { font-size: 64px; font-weight: 800; line-height: 1.05; color: var(--ink); font-variant-numeric: tabular-nums; }
+.best-line { color: var(--ink-soft); font-size: 16px; font-weight: 700; }
+.best-line.new-best {
+  color: #fff;
+  background: var(--star);
+  padding: 4px 14px;
+  border-radius: 999px;
+  font-size: 17px;
+  animation: newBest 0.6s cubic-bezier(0.2, 1.6, 0.4, 1) 0.15s both, newBestGlow 1.6s ease-in-out 0.8s infinite;
+}
+@keyframes newBest { from { opacity: 0; transform: scale(0.3) rotate(-8deg); } to { opacity: 1; transform: none; } }
+@keyframes newBestGlow {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(245, 192, 78, 0.55); transform: scale(1); }
+  50% { box-shadow: 0 0 0 8px rgba(245, 192, 78, 0); transform: scale(1.06); }
+}
+
+.link-btn {
+  margin-top: -6px;
+  padding: 6px 12px;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--ink-soft);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  background: none;
 }
 
 /* ===== Реклама (заглушка) ===== */
