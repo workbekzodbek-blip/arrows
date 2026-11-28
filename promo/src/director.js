@@ -12,20 +12,23 @@
     level: 0,
     data: null,
 
-    // Забег на каноничных уровнях (seed 0 — те же поля, что LevelGenerator.generate(n)),
-    // полные сердца; в сохранение промо-забег не пишется
-    fresh(n) {
+    // Забег с зерном seed (0 — каноничные поля LevelGenerator.generate(n); другое — как у
+    // настоящего забега, чтобы номер уровня в HUD был правдоподобным, до ~40), полные сердца.
+    // Рекорд: пройдено n − 1 (до уровня n дошли), prevBest — рекорд на старте забега.
+    // В сохранение промо-забег не пишется
+    fresh(n, seed = 0, prevBest = 0) {
       G.SaveManager.save = () => {};
-      G.SaveManager.data.run = { seed: 0, level: n, lives: 3, continues: 0, prevBest: 0 };
+      G.SaveManager.data.best = Math.max(prevBest, n - 1);
+      G.SaveManager.data.run = { seed, level: n, lives: 3, continues: 0, prevBest };
       G.UI.updateLives(3, false);
     },
 
     // Старт уровня n; clear — сколько стрелок убрать заранее (мгновенно, по порядку решения)
-    start(n, clear = 0, skipAppear = false) {
-      this.fresh(n);
+    start(n, clear = 0, skipAppear = false, seed = 0, prevBest = 0) {
+      this.fresh(n, seed, prevBest);
       G.Game.startLevel(n);
       this.level = n;
-      this.data = G.LevelGenerator.generate(n);
+      this.data = G.LevelGenerator.generate(n, seed);
       const B = G.Game.board, R = G.Renderer;
       for (let k = 0; k < clear; k++) {
         const i = this.data.solution[k];
@@ -51,6 +54,13 @@
       return [x, y];
     },
     tapNext() { return this.tap(this.nextIndex()); },
+    // Ошибка игрока: тап по заблокированной стрелке (та, у которой до препятствия дальше всего — «соблазнительная»)
+    tapBlocked() {
+      const B = G.Game.board, free = new Set(B.removable());
+      const idx = [];
+      for (let i = 0; i < B.grid.length; i++) if (B.grid[i] >= 0 && !free.has(i)) idx.push(i);
+      return this.tap(idx.length ? idx[(idx.length * 0.6) | 0] : null);
+    },
     // Любая свободная сейчас стрелка нужного направления (если нет — следующая по решению).
     // Убирать можно любую свободную стрелку: уровень от этого не становится нерешаемым.
     tapFree(dirs) {
@@ -118,7 +128,7 @@
     this.vt = from;
   };
   D.exec = function (a) {
-    if (a.type === 'start') { this.start(a.level, a.clear || 0, !!a.skipAppear); return true; }
+    if (a.type === 'start') { this.start(a.level, a.clear || 0, !!a.skipAppear, a.seed || 0); return true; }
     if (a.type === 'tap') {
       const B = G.Game.board;
       if (!B || B.remaining === 0 || G.Game.state !== 'playing') return false;

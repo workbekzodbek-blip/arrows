@@ -142,10 +142,10 @@
   // мгновенно до первого кадра, строго в порядке решения уровня
   T.ready = function () {
     const P = this.plan;
-    D.fresh(P.level);
+    D.fresh(P.level, P.seed || 0);
     Game.startLevel(P.level);
     D.level = P.level;
-    D.data = G.LevelGenerator.generate(P.level);
+    D.data = G.LevelGenerator.generate(P.level, P.seed || 0);
     const B = Game.board;
     for (const i of P.clear) {
       if (!B.canRemove(i)) throw new Error('clear: стрелка ' + i + ' не свободна');
@@ -155,7 +155,7 @@
     R.levelStart -= 5;
     Game.inputLockUntil = 0;
     const free = B.removable();
-    this.log.push(`хук: уровень ${P.level}, стрелок ${B.remaining}, свободных ${free.length} (${free.join(',')})`);
+    this.log.push(`хук: уровень ${P.level} (seed ${P.seed || 0}), стрелок ${B.remaining}, свободных ${free.length} (${free.join(',')})`);
     if (free.length !== 1 || free[0] !== P.key) throw new Error('позиция хука не «ровно одна свободная»');
     if (B.firstBlocker(P.wrong) !== P.key) throw new Error('неверная стрелка должна упираться в ключевую');
     this.events = P.events.slice().sort((a, b) => a.v - b.v);

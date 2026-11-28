@@ -27,18 +27,23 @@ const VARIANTS = ['A', 'B'];
 const COVER_SIZES = [[800, 470], [1560, 520], [1920, 1080], [800, 1200], [800, 800]];
 const SHOT_SIZES = [[1080, 1920], [1920, 1080]];
 
-// Скриншоты из настоящей игры: обучение → средний → сложный красивый → победа.
+// Скриншоты из настоящей игры: обучение → средний → сложный красивый → «Игра окончена» с «Новый рекорд!».
 // Ходы — обычные тапы по стрелкам в порядке решения уровня. taps — паузы (мс) после каждого тапа.
+// seed — зерно забега (как в игре: у каждого забега свои поля), чтобы номер уровня в HUD был
+// правдоподобным для забега (до ~40); без seed — каноничные уровни (seed 0).
+// gameOver: после ходов — ошибки (тапы по заблокированным стрелкам) до потери последнего сердца;
+// prevBest — рекорд на старте забега (меньше счёта → «Новый рекорд!»).
 const NB = '\u00A0';
 const SHOTS = [
   { id: 1, name: 'tutorial', level: 1, appear: 1300, taps: [{ dirs: [0], gap: 340, gapL: 270 }],
     caption: { ru: `Убери все стрелки с${NB}поля`, en: 'Clear every arrow off the board' } },
   { id: 2, name: 'medium', level: 15, clear: 9, skipAppear: true, taps: [170, 120, 300],
     caption: { ru: 'Думай, в каком порядке', en: 'Find the right order' } },
-  { id: 3, name: 'hard', level: 118, appear: 2300, taps: [{ dirs: [0, 1, 2, 3], gap: 340, gapL: 230 }],
+  { id: 3, name: 'hard', level: 34, seed: 5, appear: 2300, taps: [{ dirs: [0, 1, 2, 3], gap: 340, gapL: 230 }],
     caption: { ru: 'Новые поля\nв каждом забеге', en: 'New boards every run' } },
-  { id: 4, name: 'win', level: 15, solveAll: true, gap: 110, after: 1800,
-    caption: { ru: 'Без таймера.\nТолько логика', en: 'No timer. Just logic' } }
+  { id: 4, name: 'gameover', level: 24, seed: 2447, prevBest: 19, clear: 14, skipAppear: true, taps: [160, 140, 260],
+    gameOver: { gaps: [420, 420], after: 1800 },
+    caption: { ru: 'Побей свой рекорд!', en: 'Beat your best!' } }
 ];
 
 // ---------------------------------------------------------------- аргументы
@@ -136,7 +141,7 @@ async function renderShot(browser, base, lang, w, h, sc, file) {
   const band = Math.round(cssH * (h > w ? 0.13 : 0.15));          // плашка ≤ 20% кадра
   await page.evaluate(({ sc, band, lang }) => {
     if (sc.caption) __D.caption(sc.caption[lang] || sc.caption.en, band);
-    __D.start(sc.level, sc.clear || 0, !!sc.skipAppear);
+    __D.start(sc.level, sc.clear || 0, !!sc.skipAppear, sc.seed || 0, sc.prevBest || 0);
   }, { sc, band, lang });
   await settle(page);
   await page.evaluate(({ sc, land }) => {
@@ -148,6 +153,13 @@ async function renderShot(browser, base, lang, w, h, sc, file) {
     if (sc.solveAll) {
       while (__D.remaining() > 0) { __D.tapNext(); __D.run(sc.gap || 100); }
       __D.run(sc.after || 1600);
+    }
+    if (sc.gameOver) {
+      const g = sc.gameOver;
+      for (let k = 0; __D.remaining() > 0 && window.ArrowsGame.Game.state === 'playing' && k < 10; k++) {
+        __D.tapBlocked(); __D.run(g.gaps[k] || 0);
+      }
+      __D.run(g.after || 1600);
     }
   }, { sc, land: w > h });
   await settle(page);
@@ -167,12 +179,14 @@ async function renderScreenshots(browser, base, only) {
 //   0–2 с   хук: честная позиция «свободна ровно одна стрелка» крупным планом + вопрос зрителю;
 //   2–3.5 с напряжение: тап мимо → тряска, красная вспышка, минус сердце; тап по верной → вылетает;
 //   3.4–11.3 с очистка: каждая стрелка вылетает по-настоящему, темп растёт, каскады;
-//   11.8 с  последняя стрелка в slow-motion → победа, звёзды (ускоренно);
+//   11.8 с  последняя стрелка в slow-motion → быстрый экран «Уровень N пройден»;
 //   13.45 с эндкард: иконка, название, «Сможешь очистить поле?».
 const VIDEO_SIZES = [[1920, 1080], [1080, 1920]];
 const VIDEO_CSS_SHORT = 432;                            // короткая сторона кадра в CSS-пикселях (1080 / 2.5)
 const TRAILER = {
-  level: 773,             // уровень хука: максимум «плотности» среди позиций с ровно одной свободной стрелкой (см. hookState)
+  // уровень хука в забеге с зерном seed: среди уровней 28–40 и зёрен 1–8000 — максимум «плотности»
+  // позиции с ровно одной свободной стрелкой (36 стрелок блоком 6×8, см. hookState); номер в HUD — 32
+  level: 32, seed: 2447,
   duration: 15,
   text: {
     ru: { hook1: 'Только один ход верный.', hook2: 'Какой?' },
@@ -180,7 +194,7 @@ const TRAILER = {
   },
   t: { wrong: 2.0, key: 3.0, payoff: 3.42, follow: 3.0, hookOut: 3.12, clearEnd: 11.2, final: 11.72, endIn: 13.5 },
   // скорость игрового времени по времени ролика: разгон к концу, slow-motion последней стрелки,
-  // звёзды победы — ускоренно; между точками — плавно
+  // экран «Уровень пройден» — ускоренно; между точками — плавно
   speed: [[0, 1], [7.4, 1], [10.6, 1.25], [11.4, 1.25], [11.68, 0.3], [12.24, 0.3], [12.4, 1.3], [13.5, 1.3], [13.7, 1]],
   endWipe: 0.45,
   // ритм очистки: интервал между «долями» iv0 → iv1 (масштаб подбирается под t.clearEnd),
@@ -200,10 +214,10 @@ const TRAILER = {
 // Честная позиция хука. Состояние, где свободна ровно одна стрелка k, — это ровно множество
 // стрелок, которые (транзитивно) ждут k: всё остальное убирается по порядку решения уровня,
 // а внутри этого множества свободна только k. Берём k с самым большим множеством и проверяем симуляцией.
-function hookState(level) {
+function hookState(level, seed = 0) {
   const { LevelGenerator, Board } = require(path.join(ROOT, 'game.js'));
   const DIRS = [[0, -1], [1, 0], [0, 1], [-1, 0]];
-  const d = LevelGenerator.generate(level);
+  const d = LevelGenerator.generate(level, seed);
   const N = d.grid.length;
   const waits = Array.from({ length: N }, () => []);     // k → стрелки, у которых k на пути
   for (let j = 0; j < N; j++) {
@@ -281,7 +295,7 @@ function clearSchedule(h, o) {
 
 function trailerPlan() {
   const P = JSON.parse(JSON.stringify(TRAILER));
-  const h = hookState(P.level);
+  const h = hookState(P.level, P.seed);
   P.key = h.key; P.wrong = h.wrong; P.clear = h.clear; P.hookBox = h.box;
   // темп подбираем так, чтобы обычные ходы закончились к t.clearEnd
   const base = Object.assign({ t0: P.t.payoff, t1: P.t.clearEnd }, P.rhythm);
