@@ -86,7 +86,21 @@ button:disabled { opacity: 0.45; cursor: default; }
   white-space: nowrap;
 }
 
-.lives { display: flex; gap: 6px; }
+.lives { display: flex; gap: 6px; position: relative; }
+/* таймер до следующего сердца — под сердцами, не влияет на ширину HUD */
+.lives-timer {
+  position: absolute;
+  left: 50%;
+  top: 100%;
+  transform: translateX(-50%);
+  margin-top: 1px;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--ink-soft);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
 .heart {
   width: 24px;
   height: 24px;
@@ -95,6 +109,12 @@ button:disabled { opacity: 0.45; cursor: default; }
 }
 .heart.lost { color: var(--heart-lost); transform: scale(0.86); }
 .heart.pop { animation: heartPop 0.45s ease; }
+.heart.gain { animation: heartGain 0.6s cubic-bezier(0.2, 1.4, 0.4, 1); }
+@keyframes heartGain {
+  0% { transform: scale(0.86); }
+  45% { transform: scale(1.5); }
+  100% { transform: scale(1); }
+}
 @keyframes heartPop {
   0% { transform: scale(1); }
   35% { transform: scale(1.35); }
@@ -238,6 +258,26 @@ button:disabled { opacity: 0.45; cursor: default; }
   box-shadow: 0 1px 0 var(--accent-dark), 0 3px 8px rgba(222, 140, 102, 0.3);
 }
 
+.primary-btn.btn-compact {
+  height: auto;
+  min-height: 56px;
+  padding: 8px 14px;
+  font-size: 17px;
+  line-height: 1.2;
+}
+
+.secondary-btn {
+  width: 100%;
+  height: 48px;
+  border-radius: 16px;
+  background: #EFE9E1;
+  color: var(--ink);
+  font-size: 17px;
+  font-weight: 700;
+  transition: transform 0.12s ease;
+}
+.secondary-btn:active { transform: scale(0.97); }
+
 .corner-btn {
   position: absolute;
   top: calc(14px + var(--safe-top));
@@ -276,6 +316,7 @@ button:disabled { opacity: 0.45; cursor: default; }
   font-size: 16px;
   font-weight: 600;
 }
+.ad-close { font-size: 13px; font-weight: 500; opacity: 0.75; }
 .spinner {
   width: 38px;
   height: 38px;

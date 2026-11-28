@@ -5,7 +5,8 @@
 - Никаких внешних запросов, CDN, шрифтов и ссылок (кроме SDK Яндекс Игр, когда подключим).
 
 ## Архитектура
-- Модули: Game, LevelGenerator, Board, Renderer, UI, SaveManager, AdsManager, AudioManager, i18n.
+- Модули: Game, LevelGenerator, Board, Renderer, UI, SaveManager, Lives, AdsManager, AudioManager, i18n.
+- Время (жизни, реклама) — только через getNow(), чтобы потом заменить на серверное время SDK.
 - Все тексты только через i18n {ru, en}.
 - Сохранения только через SaveManager, реклама только через AdsManager, звук только через AudioManager — чтобы потом заменить реализацию на SDK Яндекса в одном месте.
 - Генератор уровней детерминирован от seed = номер уровня; у каждого уровня гарантировано решение (обратная сборка). Не ломать это свойство.
