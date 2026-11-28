@@ -420,8 +420,16 @@
     ctx.fillStyle = glow; ctx.fillRect(0, 0, S, S);
   }
 
-  // design 1 — одна плитка со шлейфом; design 2 — плитка вылетает из ряда поля
+  // Основная иконка — концепт 1 «Прорыв» (см. CONCEPTS ниже). maskable: плитка целиком
+  // в центральном круге 80% (радиус 0.4 S), фон и хвост — на весь квадрат.
+  // design: 'pastel' — прежняя пастельная иконка (архив, promo/icons/concepts/archive-pastel-512.png).
   function icon(ctx, size, maskable, design) {
+    if (design === 'pastel' || design === 1 || design === 2) return iconPastel(ctx, size, maskable, design === 1 ? 1 : 2);
+    if (maskable) CONCEPTS[1](ctx, size, { s: 0.5, x: 0.5, y: 0.5 });
+    else CONCEPTS[1](ctx, size);
+  }
+  // прежняя пастельная: design 1 — одна плитка со шлейфом; design 2 — плитка вылетает из ряда поля
+  function iconPastel(ctx, size, maskable, design) {
     const S = size;
     iconBg(ctx, S);
     const k = maskable ? 0.76 : 1;                 // maskable: всё внутри центрального круга 80%
@@ -550,9 +558,10 @@
 
   const CONCEPTS = {
     // 1 «Прорыв»: одна огромная плитка вырывается за правый край, за ней хвост и линии скорости
-    1(ctx, S) {
+    // l — раскладка в долях S: s — сторона плитки, x/y — центр (по умолчанию плитка уходит за правый край)
+    1(ctx, S, l = { s: 0.72, x: 0.66, y: 0.52 }) {
       darkBg(ctx, S, '#2A3A9C', '#080C2C', 0.66, 0.4);
-      const s = S * 0.72, x = S * 0.66, y = S * 0.52;
+      const s = S * l.s, x = S * l.x, y = S * l.y;
       glow(ctx, x, y, S * 0.6, '#FF8A3D', 0.42);
       vtrail(ctx, x, y, s, 1, { len: 1.25, width: 0.86, alpha: 0.95, lines: [[-0.42, 0.75, 0.035], [0.47, 0.6, 0.035], [-0.6, 0.38, 0.028], [0.64, 0.3, 0.028]] });
       vtile(ctx, x, y, s, 1, { sx: 1.1, sy: 0.95, stroke: 0.13 });
@@ -713,12 +722,12 @@
     ctx.save();
     ctx.translate(w / 2, h / 2); ctx.scale(z, z); ctx.translate(-w / 2, -h / 2);
     // иконка: выпрыгивает с отскоком
-    const pi = seg(t, 0.05, 0.6);
+    const pi = seg(t, 0.05, 0.6), pa = seg(t, 0.12, 0.85);
     if (pi > 0 && iconImg) {
       const S = (land ? h * 0.42 : w * 0.5) * (0.7 + 0.3 * ease.back(pi));
       ctx.save();
       ctx.shadowColor = 'rgba(40, 75, 120, 0.35)'; ctx.shadowBlur = m * 0.05; ctx.shadowOffsetY = m * 0.018;
-      ctx.globalAlpha = Math.min(1, pi * 2);
+      ctx.globalAlpha = pa * pa * (3 - 2 * pa);     // тёмная иконка на светлом фоне проявляется плавно
       ctx.drawImage(iconImg, ix - S / 2, iy - S / 2, S, S);
       ctx.restore();
     }

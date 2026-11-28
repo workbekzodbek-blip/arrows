@@ -519,6 +519,8 @@ async function renderIcons(browser, base) {
   save(path.join(OUT, 'icons', 'icon-512.png'), await drawPng(page, 512, 512, { kind: 'icon' }));
   save(path.join(OUT, 'icons', 'icon-1024.png'), await drawPng(page, 1024, 1024, { kind: 'icon' }));
   save(path.join(OUT, 'icons', 'icon-maskable-512.png'), await drawPng(page, 512, 512, { kind: 'icon', maskable: true }));
+  // вариант B для A/B-теста иконки (Яндекс Игры) — концепт 3 «Каскад»
+  save(path.join(OUT, 'icons', 'ab', 'icon-B-512.png'), await drawPng(page, 512, 512, { kind: 'concept', n: 3 }));
   await page.context().close();
 }
 
@@ -564,7 +566,7 @@ async function main() {
           await drawPng(page, w, h, { kind: 'cover', variant: opt.variant || 'A', lang: opt.lang || 'ru' }));
       } else {
         const s = +opt.size || 512;
-        save(path.resolve(opt.out || `icon-${s}${opt.maskable ? '-maskable' : ''}.png`), await drawPng(page, s, s, { kind: 'icon', maskable: !!opt.maskable, design: +opt.design || 2 }));
+        save(path.resolve(opt.out || `icon-${s}${opt.maskable ? '-maskable' : ''}.png`), await drawPng(page, s, s, { kind: 'icon', maskable: !!opt.maskable, design: opt.design }));
       }
       return;
     }
