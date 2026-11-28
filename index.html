@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#F3EFE8">
+  <meta name="format-detection" content="telephone=no">
+  <title>Стрелки</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="app">
+
+    <!-- ===== HUD ===== -->
+    <header id="hud" class="hud hidden">
+      <div class="hud-left">
+        <span id="levelLabel" class="level-label"></span>
+      </div>
+      <div id="lives" class="lives" aria-label="lives"></div>
+      <div class="hud-right">
+        <button id="hintBtn" class="pill-btn" type="button">
+          <svg viewBox="0 0 24 24" class="ico" aria-hidden="true">
+            <path d="M12 3a6 6 0 0 0-3.6 10.8c.6.5 1 1.2 1.1 2V17h5v-1.2c.1-.8.5-1.5 1.1-2A6 6 0 0 0 12 3z" fill="currentColor"/>
+            <rect x="9.5" y="18.3" width="5" height="1.8" rx=".9" fill="currentColor"/>
+            <rect x="10.3" y="21" width="3.4" height="1.4" rx=".7" fill="currentColor"/>
+          </svg>
+          <span class="pill-text" data-i18n="hint"></span>
+          <span class="ad-badge">AD</span>
+        </button>
+        <button id="muteBtn" class="icon-btn mute-btn" type="button" aria-label="sound">
+          <svg viewBox="0 0 24 24" class="ico" aria-hidden="true">
+            <path d="M4 9.2h3.6L12.4 5v14l-4.8-4.2H4z" fill="currentColor"/>
+            <path class="snd-on" d="M15.5 8.8a4.4 4.4 0 0 1 0 6.4M18 6.4a7.8 7.8 0 0 1 0 11.2" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+            <path class="snd-off" d="M15.6 9.4l5 5.2M20.6 9.4l-5 5.2" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- ===== Игровое поле ===== -->
+    <main id="stage" class="stage">
+      <canvas id="board"></canvas>
+    </main>
+    <div id="tip" class="tip hidden" data-i18n="tip"></div>
+
+    <!-- ===== Главное меню ===== -->
+    <section id="menu" class="screen">
+      <button id="menuMuteBtn" class="icon-btn mute-btn corner-btn" type="button" aria-label="sound">
+        <svg viewBox="0 0 24 24" class="ico" aria-hidden="true">
+          <path d="M4 9.2h3.6L12.4 5v14l-4.8-4.2H4z" fill="currentColor"/>
+          <path class="snd-on" d="M15.5 8.8a4.4 4.4 0 0 1 0 6.4M18 6.4a7.8 7.8 0 0 1 0 11.2" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+          <path class="snd-off" d="M15.6 9.4l5 5.2M20.6 9.4l-5 5.2" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+        </svg>
+      </button>
+      <div class="card menu-card">
+        <svg class="logo" viewBox="0 0 120 44" aria-hidden="true">
+          <g stroke="#fff" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" fill="none">
+            <rect x="2" y="4" width="34" height="34" rx="9" fill="#7FB3E3" stroke="none"/>
+            <path d="M19 30V13M12.5 19.5L19 13l6.5 6.5"/>
+            <rect x="43" y="4" width="34" height="34" rx="9" fill="#F0A783" stroke="none"/>
+            <path d="M51 21h17M61.5 14.5L68 21l-6.5 6.5"/>
+            <rect x="84" y="4" width="34" height="34" rx="9" fill="#8DCBA6" stroke="none"/>
+            <path d="M101 12v17M94.5 22.5L101 29l6.5-6.5"/>
+          </g>
+        </svg>
+        <h1 class="title" data-i18n="title"></h1>
+        <div class="progress">
+          <div id="menuLevel" class="progress-level"></div>
+          <div class="progress-stars">
+            <svg viewBox="0 0 24 24" class="ico star-ico" aria-hidden="true">
+              <path d="M12 2.6l2.9 6 6.6.8-4.9 4.6 1.3 6.5L12 17.3l-5.9 3.2 1.3-6.5-4.9-4.6 6.6-.8z" fill="currentColor"/>
+            </svg>
+            <span id="menuStars"></span>
+          </div>
+        </div>
+        <button id="playBtn" class="primary-btn" type="button" data-i18n="play"></button>
+      </div>
+    </section>
+
+    <!-- ===== Победа ===== -->
+    <section id="win" class="screen hidden">
+      <div class="card">
+        <h2 class="screen-title" data-i18n="winTitle"></h2>
+        <div id="stars" class="stars">
+          <svg viewBox="0 0 24 24" class="star"><path d="M12 2.6l2.9 6 6.6.8-4.9 4.6 1.3 6.5L12 17.3l-5.9 3.2 1.3-6.5-4.9-4.6 6.6-.8z"/></svg>
+          <svg viewBox="0 0 24 24" class="star big"><path d="M12 2.6l2.9 6 6.6.8-4.9 4.6 1.3 6.5L12 17.3l-5.9 3.2 1.3-6.5-4.9-4.6 6.6-.8z"/></svg>
+          <svg viewBox="0 0 24 24" class="star"><path d="M12 2.6l2.9 6 6.6.8-4.9 4.6 1.3 6.5L12 17.3l-5.9 3.2 1.3-6.5-4.9-4.6 6.6-.8z"/></svg>
+        </div>
+        <p id="winText" class="screen-text"></p>
+        <button id="nextBtn" class="primary-btn" type="button" data-i18n="next"></button>
+      </div>
+    </section>
+
+    <!-- ===== Поражение ===== -->
+    <section id="lose" class="screen hidden">
+      <div class="card">
+        <h2 class="screen-title" data-i18n="loseTitle"></h2>
+        <p class="screen-text" data-i18n="loseText"></p>
+        <button id="retryBtn" class="primary-btn" type="button" data-i18n="retry"></button>
+      </div>
+    </section>
+
+    <!-- ===== Заглушка рекламы ===== -->
+    <div id="ad" class="ad hidden">
+      <div class="ad-box">
+        <div class="spinner"></div>
+        <span id="adText"></span>
+      </div>
+    </div>
+
+    <div id="toast" class="toast"></div>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>
