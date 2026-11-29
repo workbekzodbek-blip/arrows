@@ -388,23 +388,35 @@
         const hk = label(c, hook, w / 2, t.bottom + m * 0.03, w - safe * 2, hookPx, { ...hookOpt, align: 'center' });
         return t.bottom + m * 0.03 + hk.h + m * 0.05;
       };
-      // 9:16 и выше (A): поле упирается в ширину, внизу остаётся пусто — лишнюю высоту делим
-      // поровну: над названием, между надписью и полем, под полем
-      let y0 = safe, gapB = 0;
-      if (ar < 0.62 && !vivid) {
+      // 9:16 и выше: поле упирается в ширину, остаётся лишняя высота.
+      // A — делим её поровну: над названием, между надписью и полем, под полем.
+      // B — сначала показываем больше строк каскада (низ по-прежнему обрезан краем кадра),
+      //     остаток — поровну над названием и между надписью и каскадом
+      let y0 = safe, gapB = 0, crop = portrait ? 0.22 : 0.32;
+      if (ar < 0.62) {
         const tmp = document.createElement('canvas'); tmp.width = w; tmp.height = h;
         const top0 = head(tmp.getContext('2d'), safe);
-        const sc = sceneAv, st = levelState(sc.level, sc.keep), b = st.b;
-        const [dx, dy] = DIRS[b.grid[st.rest[0]]], res = sc.reserve == null ? 1.6 : sc.reserve;
-        const ec = dx ? res : 0, er = dy ? res : 0;
-        const bw = w - safe * 2, bh = h - top0 - safe * 1.3;
-        const cell = Math.min(bw / (b.cols + ec + 0.64), bh / (b.rows + er + 0.64));
-        const extra = Math.max(0, bh - cell * (b.rows + er + 0.64));
-        y0 = safe + extra * 0.36; gapB = extra * 0.3;
+        const bw = w - safe * 2;
+        if (!vivid) {
+          const sc = sceneAv, st = levelState(sc.level, sc.keep), b = st.b;
+          const [dx, dy] = DIRS[b.grid[st.rest[0]]], res = sc.reserve == null ? 1.6 : sc.reserve;
+          const ec = dx ? res : 0, er = dy ? res : 0;
+          const bh = h - top0 - safe * 1.3;
+          const cell = Math.min(bw / (b.cols + ec + 0.64), bh / (b.rows + er + 0.64));
+          const extra = Math.max(0, bh - cell * (b.rows + er + 0.64));
+          y0 = safe + extra * 0.36; gapB = extra * 0.3;
+        } else {
+          const b = levelState(sceneB.level, sceneB.keep).b;
+          const cell = bw / (b.cols + 0.76);
+          const vis = (h - top0) / cell - 2.1 - 0.38;
+          crop = clamp(1 - vis / b.rows, 0.1, crop);
+          const extra = Math.max(0, (h - top0) - cell * (2.1 + 0.38 + b.rows * (1 - crop)));
+          y0 = safe + extra * 0.5;
+        }
       }
       const top = head(ctx, y0) + gapB;
       const boardBox = { x: safe, y: top, w: w - safe * 2, h: h - top - safe * 1.3 - (y0 - safe) };
-      if (vivid) sceneCascade(ctx, { x: boardBox.x, y: boardBox.y, w: boardBox.w, h: h - boardBox.y }, { ...sceneB, crop: portrait ? 0.22 : 0.32 });
+      if (vivid) sceneCascade(ctx, { x: boardBox.x, y: boardBox.y, w: boardBox.w, h: h - boardBox.y }, { ...sceneB, crop });
       else sceneLastArrow(ctx, boardBox, portrait ? sceneAv : sceneA);
     }
   }
