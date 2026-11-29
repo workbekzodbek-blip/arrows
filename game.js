@@ -13,7 +13,7 @@
   // CONFIG
   // ============================================================
   const CONFIG = {
-    LIVES: 3,                   // сердец на уровень: каждый старт/перезапуск уровня — снова 3
+    LIVES: 3,                   // сердец на ВЕСЬ забег: между уровнями не восстанавливаются
     MAX_CONTINUES: 2,           // «Продолжить за рекламу» (+1 сердце) — не больше 2 раз за ВЕСЬ забег
     // На последнем сердце свободные стрелки пульсируют (помощь игроку).
     TUTORIAL_LEVELS: 2,         // уровни 1–2 — обучение 4×4
@@ -26,7 +26,8 @@
     SAVE_KEY: 'arrows_save_v1',
     FAKE_AD_MS: 1200,           // длительность рекламы-заглушки (только локально)
     BRIDGE_INIT_TIMEOUT_MS: 15000, // не дождались bridge.initialize() — стартуем без него
-    AD_OPEN_TIMEOUT_MS: 20000   // реклама так и не открылась — возвращаем игру
+    AD_OPEN_TIMEOUT_MS: 20000,  // реклама так и не открылась — возвращаем игру
+    AD_BLUR_GRACE_MS: 1500      // blur окна в течение стольких мс после рекламы — от неё, не пауза
   };
 
   // 0 — вверх, 1 — вправо, 2 — вниз, 3 — влево
@@ -489,6 +490,9 @@
       this.bridge.platform.on(this.bridge.EVENT_NAME.PAUSE_STATE_CHANGED, p => fn(!!p));
       if (this.bridge.platform.isPaused) fn(true);
     },
+    isPaused() {
+      try { return this.ready && !!this.bridge.platform.isPaused; } catch (e) { return false; }
+    },
     onAudio(fn) {
       if (!this.ready) return;
       this.bridge.platform.on(this.bridge.EVENT_NAME.AUDIO_STATE_CHANGED, on => fn(!!on));
@@ -732,7 +736,7 @@
   // ============================================================
   const SaveManager = {
     // best — рекорд (уровней пройдено за один забег);
-    // run — текущий забег или null: { seed, level (текущий уровень), lives (сердца на нём),
+    // run — текущий забег или null: { seed, level (текущий уровень), lives (сердца забега),
     //   continues (продолжений за рекламу за весь забег), prevBest (рекорд на старте забега) };
     // muted — звуки выключены, musicMuted — музыка выключена.
     data: { best: 0, run: null, muted: false, musicMuted: false },
@@ -810,11 +814,10 @@
       };
       SaveManager.save();
     },
-    // уровень пройден: рекорд обновляется сразу, следующий уровень — с 3 сердцами
+    // уровень пройден: рекорд обновляется сразу; сердца не восстанавливаются (они на весь забег)
     completeLevel() {
       const r = this.cur;
       r.level++;
-      r.lives = CONFIG.LIVES;
       if (r.level - 1 > SaveManager.data.best) SaveManager.data.best = r.level - 1;
       SaveManager.save();
     },
@@ -823,7 +826,7 @@
   };
 
   // ============================================================
-  // Lives — 3 сердца на уровень (хранятся в забеге). Без таймеров.
+  // Lives — 3 сердца на весь забег (хранятся в забеге, между уровнями не восстанавливаются). Без таймеров.
   // ============================================================
   const Lives = {
     count() { return Run.cur ? Run.cur.lives : CONFIG.LIVES; },
@@ -1266,6 +1269,7 @@
   // заблокирован (busy); всё возвращается ДО колбэков игры — при любом исходе.
   const AdsManager = {
     busy: false,
+    endedAt: -1e9,               // performance.now() окончания последнего показа
     mode: 'fake',
     fakeMode: 'ok',              // заглушка: 'ok' | 'error' — для проверки onError из консоли
     onPauseChange: null,         // Game подписывается: пауза/звук на время показа
@@ -1318,6 +1322,7 @@
     },
 
     _setPaused(on) {
+      if (!on) this.endedAt = performance.now();
       if (this.onPauseChange) this.onPauseChange(on);
       else if (on) AudioManager.pauseForAd(); else AudioManager.resumeAfterAd();
     },
@@ -1342,7 +1347,7 @@
         settled = true;
         ads.off(event, onState);
         clearTimeout(guard);
-        if (paused) this._setPaused(false);
+        this._setPaused(false);   // всегда: снимает и паузу, и «чужой» blur от рекламы
         this.busy = false;
         done(outcome);
       };
@@ -1451,6 +1456,7 @@
       this.canvas.width = Math.round(this.w * this.dpr);
       this.canvas.height = Math.round(this.h * this.dpr);
       this.computeLayout();
+      this.draw(nowSec());   // смена размера очищает canvas: перерисовать сразу, даже на паузе
     },
 
     computeLayout() {
@@ -1533,6 +1539,7 @@
     isAnimating() { return this.flying.length > 0; },
 
     draw(t) {
+      this.lastDrawT = t;
       const ctx = this.ctx;
       ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
       ctx.clearRect(0, 0, this.w, this.h);
@@ -1849,7 +1856,12 @@
     async init() {
       await Platform.init();
       AdsManager.init();
-      AdsManager.onPauseChange = on => this.setPause('ad', on);
+      AdsManager.onPauseChange = on => {
+        // реклама забирает фокус (iframe рекламы), а событие focus окну игры потом не приходит,
+        // пока игрок не нажмёт в игре — blur, случившийся из-за рекламы, снимаем вместе с ней
+        if (!on) this.setPause('blur', false);
+        this.setPause('ad', on);
+      };
       await SaveManager.load();
       Lang.detect();
       Lang.apply(document);
@@ -1870,15 +1882,11 @@
       UI.showMenu();
       AdsManager.showBanner();
 
-      const loop = () => {
-        const t = nowSec();
-        if (this.pending && t >= this.pending.at) { const fn = this.pending.fn; this.pending = null; fn(); }
-        Renderer.draw(t);
-        requestAnimationFrame(loop);
-      };
+      // сверка причин паузы с фактическим состоянием — на случай потерянных событий
+      setInterval(() => this.reconcilePause(), 500);
       // game_ready — когда меню отрисовано и готово к нажатию (на Яндексе = LoadingAPI.ready())
       requestAnimationFrame(() => {
-        loop();
+        this.frame();
         requestAnimationFrame(() => {
           Platform.send('game_ready');
           if (lostRun) Platform.runFinished(lostRun.score, lostRun.best);
@@ -1886,18 +1894,47 @@
       });
     },
 
+    // Цикл отрисовки. Следующий кадр заказывается первым: исключение в кадре цикл не убивает.
+    rafId: 0,
+    frame() {
+      cancelAnimationFrame(this.rafId);
+      this.rafId = requestAnimationFrame(() => this.frame());
+      const t = nowSec();
+      if (this.pending && t >= this.pending.at) { const fn = this.pending.fn; this.pending = null; fn(); }
+      Renderer.draw(t);
+    },
+
     // Игровая задержка (останавливается на паузе вместе с анимациями)
     delay(fn, ms) { this.pending = { at: nowSec() + ms / 1000, fn }; },
 
     // Пауза: звук выключен, игровые часы (анимации, задержки) стоят, ввод по полю игнорируется.
+    // Набор причин (platform, hidden, blur, ad): события приходят в любом порядке и дублями;
+    // игра идёт, только когда снята последняя причина — тогда цикл перезапускается и
+    // кадр перерисовывается сразу.
     setPause(reason, on) {
+      on = !!on;
+      if (this.pauses.has(reason) === on) return;   // дубль
       const was = this.pauses.size > 0;
       if (on) this.pauses.add(reason); else this.pauses.delete(reason);
       const now = this.pauses.size > 0;
       AudioManager.setPaused(reason, on);
       if (was === now) return;
       Clock.setPaused(now);
+      if (!now) this.frame();
       if (this.state === 'playing') Platform.send(now ? 'level_paused' : 'level_resumed', { level: this.level });
+    },
+    // Потерянные события: причина висит, а её уже нет — снимаем
+    reconcilePause() {
+      if (this.pauses.has('hidden') && !document.hidden) this.setPause('hidden', false);
+      if (this.pauses.has('blur') && document.hasFocus && document.hasFocus()) this.setPause('blur', false);
+      if (this.pauses.has('platform') && !Platform.isPaused()) this.setPause('platform', false);
+      if (this.pauses.has('ad') && !AdsManager.busy) this.setPause('ad', false);
+    },
+    // blur окна, вызванный рекламой (фокус уходит в её iframe и обратно), — не пауза:
+    // на время рекламы пауза и так есть, а focus после неё может не прийти
+    onBlur() {
+      if (AdsManager.busy || performance.now() - AdsManager.endedAt < CONFIG.AD_BLUR_GRACE_MS) return;
+      this.setPause('blur', true);
     },
     isPaused() { return this.pauses.size > 0; },
 
@@ -1922,8 +1959,12 @@
       document.addEventListener('pointerdown', () => AudioManager.unlock(), { once: true });
       // пауза при потере фокуса: вкладка скрыта, окно без фокуса, пауза от площадки
       document.addEventListener('visibilitychange', () => this.setPause('hidden', document.hidden));
-      global.addEventListener('blur', () => this.setPause('blur', true));
+      global.addEventListener('blur', () => this.onBlur());
       global.addEventListener('focus', () => this.setPause('blur', false));
+      // любое касание/клавиша в игре — значит, фокус у нас (до обработчиков поля и кнопок)
+      const back = () => this.setPause('blur', false);
+      document.addEventListener('pointerdown', back, true);
+      document.addEventListener('keydown', back, true);
       if (document.hidden) this.setPause('hidden', true);
       Platform.onPause(p => this.setPause('platform', p));
       Platform.onAudio(on => AudioManager.setPaused('platformAudio', !on));
@@ -1935,8 +1976,7 @@
       this.startLevel(Run.cur.level);
     },
 
-    // Уровень n текущего забега (сердца — из забега: 3 на новом уровне,
-    // после перезагрузки страницы — сколько было)
+    // Уровень n текущего забега (сердца — из забега: сколько осталось, в т.ч. после перезагрузки)
     startLevel(n) {
       this.pending = null;
       AdsManager.hideBanner();
@@ -1949,6 +1989,13 @@
       Renderer.resize(r.width, r.height);
       const t0 = nowSec();
       Renderer.setBoard(this.board, t0);
+      // уровень открылся, пока игра на паузе (площадка ещё не сняла паузу после рекламы):
+      // часы стоят — показываем поле сразу целиком, без анимации появления
+      if (this.isPaused()) {
+        const skip = Renderer.readyAt - t0;
+        Renderer.levelStart -= skip;
+        Renderer.readyAt = t0;
+      }
       // защита от случайных тапов: пока стрелки появляются и ~300 мс после смены экрана
       this.inputLockUntil = Math.max(Renderer.readyAt, t0 + 0.3);
       this.refreshRemovable();
@@ -1956,6 +2003,8 @@
       UI.setHintEnabled(true);
       if (Lives.count() === 1) this.enableHelp();
       Platform.send('level_started', { level: n });
+      if (this.isPaused()) Platform.send('level_paused', { level: n });
+      Renderer.draw(nowSec());
     },
 
     refreshRemovable() {

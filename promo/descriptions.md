@@ -3,7 +3,7 @@
 Название: **ru — «Логика стрелок»**, на всех остальных языках — **«Arrow Logic»** (как в игре и консолях).
 Всё ниже — правда об игре: режим забега — уровни подряд с 1-го, счёт = пройденные уровни, рекорд сохраняется;
 у каждого забега свои поля (генерируются, у каждого гарантировано решение), с каждым уровнем поле больше и плотнее,
-с 12-го — фигурные поля; 3 сердца на уровень; сердца кончились — «Игра окончена»: новый забег с 1-го уровня
+с 12-го — фигурные поля; 3 сердца на весь забег (между уровнями не восстанавливаются); сердца кончились — «Игра окончена»: новый забег с 1-го уровня
 или продолжить за рекламу (+1 сердце, то же поле, до 2 раз за забег); недоигранный забег продолжается после
 перезапуска игры; подсказка за рекламу; без таймера.
 Короткие описания проверены: не длиннее 80 символов (длина указана в скобках).
@@ -21,7 +21,7 @@
 - **Телефон:** нажимай на стрелку пальцем.
 - **ПК:** щёлкай по стрелке мышью.
 - Стрелка улетает, только если путь до края поля свободен; если путь занят — минус сердце.
-- На каждый уровень — три сердца. Закончились — игра окончена: начни новый забег или продолжи с того же места за просмотр рекламы (до 2 раз за забег).
+- Три сердца на весь забег — между уровнями они не восстанавливаются. Закончились — игра окончена: начни новый забег или продолжи с того же места за просмотр рекламы (до 2 раз за забег).
 - Счёт — сколько уровней ты прошёл подряд. Побей свой рекорд! Застрял? Подсказка (за рекламу) покажет свободную стрелку.
 
 **Ключевые слова:** головоломка, логика, стрелки, пазл, рекорд, бесконечная игра, без таймера, для мозга
@@ -39,7 +39,7 @@ Arrow Logic is a puzzle run: clear level after level and set a new record. Tap a
 - **Phone:** tap an arrow.
 - **PC:** click an arrow with the mouse.
 - An arrow leaves only if nothing blocks its path to the edge; a blocked move costs a heart.
-- Every level gives you 3 hearts. Out of hearts? Game over: start a new run, or watch an ad to keep going right where you left off (up to 2 times per run).
+- You get 3 hearts for the whole run; they don’t refill between levels. Out of hearts? Game over: start a new run, or watch an ad to keep going right where you left off (up to 2 times per run).
 - Your score is how many levels you clear in a row. Beat your record! Stuck? A hint (for an ad) highlights a free arrow.
 
 **Keywords:** puzzle, logic, arrows, brain teaser, high score, endless, no timer, casual
@@ -57,7 +57,7 @@ Arrow Logic es un desafío de lógica por rachas: supera un nivel tras otro y ba
 - **Móvil:** toca una flecha.
 - **PC:** haz clic en una flecha con el ratón.
 - La flecha solo sale si nada bloquea su camino hasta el borde; un movimiento bloqueado cuesta una vida.
-- Cada nivel te da 3 vidas. ¿Sin vidas? Fin de la partida: empieza otra o mira un anuncio para seguir desde donde te quedaste (hasta 2 veces por partida).
+- Tienes 3 vidas para toda la partida; no se recuperan entre niveles. ¿Sin vidas? Fin de la partida: empieza otra o mira un anuncio para seguir desde donde te quedaste (hasta 2 veces por partida).
 - Tu puntuación son los niveles superados seguidos. ¡Bate tu récord! ¿Atascado? La pista (con un anuncio) marca una flecha libre.
 
 **Palabras clave:** rompecabezas, lógica, flechas, puzzle, récord, sin fin, sin tiempo, juego mental
@@ -75,7 +75,7 @@ Arrow Logic é um desafio de lógica em sequência: passe de nível em nível e 
 - **Celular:** toque em uma seta.
 - **PC:** clique na seta com o mouse.
 - A seta só sai se nada bloquear o caminho até a borda; uma jogada bloqueada custa uma vida.
-- Cada nível te dá 3 vidas. Acabaram? Fim de jogo: comece uma nova partida ou assista a um anúncio para continuar de onde parou (até 2 vezes por partida).
+- Você tem 3 vidas para a partida inteira; elas não voltam entre os níveis. Acabaram? Fim de jogo: comece uma nova partida ou assista a um anúncio para continuar de onde parou (até 2 vezes por partida).
 - Sua pontuação é quantos níveis você passa seguidos. Bata seu recorde! Travou? A dica (com anúncio) mostra uma seta livre.
 
 **Palavras-chave:** quebra-cabeça, lógica, setas, puzzle, recorde, infinito, sem tempo, raciocínio
@@ -93,7 +93,7 @@ Arrow Logic ist ein Denkspiel-Marathon: Schaffe ein Level nach dem anderen und s
 - **Handy:** Tippe auf einen Pfeil.
 - **PC:** Klicke mit der Maus auf einen Pfeil.
 - Ein Pfeil fliegt nur, wenn nichts seinen Weg zum Rand blockiert; ein blockierter Zug kostet ein Leben.
-- Jedes Level gibt dir 3 Leben. Keine mehr übrig? Spiel vorbei: Starte neu oder spiel nach einer Werbung genau dort weiter (bis zu 2-mal pro Lauf).
+- Du hast 3 Leben für den ganzen Lauf; zwischen den Levels füllen sie sich nicht auf. Keine mehr übrig? Spiel vorbei: Starte neu oder spiel nach einer Werbung genau dort weiter (bis zu 2-mal pro Lauf).
 - Deine Punktzahl sind die Level, die du am Stück schaffst. Knack deinen Rekord! Du hängst fest? Der Tipp (gegen Werbung) zeigt einen freien Pfeil.
 
 **Schlüsselwörter:** Denkspiel, Logik, Pfeile, Puzzle, Rekord, endlos, ohne Zeitlimit, Rätsel
@@ -111,7 +111,7 @@ Arrow Logic est un défi de réflexion en série : enchaîne les niveaux et bats
 - **Mobile :** touche une flèche.
 - **PC :** clique sur une flèche avec la souris.
 - Une flèche ne part que si rien ne bloque sa route jusqu’au bord ; un coup bloqué coûte une vie.
-- Chaque niveau te donne 3 vies. Plus de vies ? Partie terminée : recommence ou regarde une pub pour continuer là où tu t’es arrêté (2 fois max par partie).
+- Tu as 3 vies pour toute la partie ; elles ne se rechargent pas entre les niveaux. Plus de vies ? Partie terminée : recommence ou regarde une pub pour continuer là où tu t’es arrêté (2 fois max par partie).
 - Ton score, c’est le nombre de niveaux réussis d’affilée. Bats ton record ! Bloqué ? L’indice (contre une pub) montre une flèche libre.
 
 **Mots-clés :** casse-tête, logique, flèches, puzzle, record, sans fin, sans chrono, réflexion
@@ -129,7 +129,7 @@ Arrow Logic è una sfida di logica a oltranza: supera un livello dopo l’altro 
 - **Telefono:** tocca una freccia.
 - **PC:** clicca su una freccia con il mouse.
 - Una freccia vola via solo se niente blocca la strada fino al bordo; una mossa bloccata costa una vita.
-- Ogni livello ti dà 3 vite. Finite? Partita finita: ricomincia o guarda un video pubblicitario per continuare da dove eri rimasto (fino a 2 volte per partita).
+- Hai 3 vite per tutta la partita; tra un livello e l’altro non si ricaricano. Finite? Partita finita: ricomincia o guarda un video pubblicitario per continuare da dove eri rimasto (fino a 2 volte per partita).
 - Il punteggio è il numero di livelli superati di fila. Batti il tuo record! Bloccato? L’aiuto (con un video) mostra una freccia libera.
 
 **Parole chiave:** rompicapo, logica, frecce, puzzle, record, infinito, senza timer, gioco di logica
@@ -147,7 +147,7 @@ Arrow Logic to logiczny maraton: przechodź poziom za poziomem i bij swój rekor
 - **Telefon:** dotknij strzałki.
 - **PC:** kliknij strzałkę myszką.
 - Strzałka odlatuje tylko wtedy, gdy nic nie blokuje jej drogi do krawędzi; zablokowany ruch kosztuje życie.
-- Każdy poziom to 3 życia. Skończyły się? Koniec gry: zacznij od nowa albo obejrzyj reklamę i graj dalej od tego samego miejsca (do 2 razy na grę).
+- Masz 3 życia na całą grę; między poziomami się nie odnawiają. Skończyły się? Koniec gry: zacznij od nowa albo obejrzyj reklamę i graj dalej od tego samego miejsca (do 2 razy na grę).
 - Twój wynik to liczba poziomów ukończonych z rzędu. Pobij rekord! Utknąłeś? Podpowiedź (za reklamę) pokaże wolną strzałkę.
 
 **Słowa kluczowe:** gra logiczna, łamigłówka, strzałki, puzzle, rekord, bez końca, bez limitu czasu, logika
@@ -165,7 +165,7 @@ Arrow Logic, bölüm bölüm ilerleyip rekor kırdığın bir mantık maratonu. 
 - **Telefon:** bir oka dokun.
 - **PC:** fareyle bir oka tıkla.
 - Ok, kenara giden yolunu hiçbir şey kapatmıyorsa uçar; engellenen hamle bir cana mal olur.
-- Her bölümde 3 canın var. Canın bitti mi? Oyun biter: yeniden başla ya da reklam izleyip kaldığın yerden devam et (oyun başına en fazla 2 kez).
+- Tüm oyun için 3 canın var; bölümler arasında yenilenmez. Canın bitti mi? Oyun biter: yeniden başla ya da reklam izleyip kaldığın yerden devam et (oyun başına en fazla 2 kez).
 - Puanın, arka arkaya geçtiğin bölüm sayısı. Rekorunu kır! Takıldın mı? İpucu (reklamla) serbest bir oku gösterir.
 
 **Anahtar kelimeler:** bulmaca, mantık, oklar, zeka oyunu, puzzle, rekor, sonsuz, süresiz
@@ -183,7 +183,7 @@ Arrow Logicは、レベルを次々とクリアして最高記録をめざすロ
 - **スマホ:** 矢印をタップ。
 - **PC:** マウスで矢印をクリック。
 - 端までの道をふさぐものがなければ、矢印は飛んでいきます。ふさがれているとライフが1つ減ります。
-- ライフは各レベル3つ。なくなるとゲームオーバー。最初からやり直すか、広告を見てその場からつづけられます（1回のプレイで2回まで）。
+- ライフは1回のプレイ全体で3つ。レベルが変わっても回復しません。なくなるとゲームオーバー。最初からやり直すか、広告を見てその場からつづけられます（1回のプレイで2回まで）。
 - スコアは連続でクリアしたレベルの数。最高記録を更新しよう！行き詰まったら、ヒント（広告視聴）で動かせる矢印がわかります。
 
 **キーワード:** パズル, ロジック, 矢印, 脳トレ, ハイスコア, エンドレス, 時間制限なし, 頭脳ゲーム
