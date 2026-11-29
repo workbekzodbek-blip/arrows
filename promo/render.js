@@ -25,6 +25,7 @@ const OUT = __dirname;                               // promo/
 const LANGS = ['ru', 'en'];
 const VARIANTS = ['A', 'B'];
 const COVER_SIZES = [[800, 470], [1560, 520], [1920, 1080], [800, 1200], [800, 800]];
+const COVER_EXTRA = [[1080, 1920, 'A']];         // отдельные размеры: вертикаль 9:16 для Playgama — только A
 const SHOT_SIZES = [[1080, 1920], [1920, 1080]];
 
 // Скриншоты из настоящей игры: обучение → средний → сложный красивый → «Игра окончена» с «Новый рекорд!».
@@ -562,6 +563,9 @@ async function renderConcepts(browser, base) {
 async function renderCovers(browser, base) {
   const page = await artPage(browser, base);
   for (const lang of LANGS) for (const v of VARIANTS) for (const [w, h] of COVER_SIZES) {
+    save(path.join(OUT, 'covers', lang, `cover-${w}x${h}-${v}.png`), await drawPng(page, w, h, { kind: 'cover', variant: v, lang }));
+  }
+  for (const lang of LANGS) for (const [w, h, v] of COVER_EXTRA) {
     save(path.join(OUT, 'covers', lang, `cover-${w}x${h}-${v}.png`), await drawPng(page, w, h, { kind: 'cover', variant: v, lang }));
   }
   await page.context().close();

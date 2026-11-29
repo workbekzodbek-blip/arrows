@@ -382,11 +382,28 @@
       // вертикальная и квадрат: название сверху по центру, поле ниже
       const portrait = ar < 0.85;
       const titleH = h * (portrait ? 0.24 : 0.2);
-      const t = title(ctx, T.title, { x: safe, y: safe, w: w - safe * 2, h: titleH }, { color: titleColor, shadow: titleShadow, align: 'center', maxPx: m * 0.2 });
       const hookPx = Math.round(m * (portrait ? 0.058 : 0.05));
-      const hk = label(ctx, hook, w / 2, t.bottom + m * 0.03, w - safe * 2, hookPx, { ...hookOpt, align: 'center' });
-      const top = t.bottom + m * 0.03 + hk.h + m * 0.05;
-      const boardBox = { x: safe, y: top, w: w - safe * 2, h: h - top - safe * 1.3 };
+      const head = (c, y0) => {
+        const t = title(c, T.title, { x: safe, y: y0, w: w - safe * 2, h: titleH }, { color: titleColor, shadow: titleShadow, align: 'center', maxPx: m * 0.2 });
+        const hk = label(c, hook, w / 2, t.bottom + m * 0.03, w - safe * 2, hookPx, { ...hookOpt, align: 'center' });
+        return t.bottom + m * 0.03 + hk.h + m * 0.05;
+      };
+      // 9:16 и выше (A): поле упирается в ширину, внизу остаётся пусто — лишнюю высоту делим
+      // поровну: над названием, между надписью и полем, под полем
+      let y0 = safe, gapB = 0;
+      if (ar < 0.62 && !vivid) {
+        const tmp = document.createElement('canvas'); tmp.width = w; tmp.height = h;
+        const top0 = head(tmp.getContext('2d'), safe);
+        const sc = sceneAv, st = levelState(sc.level, sc.keep), b = st.b;
+        const [dx, dy] = DIRS[b.grid[st.rest[0]]], res = sc.reserve == null ? 1.6 : sc.reserve;
+        const ec = dx ? res : 0, er = dy ? res : 0;
+        const bw = w - safe * 2, bh = h - top0 - safe * 1.3;
+        const cell = Math.min(bw / (b.cols + ec + 0.64), bh / (b.rows + er + 0.64));
+        const extra = Math.max(0, bh - cell * (b.rows + er + 0.64));
+        y0 = safe + extra * 0.36; gapB = extra * 0.3;
+      }
+      const top = head(ctx, y0) + gapB;
+      const boardBox = { x: safe, y: top, w: w - safe * 2, h: h - top - safe * 1.3 - (y0 - safe) };
       if (vivid) sceneCascade(ctx, { x: boardBox.x, y: boardBox.y, w: boardBox.w, h: h - boardBox.y }, { ...sceneB, crop: portrait ? 0.22 : 0.32 });
       else sceneLastArrow(ctx, boardBox, portrait ? sceneAv : sceneA);
     }
