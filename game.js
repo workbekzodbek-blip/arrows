@@ -516,18 +516,47 @@
     },
 
     // game_ready, level_started, level_completed, level_failed, level_paused, level_resumed
+    // Сообщения Bridge 2.4.4 (platform.sendMessage): game_ready, level_started/completed/failed/
+    // paused/resumed, gameplay_started/stopped, in_game_loading_started/stopped,
+    // player_got_achievement. Адаптер Playgama: game_ready → gameService.gameReady(), остальные →
+    // gameService.sendMessage(имя, параметры) SDK площадки. До game_ready сообщения копятся и
+    // уходят сразу после него (новый игрок: уровень 1 стартует раньше game_ready).
+    readySent: false,
+    queue: [],
+    gameplayOn: false,   // последнее отправленное gameplay_started/stopped
     send(message, options) {
+      if (message !== 'game_ready' && !this.readySent) { this.queue.push([message, options]); return; }
       Debug.log('msg ' + message + (options && options.level ? ' ' + options.level : ''));
+      if (message === 'game_ready') {
+        this.readySent = true;
+        this._send(message, options);
+        const q = this.queue;
+        this.queue = [];
+        q.forEach(([m, o]) => this.send(m, o));
+        if (this.gameplayOn) this.send('gameplay_started');
+        return;
+      }
+      this._send(message, options);
+    },
+    // Игрок реально играет (уровень на экране, без паузы и рекламы) — gameplay_started, иначе
+    // gameplay_stopped; только при смене, без дублей подряд. До game_ready — только запоминаем.
+    gameplay(on) {
+      on = !!on;
+      if (on === this.gameplayOn) return;
+      this.gameplayOn = on;
+      if (this.readySent) this.send(on ? 'gameplay_started' : 'gameplay_stopped');
+    },
+    _send(message, options) {
       if (!this.ready) return;
       try { this.bridge.platform.sendMessage(message, options).catch(() => {}); } catch (e) { /* ignore */ }
     },
 
-    // Конец забега (для будущей таблицы лидеров). В Bridge 2.4.4 нет отдельного
-    // сообщения «забег окончен» — шлём gameplay_stopped со счётом (в аналитику Bridge).
-    // Таблицу лидеров (bridge.leaderboards.setScore) подключать здесь же.
+    // Конец забега (для будущей таблицы лидеров). В Bridge 2.4.4 нет отдельного сообщения
+    // «забег окончен»; gameplay_stopped уже ушёл на экране «Игра окончена» (Game.updateGameplay).
+    // Таблицу лидеров (bridge.leaderboards.setScore) подключать здесь.
     runFinished(score, best) {
       console.log('[Platform] run finished:', score, 'best:', best);
-      this.send('gameplay_stopped', { event: 'run_finished', score, best });
+      Debug.log('run finished: score ' + score + ', best ' + best);
     },
 
     // Пауза/звук от площадки. ВАЖНО: Bridge сам складывает в эту паузу (и в «звук выключен»)
@@ -1531,8 +1560,8 @@
         settled = true;
         clearTimeout(timer);
         UI.hideAd();
-        this._setPaused(false);
         this.busy = false;
+        this._setPaused(false);
         done(outcome);
       };
       const timer = setTimeout(() => finish(this.fakeMode === 'error' ? 'error' : 'complete'), CONFIG.FAKE_AD_MS);
@@ -2128,7 +2157,7 @@
       }
       return [
         'platform=' + Platform.id() + ' bridge=' + yn(Platform.ready) + ' ads=' + A.mode + ' lang=' + Lang.code,
-        'state=' + G.state + ' level=' + G.level + ' lives=' + Lives.count() + ' continues=' + (Run.cur ? Run.cur.continues : '-'),
+        'state=' + G.state + ' gameplay=' + (Platform.gameplayOn ? 'on' : 'off') + ' level=' + G.level + ' lives=' + Lives.count() + ' continues=' + (Run.cur ? Run.cur.continues : '-'),
         'PAUSES=[' + [...G.pauses].join(',') + '] clock=' + (Clock.pausedAt !== null ? 'STOPPED' : 'running') +
           ' audio=[' + [...AudioManager.pauses].join(',') + '] ctx=' + (AudioManager.ctx ? AudioManager.ctx.state : '-'),
         'INPUT: ' + input,
@@ -2240,6 +2269,7 @@
           AudioManager.setPaused('platformAudio', true);
         }
         this.setPause('ad', on);
+        this.updateGameplay();
       };
       await SaveManager.load();
       Lang.detect();
@@ -2259,12 +2289,19 @@
       const lostRun = Run.active() && Run.cur.lives <= 0 ? { score: Run.score(), best: SaveManager.data.best } : null;
       if (lostRun) Run.end();
       UI.updateLives(Lives.count(), false);
-      UI.showMenu();
-      AdsManager.showBanner();
+      // Новый игрок (нет рекорда и забега) — сразу уровень 1, без меню; вернувшийся — меню
+      if (!Run.active() && SaveManager.data.best === 0) {
+        Debug.log('autostart: new player');
+        this.play();
+      } else {
+        UI.showMenu();
+        AdsManager.showBanner();
+      }
 
       // сверка причин паузы с фактическим состоянием — на случай потерянных событий
       setInterval(() => this.reconcilePause(), 500);
-      // game_ready — когда меню отрисовано и готово к нажатию (на Яндексе = LoadingAPI.ready())
+      // game_ready — когда меню (или уровень 1 у нового игрока) отрисовано и готово к вводу
+      // (на Яндексе = LoadingAPI.ready())
       requestAnimationFrame(() => {
         this.ready = true;
         this.frame();
@@ -2309,6 +2346,7 @@
       // пауза во время появления стрелок — поле сразу целиком: замершее поле не бывает пустым
       if (now && Renderer.finishAppear(nowSec())) this.inputLockUntil = Math.min(this.inputLockUntil, nowSec() + 0.3);
       Clock.setPaused(now);
+      this.updateGameplay();
       if (!now && this.ready) { Renderer.fit(); this.frame(); }
       if (this.state === 'playing') Platform.send(now ? 'level_paused' : 'level_resumed', { level: this.level });
     },
@@ -2318,6 +2356,7 @@
       if (this.pauses.has('blur') && document.hasFocus && document.hasFocus()) this.setPause('blur', false);
       if (this.pauses.has('ad') && !AdsManager.busy) this.setPause('ad', false);
       this.syncPlatform();
+      this.updateGameplay();
       if (!this.ready || document.hidden) return;
       Renderer.fit();
       // цикл отрисовки встал (вкладка видна, а кадров нет) — рисуем сами и перезаказываем кадр
@@ -2425,6 +2464,10 @@
       this.setPause('blur', true);
     },
     isPaused() { return this.pauses.size > 0; },
+    // Сигнал площадке: игрок реально играет — уровень на экране, без паузы и рекламы
+    updateGameplay() {
+      Platform.gameplay(this.state === 'playing' && !this.isPaused() && !AdsManager.busy);
+    },
 
     bindInput() {
       const canvas = Renderer.canvas;
@@ -2482,6 +2525,7 @@
       UI.setHintEnabled(true);
       if (Lives.count() === 1) this.enableHelp();
       Platform.send('level_started', { level: n });
+      this.updateGameplay();
       if (this.isPaused()) Platform.send('level_paused', { level: n });
       Renderer.draw(nowSec());
     },
@@ -2529,6 +2573,7 @@
     // кнопкой «Дальше»; следующий уровень — только по нажатию «Дальше» (настоящий жест после рекламы)
     win() {
       this.state = 'cleared';
+      this.updateGameplay();
       UI.setHintEnabled(false);
       Run.completeLevel();
       Platform.send('level_completed', { level: this.level });
@@ -2550,6 +2595,7 @@
 
     lose() {
       this.state = 'lost';
+      this.updateGameplay();
       UI.setHintEnabled(false);
       Platform.send('level_failed', { level: this.level });
       this.delay(() => {
@@ -2608,6 +2654,7 @@
     openMenu() {
       this.pending = null;
       this.state = 'menu';
+      this.updateGameplay();
       this.board = null;
       Renderer.clear();
       UI.showMenu();
@@ -2662,6 +2709,7 @@
       this.refreshRemovable();
       if (Lives.count() === 1) { Renderer.helpMode = false; this.enableHelp(); }
       Platform.send('level_resumed', { level: this.level });
+      this.updateGameplay();
     },
 
     hint() {
@@ -2677,6 +2725,7 @@
           Renderer.hintIdx = list[Math.floor(Math.random() * list.length)];
         }
       });
+      this.updateGameplay();   // реклама идёт — gameplay_stopped (после — onPauseChange)
     },
 
     toggleMute() {

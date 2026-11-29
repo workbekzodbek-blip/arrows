@@ -82,7 +82,7 @@ async function openGame(browser, base, lang, viewport, dpr) {
   const page = await ctx.newPage();
   page.on('pageerror', e => console.error('  [page error]', e.message));
   await page.goto(`${base}/index.html?lang=${lang}`);
-  await page.waitForSelector('#menu:not(.hidden)');
+  await page.waitForSelector('#menu:not(.hidden), #hud:not(.hidden)');   // новый игрок — сразу уровень 1
   return page;
 }
 
@@ -125,7 +125,7 @@ async function capturePage(browser, base, lang, w, h, dprOverride) {
   const page = await ctx.newPage();
   page.on('pageerror', e => console.error('  [page error]', e.message));
   await page.goto(`${base}/index.html?lang=${lang}`);
-  await page.waitForSelector('#menu:not(.hidden)');
+  await page.waitForSelector('#menu:not(.hidden), #hud:not(.hidden)');   // новый игрок — сразу уровень 1
   await page.addScriptTag({ path: path.join(__dirname, 'src', 'director.js') });
   await page.evaluate(() => __V.hookSounds());
   return page;
