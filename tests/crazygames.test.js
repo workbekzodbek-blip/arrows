@@ -2,8 +2,9 @@
  * Тест сборки CrazyGames: НАСТОЯЩИЙ playgama-bridge.js из архива dist/<сборка>/arrows.zip,
  * адрес на домене *.crazygames.com (Bridge определяет площадку по hostname), подменён только
  * SDK площадки sdk.crazygames.com/crazygames-sdk-v3.js (tests/crazygames-sdk-stub.js).
- *   basic — dist/crazygames (Basic Launch: реклама отключена в конфиге сборки): кнопок «за рекламу»
- *           нет, рекламу и баннер у SDK не запрашиваем, аналитика Bridge не уходит на api.playgama.com;
+ *   basic — dist/crazygames (Basic Launch: реклама отключена в конфиге сборки): «Подсказка» бесплатная,
+ *           1 раз на уровень (потом неактивна, на новом уровне снова доступна), «Продолжить (+1 ❤)» нет,
+ *           рекламу и баннер у SDK не запрашиваем, аналитика Bridge не уходит на api.playgama.com;
  *   full  — dist/playgama на CrazyGames, SDK отвечает adError (adsDisabled, как в Basic Launch):
  *           «Подсказка» — только тост, интерстишл пропущен, игра не виснет.
  * Перед запуском: ./build-zip.sh
@@ -50,20 +51,27 @@ async function run(browser, mode) {
   const res = { mode };
   Object.assign(res, await page.evaluate(() => ({
     platform: ArrowsGame.Platform.id(), ads: ArrowsGame.AdsManager.mode, state: ArrowsGame.Game.state,
-    hintVisible: !document.getElementById('hintBtn').classList.contains('hidden')
+    hintVisible: !document.getElementById('hintBtn').classList.contains('hidden'),
+    hintBadge: !document.querySelector('#hintBtn .ad-badge').classList.contains('hidden')
   })));
+  const hintState = () => page.evaluate(() => ({
+    disabled: document.getElementById('hintBtn').disabled, shown: ArrowsGame.Renderer.hintIdx >= 0
+  }));
   // подсказка (если кнопка есть): реклама недоступна → тост, игра идёт
   if (res.hintVisible) {
     await page.click('#hintBtn');
     await page.waitForTimeout(500);
     res.hintToast = await page.evaluate(() => document.getElementById('toast').textContent);
     res.afterHint = await page.evaluate(() => ArrowsGame.Game.state + (ArrowsGame.AdsManager.busy ? ' busy' : ''));
+    res.hint1 = await hintState();
   }
   // победа → экран победы без зависания → «Дальше» → уровень 2
   await page.evaluate(() => ArrowsGame.Game.win());
   await page.waitForFunction(() => ArrowsGame.Game.state === 'won', null, { timeout: 5000 }).catch(() => {});
   if ((await page.evaluate(() => ArrowsGame.Game.state)) === 'won') { await page.click('#nextBtn'); await page.waitForTimeout(300); }
   res.afterWin = await page.evaluate(() => ArrowsGame.Game.state + ' L' + ArrowsGame.Game.level);
+  await page.waitForTimeout(1000);
+  res.hint2 = await hintState();   // новый уровень: подсказка снова доступна
   // «Игра окончена»: «Продолжить (+1 ❤)» только если реклама за награду включена
   await page.evaluate(() => ArrowsGame.Game.lose());
   await page.waitForFunction(() => ArrowsGame.Game.state === 'failed', null, { timeout: 5000 }).catch(() => {});
@@ -85,8 +93,10 @@ async function run(browser, mode) {
   res.ok = res.platform === 'crazy_games' && res.ads === 'bridge' && res.state === 'playing' &&
     res.afterWin === 'playing L2' && res.afterRestart === 'playing L1' && res.gameplay && res.saved &&
     (mode === 'basic'
-      ? !res.hintVisible && !res.continueVisible && res.adRequests.length === 0 && external.length === 0
-      : res.hintVisible && res.hintToast.length > 0 && res.afterHint === 'playing' &&
+      ? res.hintVisible && !res.hintBadge && res.hintToast === '' && res.afterHint === 'playing' &&
+        res.hint1.shown && res.hint1.disabled && !res.hint2.disabled && !res.hint2.shown &&
+        !res.continueVisible && res.adRequests.length === 0 && external.length === 0
+      : res.hintVisible && res.hintBadge && res.hintToast.length > 0 && !res.hint1.shown && !res.hint1.disabled && !res.hint2.disabled && res.afterHint === 'playing' &&
         res.continueVisible && res.afterContinue === 'failed' && res.adRequests.length >= 3);
   await ctx.close();
   fs.rmSync(dir, { recursive: true, force: true });

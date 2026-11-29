@@ -2068,8 +2068,11 @@
     },
 
     setHintEnabled(on) { this.els.hintBtn.disabled = !on; },
-    // Реклама за награду выключена в сборке — кнопки «Подсказка» нет
-    setRewardedVisible(on) { this.els.hintBtn.classList.toggle('hidden', !on); },
+    // Реклама за награду выключена в сборке — «Подсказка» бесплатная (без значка рекламы)
+    setHintFree(on) {
+      const badge = this.els.hintBtn.querySelector('.ad-badge');
+      if (badge) badge.classList.toggle('hidden', on);
+    },
 
     // Пока идёт реклама за «Продолжить» — кнопки экрана «Игра окончена» неактивны (без двойного старта)
     setLoseBusy(on) {
@@ -2347,7 +2350,7 @@
       Debug.init();
       UI.setMuted(SaveManager.data.muted);
       UI.setMusicMuted(SaveManager.data.musicMuted);
-      UI.setRewardedVisible(AdsManager.enabled('rewarded'));
+      UI.setHintFree(this.freeHint());
       this.bindInput();
       this.bindSystem();
       // Забег, проигранный до закрытия игры (0 сердец, без продолжения), окончен
@@ -2390,7 +2393,8 @@
     // текущее состояние геймплея — площадке, сохранение — в её хранилище
     onBridgeLate() {
       AdsManager.init();
-      UI.setRewardedVisible(AdsManager.enabled('rewarded'));
+      UI.setHintFree(this.freeHint());
+      if (this.state === 'playing') UI.setHintEnabled(this.hintAvailable());
       if (this.state === 'failed' && !AdsManager.enabled('rewarded')) UI.els.continueBtn.classList.add('hidden');
       this.bindPlatform();
       if (Platform.readySent) Platform._send('game_ready');
@@ -2613,6 +2617,7 @@
       this.inputLockUntil = Math.max(Renderer.readyAt, t0 + 0.3);
       this.refreshRemovable();
       UI.updateLives(Lives.count(), false);
+      this.hintUsed = false;
       UI.setHintEnabled(true);
       if (Lives.count() === 1) this.enableHelp();
       Platform.send('level_started', { level: n });
@@ -2795,7 +2800,7 @@
       this.state = 'playing';
       UI.showGame(this.level);
       UI.updateLives(Lives.count(), true);
-      UI.setHintEnabled(true);
+      UI.setHintEnabled(this.hintAvailable());
       this.inputLockUntil = nowSec() + 0.3;
       this.refreshRemovable();
       if (Lives.count() === 1) { Renderer.helpMode = false; this.enableHelp(); }
@@ -2803,9 +2808,25 @@
       this.updateGameplay();
     },
 
+    // Без рекламы за награду (arrows.ads.rewarded = false, напр. CrazyGames Basic Launch) —
+    // подсказка бесплатная, 1 раз на уровень (сброс в startLevel), после — кнопка неактивна
+    hintUsed: false,
+    freeHint() { return !AdsManager.enabled('rewarded'); },
+    hintAvailable() { return !(this.freeHint() && this.hintUsed); },
+
     hint() {
       if (this.state !== 'playing' || AdsManager.busy) return;
       if (Renderer.hintIdx >= 0) { UI.toast(Lang.t('hintActive')); return; }
+      if (this.freeHint()) {
+        if (this.hintUsed) return;
+        const list = this.board.removable();
+        if (!list.length) return;
+        this.hintUsed = true;
+        UI.setHintEnabled(false);
+        Renderer.hintIdx = list[Math.floor(Math.random() * list.length)];
+        Debug.log('hint: free (level ' + this.level + ')');
+        return;
+      }
       AdsManager.showRewarded({
         placement: 'hint',
         onError: () => UI.toast(Lang.t('adUnavailable')),
