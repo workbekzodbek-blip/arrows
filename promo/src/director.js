@@ -18,6 +18,7 @@
     // В сохранение промо-забег не пишется
     fresh(n, seed = 0, prevBest = 0) {
       G.SaveManager.save = () => {};
+      G.AdsManager.mode = 'none';   // без рекламы: после победы сразу экран «Уровень пройден»
       G.SaveManager.data.best = Math.max(prevBest, n - 1);
       G.SaveManager.data.run = { seed, level: n, lives: 3, continues: 0, prevBest };
       G.UI.updateLives(3, false);

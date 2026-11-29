@@ -28,6 +28,7 @@
     BRIDGE_INIT_TIMEOUT_MS: 15000, // не дождались bridge.initialize() — стартуем без него
     AD_OPEN_TIMEOUT_MS: 20000,  // реклама так и не открылась — возвращаем игру
     AD_BLUR_GRACE_MS: 1500,     // blur окна в течение стольких мс после рекламы — от неё, не пауза
+    WIN_AD_DELAY_MS: 600,       // уровень пройден: короткая анимация победы, затем сразу интерстишл
     AD_STUCK_MS: 1000,          // касание в игре позже стольких мс от старта рекламы: реклама экран уже не закрывает
     AD_REWARDED_CLOSE_MS: 2000, // после состояния rewarded ждём closed не дольше — дальше реклама считается закрытой
     DEBUG_TAPS: 5,              // столько быстрых тапов по «Уровень N» в HUD — отладочная панель
@@ -1234,6 +1235,11 @@
       if (on) this.pauses.add(reason); else this.pauses.delete(reason);
       this._sync();
     },
+    // Из обработчика нажатия кнопки: возобновить контекст (без await) — жест пользователя
+    resumeContext() {
+      if (this.ctx && this.ctx.state !== 'running' && this.ctx.state !== 'closed') this.ctx.resume().catch(() => {});
+      this._sync();
+    },
     pauseForAd() { this.setPaused('ad', true); },
     resumeAfterAd() { this.setPaused('ad', false); },
     setHidden(h) { this.setPaused('hidden', h); },
@@ -1347,6 +1353,7 @@
           const b = Platform.bridge;
           b.advertisement.on(b.EVENT_NAME.INTERSTITIAL_STATE_CHANGED, st => Debug.log('bridge interstitial: ' + st));
           b.advertisement.on(b.EVENT_NAME.REWARDED_STATE_CHANGED, st => Debug.log('bridge rewarded: ' + st));
+          b.advertisement.on(b.EVENT_NAME.BANNER_STATE_CHANGED, st => Debug.log('bridge banner: ' + st));
         } catch (e) { /* ignore */ }
       }
     },
@@ -1425,6 +1432,7 @@
       if (this.mode !== 'bridge') return;
       try {
         const ads = Platform.bridge.advertisement;
+        Debug.log('ads.showBanner (supported=' + ads.isBannerSupported + ')');
         if (ads.isBannerSupported) ads.showBanner('bottom');
       } catch (e) { /* ignore */ }
     },
@@ -1432,8 +1440,17 @@
       if (this.mode !== 'bridge') return;
       try {
         const ads = Platform.bridge.advertisement;
+        Debug.log('ads.hideBanner (supported=' + ads.isBannerSupported + ')');
         if (ads.isBannerSupported) ads.hideBanner();
       } catch (e) { /* ignore */ }
+    },
+    // Для отладки: { supported, state } баннера в Bridge или null
+    bannerInfo() {
+      if (this.mode !== 'bridge') return null;
+      try {
+        const a = Platform.bridge.advertisement;
+        return { supported: a.isBannerSupported, state: a.bannerState };
+      } catch (e) { return null; }
     },
 
     _setPaused(on) {
@@ -1876,7 +1893,7 @@
         playBtn: $('playBtn'), playText: $('playText'), playSub: $('playSub'),
         win: $('win'), winTitle: $('winTitle'), winText: $('winText'), nextBtn: $('nextBtn'),
         lose: $('lose'), score: $('runScore'), bestLine: $('bestLine'),
-        continueBtn: $('continueBtn'), restartBtn: $('restartBtn'), menuLink: $('menuLink'),
+        continueBtn: $('continueBtn'), resumeBtn: $('resumeBtn'), restartBtn: $('restartBtn'), menuLink: $('menuLink'),
         ad: $('ad'), adText: $('adText'), adClose: $('adClose'), toast: $('toast')
       };
       this.els.lives.innerHTML = HEART_SVG.repeat(CONFIG.LIVES);
@@ -1893,6 +1910,7 @@
       bind(this.els.playBtn, () => game.play());
       bind(this.els.nextBtn, () => game.next());
       bind(this.els.continueBtn, () => game.continueForAd());
+      bind(this.els.resumeBtn, () => game.resumeRun());
       bind(this.els.restartBtn, () => game.restart());
       bind(this.els.menuLink, () => game.toMenu());
       bind(this.els.hintBtn, () => game.hint());
@@ -1952,11 +1970,24 @@
       b.textContent = newBest ? Lang.t('newBest') : Lang.t('best', { n: best });
       b.classList.toggle('new-best', newBest);
       this.els.continueBtn.classList.toggle('hidden', !canContinue);
+      this.els.resumeBtn.classList.add('hidden');
+      this.setLoseBusy(false);
       this.els.toast.classList.remove('show');   // «Последняя жизнь…» здесь уже не к месту
       this.els.lose.classList.remove('hidden');
     },
 
     setHintEnabled(on) { this.els.hintBtn.disabled = !on; },
+
+    // Пока идёт реклама за «Продолжить» — кнопки экрана «Игра окончена» неактивны (без двойного старта)
+    setLoseBusy(on) {
+      [this.els.continueBtn, this.els.resumeBtn, this.els.restartBtn, this.els.menuLink].forEach(b => { b.disabled = on; });
+    },
+    // Награда получена, реклама закрыта: вместо «Продолжить (+1 ❤) AD» — «Продолжить»
+    showContinueReady() {
+      this.els.continueBtn.classList.add('hidden');
+      this.els.resumeBtn.classList.remove('hidden');
+      this.setLoseBusy(false);
+    },
 
     setMuted(m) {
       this.els.muteBtn.classList.toggle('muted', m);
@@ -1973,6 +2004,7 @@
       this.hideScreens();
       this.els.winTitle.textContent = Lang.t('levelDone', { n: level });
       this.els.winText.textContent = Lang.t('praise' + (1 + praiseIdx % 4));
+      this.els.nextBtn.disabled = AdsManager.busy;   // экран — только после рекламы; на всякий случай
       this.els.win.classList.remove('hidden');
     },
 
@@ -2082,7 +2114,7 @@
       const G = Game, A = AdsManager, now = performance.now(), t = nowSec();
       const yn = x => (x ? 'yes' : 'no');
       const sec = x => (x / 1000).toFixed(1) + 's';
-      const st = A.bridgeStates(), cur = A.cur;
+      const st = A.bridgeStates(), cur = A.cur, bn = A.bannerInfo();
       let input = 'FREE';
       if (G.state !== 'playing') input = 'blocked: state=' + G.state;
       else if (A.busy) input = 'blocked: ad busy';
@@ -2104,6 +2136,7 @@
             ' opened=' + yn(cur.opened) + ' rewarded=' + yn(cur.rewarded) : '') +
           ' | bridge int=' + (st ? st.interstitial : '-') + ' rew=' + (st ? st.rewarded : '-') +
           ' | last end ' + (A.endedAt > 0 ? sec(now - A.endedAt) + ' ago' : '-'),
+        'BANNER: ' + (bn ? 'supported=' + bn.supported + ' state=' + bn.state : '-'),
         'BRIDGE: paused=' + Platform.isPaused() + ' audio=' + Platform.isAudioEnabled() +
           ' | mirror vis=' + G.pageVis + ' stalePause=' + yn(G.platformStale) + ' adClosedByUser=' + yn(A.userClosed),
         'FOCUS=' + document.hasFocus() + ' visibility=' + document.visibilityState + ' active=' + this.describe(document.activeElement),
@@ -2177,7 +2210,7 @@
   // Game — оркестратор
   // ============================================================
   const Game = {
-    state: 'menu',   // menu | playing | won | lost (анимация проигрыша) | failed (экран) | transition
+    state: 'menu',   // menu | playing | cleared (анимация победы + интерстишл) | won (экран «Дальше») | lost (анимация проигрыша) | failed (экран)
     level: 1,
     board: null,
     pending: null,     // игровая задержка { at, fn } по игровым часам — на паузе не идёт
@@ -2363,13 +2396,26 @@
       const stale = [...this.pauses].filter(r => !(r === 'hidden' && document.hidden));
       if (!stuckAd && !adAudio && !stale.length) return;
       Debug.log('RECOVER (' + why + '): ' + [stuckAd ? 'stuck-ad' : '', adAudio ? 'ad-audio' : '', stale.join(',')].filter(Boolean).join(' '));
-      AdsManager.confirmClosedByUser(why);   // залипший показ → колбэк игры: следующий уровень / продолжение
+      this.releasePauses(why);
+      if (this.state === 'playing' && Renderer.appeared(nowSec())) this.inputLockUntil = 0;
+    },
+    // Игрок здесь: залипший показ рекламы — закрыт (→ колбэк игры), все причины паузы, кроме
+    // реально скрытой вкладки, сняты, звук «реклама ещё на экране» возвращён, отрисовка перезапущена
+    releasePauses(why) {
+      AdsManager.confirmClosedByUser(why);
       if (this.pauses.has('platform')) this.platformStale = true;
       ['ad', 'blur', 'platform'].forEach(r => this.setPause(r, false));
       if (!document.hidden) this.setPause('hidden', false);
-      this.syncPlatform();   // звук «реклама ещё на экране» — теперь можно
-      if (this.state === 'playing' && Renderer.appeared(nowSec())) this.inputLockUntil = 0;
+      this.syncPlatform();
       if (this.ready) { Renderer.fit(); this.frame(); }
+    },
+    // Нажатие кнопки «Дальше» / «Продолжить» / «Начать заново» (обработчик click — настоящий жест
+    // пользователя, первое действие после рекламы): ctx.resume() без await, все паузы сняты, отрисовка
+    userGesture(why) {
+      Debug.log('gesture: ' + why);
+      AudioManager.resumeContext();
+      this.releasePauses(why);
+      AudioManager.resumeContext();
     },
     // blur окна, вызванный рекламой (фокус уходит в её iframe и обратно), — не пауза:
     // на время рекламы пауза и так есть, а focus после неё может не прийти
@@ -2477,17 +2523,28 @@
       }
     },
 
-    // Победа: счёт +1 (сохраняется сразу), быстрый экран «Уровень N пройден»
+    // Победа: счёт +1 (сохраняется сразу) → короткая анимация (последняя стрелка улетает) →
+    // СРАЗУ интерстишл, без нажатия → после closed/failed/no-fill экран «Уровень N пройден» с
+    // кнопкой «Дальше»; следующий уровень — только по нажатию «Дальше» (настоящий жест после рекламы)
     win() {
-      this.state = 'won';
+      this.state = 'cleared';
       UI.setHintEnabled(false);
       Run.completeLevel();
       Platform.send('level_completed', { level: this.level });
+      AudioManager.win();
+      const level = this.level;
       this.delay(() => {
-        AudioManager.win();
-        UI.showWin(this.level, Math.floor(Math.random() * 4));
-        AdsManager.showBanner();
-      }, 450);
+        if (this.state !== 'cleared') return;
+        let shown = false;
+        const showWin = () => {
+          if (shown || this.state !== 'cleared') return;
+          shown = true;
+          this.state = 'won';
+          UI.showWin(level, Math.floor(Math.random() * 4));
+          AdsManager.showBanner();
+        };
+        AdsManager.showInterstitial({ placement: 'level_complete', onClose: showWin, onError: showWin });
+      }, CONFIG.WIN_AD_DELAY_MS);
     },
 
     lose() {
@@ -2502,6 +2559,7 @@
 
     showGameOver() {
       this.state = 'failed';
+      this.continueReady = false;
       UI.setHintEnabled(false);
       UI.showGameOver(Run.score(), SaveManager.data.best, Run.isNewBest(), Lives.canContinue());
       AdsManager.showBanner();
@@ -2514,20 +2572,17 @@
       Run.end();
     },
 
-    // Интерстишл после каждого пройденного уровня, до загрузки следующего.
-    // Следующий уровень стартует ровно один раз при любом исходе рекламы.
+    // «Дальше» (интерстишл уже был — сразу после победы): следующий уровень, ровно один раз
     next() {
-      if (this.state !== 'won') return;
-      this.state = 'transition';
-      const target = Run.cur.level;
-      let done = false;
-      const go = () => { if (done) return; done = true; this.startLevel(target); };
-      AdsManager.showInterstitial({ placement: 'level_complete', onClose: go, onError: go });
+      if (this.state !== 'won' || AdsManager.busy) return;
+      this.userGesture('next');
+      this.startLevel(Run.cur.level);
     },
 
     // «Начать заново» — новый забег с 1-го уровня
     restart() {
-      if (this.state !== 'failed') return;
+      if (this.state !== 'failed' || AdsManager.busy) return;
+      this.userGesture('restart');
       this.endRun();
       this.play();
     },
@@ -2549,8 +2604,9 @@
     // закрыта (closed, касание игрока или AD_REWARDED_CLOSE_MS после rewarded).
     // Закрыли раньше или реклама недоступна — остаёмся на экране с сообщением.
     continueForAd() {
-      if (this.state !== 'failed' || AdsManager.busy || !Lives.canContinue()) return;
+      if (this.state !== 'failed' || AdsManager.busy || !Lives.canContinue() || this.continueReady) return;
       let granted = false;
+      UI.setLoseBusy(true);   // пока реклама не закрыта — кнопки экрана неактивны
       AdsManager.showRewarded({
         placement: 'restore_lives',
         onRewarded: () => {
@@ -2560,11 +2616,23 @@
         },
         onClose: () => {
           if (this.state !== 'failed') return;
+          UI.setLoseBusy(false);
           if (!granted) { UI.toast(Lang.t('adNotWatched')); return; }
-          this.resumeAfterContinue();
+          // игра продолжается только по нажатию «Продолжить» — настоящий жест после рекламы
+          this.continueReady = true;
+          UI.showContinueReady();
         },
-        onError: () => UI.toast(Lang.t('adUnavailable'))
+        onError: () => { UI.setLoseBusy(false); UI.toast(Lang.t('adUnavailable')); }
       });
+    },
+
+    // «Продолжить» после досмотренной рекламы: то же поле, сердце уже добавлено
+    continueReady: false,
+    resumeRun() {
+      if (this.state !== 'failed' || !this.continueReady || AdsManager.busy) return;
+      this.continueReady = false;
+      this.userGesture('resume');
+      this.resumeAfterContinue();
     },
 
     // То же поле, сердце уже добавлено (Lives.addContinue по награде)

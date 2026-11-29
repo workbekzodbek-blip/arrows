@@ -3,13 +3,17 @@
  * playgama-bridge.js — повторяет Bridge 2.4.4: blur окна → пауза Bridge, дедупликация
  * состояний рекламы, молчаливый игнор показа во время другой рекламы), разные порядки
  * событий рекламы/паузы/видимости/фокуса, дубли, «closed не приходит», «rewarded без closed».
+ * Поток: уровень пройден → сам интерстишл → экран «Уровень пройден» с «Дальше»;
+ * «Игра окончена» → «Продолжить (+1 ❤)» → rewarded → кнопка «Продолжить». Игра идёт дальше
+ * только по нажатию кнопки (жест пользователя), пока реклама не закрыта — кнопки неактивны.
  * Ожидания:
- *   auto      — без действий игрока: не на паузе, звук не на паузе, стрелки нарисованы,
- *               первый же тап по свободной стрелке срабатывает (audioAfterTap: closed так и
- *               не пришёл — звук возвращается с этим первым касанием);
- *   tap       — поле нарисовано (не пустое), первый тап по свободной стрелке срабатывает;
+ *   auto      — без действий игрока после рекламы: экран с активной кнопкой, не busy; нажатие
+ *               кнопки — игра идёт: не на паузе, звук не на паузе, стрелки нарисованы, первый
+ *               же тап по свободной стрелке срабатывает (audioAfterTap: closed так и не пришёл —
+ *               до нажатия звук выключен; platformMuted: звук выключен площадкой — так и остаётся);
+ *   tap       — то же, но до нажатия игра может стоять на паузе (настоящий blur, пауза площадки);
  *   tap-next  — первый тап в любом месте закрывает «залипшую» рекламу (для rewarded — с уже
- *               выданным сердцем), дальше — как auto;
+ *               выданным сердцем) и показывает экран с кнопкой, дальше — как auto;
  *   no-reward — rewarded закрыт без награды: экран «Игра окончена», ввод не заблокирован;
  *   unblock   — rewarded «залип» без rewarded: первый тап снимает блокировку, без награды.
  *   node tests/ad-pause.test.js [число случайных перестановок, по умолчанию 40] [--real-bridge]
@@ -124,6 +128,11 @@ function scenarios(randomCount, real) {
     return {
       state: Game.state, paused: [...Game.pauses], audio: [...AudioManager.pauses], busy: AdsManager.busy,
       level: Game.level, lives: Lives.count(), px,
+      winShown: !document.getElementById('win').classList.contains('hidden'),
+      nextDisabled: document.getElementById('nextBtn').disabled,
+      resumeShown: !document.getElementById('resumeBtn').classList.contains('hidden'),
+      resumeDisabled: document.getElementById('resumeBtn').disabled,
+      continueDisabled: document.getElementById('continueBtn').disabled,
       appeared: Renderer.appeared ? Renderer.appeared(Renderer.lastDrawT) : Renderer.readyAt <= Renderer.lastDrawT,
       remaining: Game.board ? Game.board.remaining : -1
     };
@@ -152,6 +161,7 @@ function scenarios(randomCount, real) {
     await wait(50);
     const s = await ev(() => ArrowsGame.Game.state);
     if (s === 'failed') await ev(() => ArrowsGame.Game.restart());
+    else if (s === 'won') await ev(() => ArrowsGame.Game.next());
     else if (s === 'menu') await ev(() => ArrowsGame.Game.play());
     await page.waitForFunction(() => {
       const { Game, Renderer } = ArrowsGame;
@@ -177,47 +187,59 @@ function scenarios(randomCount, real) {
   for (const sc of list) {
     let ok = false, info = {};
     try {
+      let duringAd = null;
       if (sc.kind === 'interstitial') {
         await ensurePlaying();
-        await ev(() => ArrowsGame.Game.win());
-        await page.waitForFunction(() => ArrowsGame.Game.state === 'won' && !document.getElementById('win').classList.contains('hidden'));
-        await wait(300);
         await ev(s => { window.__mock.script = s; }, sc.s);
-        await page.click('#nextBtn');
+        await ev(() => ArrowsGame.Game.win());   // интерстишл — сам, без нажатия
+        await page.waitForFunction(() => ArrowsGame.AdsManager.busy || ArrowsGame.Game.state === 'won', null, { timeout: 5000 });
+        duringAd = await st();
       } else {
         await toFailed();
         await ev(s => { window.__mock.script = s; }, sc.s);
         await page.click('#continueBtn');
+        duringAd = await st();
       }
       await page.waitForFunction(() => !window.__mock.running, null, { timeout: 30000 });
       await wait(sc.wait || 1600);   // игрок ничего не делает
       const s = info = await st();
-      // audioAfterTap: closed не пришёл — по Bridge реклама ещё на экране: игра идёт, звук — с первого касания;
-      // platformMuted: звук выключен самой площадкой — так и должно остаться
-      const quiet = sc.audioAfterTap || sc.platformMuted ? s.audio.join() === 'platformAudio' : s.audio.length === 0;
-      const clean = s.paused.length === 0 && quiet && !s.busy;
-      const drawn = s.state === 'playing' && s.px > 500 && s.appeared;
-      if (sc.expect === 'auto') {
-        ok = clean && drawn && (sc.kind !== 'rewarded' || s.lives === 1) && await tapFree();
-        if (ok && sc.audioAfterTap) ok = (await st()).audio.length === 0;
-        if (ok && sc.platformMuted) ok = (await st()).audio.join() === 'platformAudio';
-      } else if (sc.expect === 'tap') {
-        ok = drawn && await tapFree();
-        const a = await st();
-        ok = ok && a.paused.length === 0 && a.audio.length === 0 && !a.busy && (sc.kind !== 'rewarded' || a.lives === 1);
-      } else if (sc.expect === 'tap-next') {
-        await tapCenter();
-        await wait(1600);
+      // пока реклама идёт, кнопки неактивны / экрана победы нет (без двойного старта)
+      const blockedDuringAd = !duringAd.busy || (sc.kind === 'interstitial' ? !duringAd.winShown : duringAd.continueDisabled);
+      // экран после рекламы: кнопка видна и активна
+      const ready = x => !x.busy && (sc.kind === 'interstitial' ? x.state === 'won' && x.winShown && !x.nextDisabled
+        : x.state === 'failed' && x.resumeShown && !x.resumeDisabled && x.lives === 1);
+      // нажатие «Дальше» / «Продолжить» → игра идёт; проверки как раньше
+      const proceed = async () => {
+        await page.click(sc.kind === 'interstitial' ? '#nextBtn' : '#resumeBtn');
+        await page.waitForFunction(() => {
+          const { Game, Renderer } = ArrowsGame;
+          return Game.state === 'playing' && Renderer.readyAt <= Renderer.lastDrawT;
+        }, null, { timeout: 5000 });
+        await wait(350);
         const a = info = await st();
-        ok = a.state === 'playing' && a.paused.length === 0 && a.audio.length === 0 && !a.busy && a.px > 500 && a.appeared &&
+        const quiet = sc.platformMuted ? a.audio.join() === 'platformAudio' : a.audio.length === 0;
+        return a.paused.length === 0 && quiet && !a.busy && a.px > 500 && a.appeared &&
           (sc.kind !== 'rewarded' || a.lives === 1) && await tapFree();
+      };
+      if (sc.expect === 'auto') {
+        const quiet = sc.audioAfterTap || sc.platformMuted ? s.audio.join() === 'platformAudio' : s.audio.length === 0;
+        ok = blockedDuringAd && ready(s) && s.paused.length === 0 && quiet && await proceed();
+      } else if (sc.expect === 'tap') {
+        ok = blockedDuringAd && ready(s) && await proceed();
+      } else if (sc.expect === 'tap-next') {
+        ok = blockedDuringAd && s.busy;
+        await tapCenter();
+        await wait(300);
+        const a = info = await st();
+        ok = ok && ready(a) && await proceed();
       } else if (sc.expect === 'no-reward') {
-        ok = s.state === 'failed' && s.lives === 0 && clean;
+        ok = s.state === 'failed' && s.lives === 0 && s.paused.length === 0 && s.audio.length === 0 && !s.busy &&
+          !s.resumeShown && !s.continueDisabled;
       } else if (sc.expect === 'unblock') {
         await tapCenter();
         await wait(100);
         const a = info = await st();
-        ok = a.state === 'failed' && a.lives === 0 && !a.busy && a.paused.length === 0;
+        ok = a.state === 'failed' && a.lives === 0 && !a.busy && a.paused.length === 0 && !a.continueDisabled;
       }
     } catch (e) { info.error = String(e).split('\n')[0]; }
     console.log((ok ? '✓ ' : '✗ ') + '[' + sc.kind[0] + ':' + sc.expect + '] ' + sc.name + (ok ? '' : '\n    ' + JSON.stringify(info) + '\n      ' + await debugTail()));
