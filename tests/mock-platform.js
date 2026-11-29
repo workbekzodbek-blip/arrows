@@ -1,8 +1,17 @@
 /*
  * Мок «живой площадки» вместо playgama-bridge.js (только для тестов, в архив не входит).
- * Эмулирует Bridge 2.4.4 (platform.id = 'playgama'): события паузы/звука площадки,
- * состояния рекламы, а также окно игры в iframe: document.hidden, document.hasFocus(),
- * blur/focus окна. Сценарий показа рекламы задаёт тест: window.__mock.script = [...шаги].
+ * Повторяет поведение Playgama Bridge 2.4.4 по его исходникам (адаптер Playgama + базовый
+ * адаптер + модуль рекламы), а не «идеальную» площадку:
+ *  - пауза и звук Bridge — агрегаторы ключей interstitial / rewarded / visibility / platform;
+ *    PAUSE_STATE_CHANGED и AUDIO_STATE_CHANGED шлются только при смене итога;
+ *  - visibility: Bridge сам слушает visibilitychange И window blur/focus (на Playgama
+ *    isPlatformPageVisibilityApiAllowed = true): blur → hidden, focus → visible —
+ *    обработчики вешаются в initialize(), т.е. после тех, что игра повесила раньше;
+ *  - реклама: show() сразу шлёт loading; состояние шлётся только при смене; show молча
+ *    игнорируется, пока идёт ЛЮБАЯ реклама (loading/opened/rewarded); адаптер сначала
+ *    шлёт состояние (игра узнаёт), потом обновляет агрегатор паузы;
+ *  - окно игры в iframe — tests/env-shim.js (подключается до страницы).
+ * Сценарий показа рекламы задаёт тест: window.__mock.script = [...шаги].
  * Шаги: adOpened, adRewarded, adClosed, adFailed, platPause, platResume, audioOff, audioOn,
  *       hidden, visible, blur, focus, wait:<мс>.
  */
@@ -13,13 +22,7 @@
   const on = (ev, fn) => { (listeners[ev] = listeners[ev] || []).push(fn); };
   const off = (ev, fn) => { listeners[ev] = (listeners[ev] || []).filter(f => f !== fn); };
 
-  // окружение iframe
-  const env = { hidden: false, focused: true };
-  Object.defineProperty(document, 'hidden', { configurable: true, get: () => env.hidden });
-  Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => env.hidden ? 'hidden' : 'visible' });
-  document.hasFocus = () => env.focused;
-  // реальная площадка: window.focus() из iframe фокус не возвращает
-  window.focus = () => {};
+  const { env, envStep } = window.__shim;   // tests/env-shim.js
 
   const EVENT_NAME = {
     PAUSE_STATE_CHANGED: 'pause_state_changed', AUDIO_STATE_CHANGED: 'audio_state_changed',
@@ -30,32 +33,81 @@
   const store = {};
   const log = [];
 
+  // агрегаторы Bridge (базовый адаптер, класс p)
+  function aggregator(cb) {
+    const keys = { interstitial: false, rewarded: false, visibility: false, platform: false };
+    let total = false;
+    return {
+      set(k, v) {
+        if (keys[k] === v) return;
+        keys[k] = v;
+        const t = Object.values(keys).some(Boolean);
+        if (t !== total) { total = t; cb(t); }
+      },
+      get total() { return total; }, keys
+    };
+  }
+  const pauseAgg = aggregator(p => { log.push('bridge:pause:' + p); emit(EVENT_NAME.PAUSE_STATE_CHANGED, p); });
+  const audioAgg = aggregator(m => { log.push('bridge:audio:' + !m); emit(EVENT_NAME.AUDIO_STATE_CHANGED, !m); });
+  let vis = null;
+  function setVisibility(v) {   // _setVisibilityState
+    if (vis === v) return;
+    vis = v;
+    pauseAgg.set('visibility', v === 'hidden');
+    audioAgg.set('visibility', v === 'hidden');
+  }
+
+  // модуль рекламы (дедупликация состояний) + адаптер (сначала событие, потом агрегатор)
+  const ads = {
+    interstitialState: 'closed', rewardedState: 'closed', isBannerSupported: true,
+    showBanner() {}, hideBanner() {},
+    showInterstitial() {
+      if (inProgress()) { log.push('bridge:ignored:interstitial'); return; }   // #De() — молча
+      setInt('loading', false);
+      mock.play('interstitial');
+    },
+    showRewarded() {
+      if (inProgress()) { log.push('bridge:ignored:rewarded'); return; }
+      setRew('loading', false);
+      mock.play('rewarded');
+    },
+    on, off
+  };
+  function inProgress() {
+    return ['loading', 'opened'].includes(ads.interstitialState) || ['loading', 'opened', 'rewarded'].includes(ads.rewardedState);
+  }
+  function setInt(st, fromAdapter = true) {
+    if (ads.interstitialState !== st) { ads.interstitialState = st; emit(EVENT_NAME.INTERSTITIAL_STATE_CHANGED, st); }
+    if (fromAdapter) { pauseAgg.set('interstitial', st === 'opened'); audioAgg.set('interstitial', st === 'opened'); }
+  }
+  function setRew(st, fromAdapter = true) {
+    if (ads.rewardedState !== st) { ads.rewardedState = st; emit(EVENT_NAME.REWARDED_STATE_CHANGED, st); }
+    if (fromAdapter) {
+      const a = st === 'opened' || st === 'rewarded';
+      pauseAgg.set('rewarded', a); audioAgg.set('rewarded', a);
+    }
+  }
+
   const mock = {
-    env, log, script: ['adOpened', 'adClosed'], running: false,
+    env, log, script: ['adOpened', 'adClosed'], running: false, kind: null,
+    pauseAgg, audioAgg,
     step(s) {
       log.push(s);
-      const kind = mock.kind;
-      const adEv = kind === 'rewarded' ? EVENT_NAME.REWARDED_STATE_CHANGED : EVENT_NAME.INTERSTITIAL_STATE_CHANGED;
-      const setAd = st => { if (kind === 'rewarded') ads.rewardedState = st; else ads.interstitialState = st; emit(adEv, st); };
+      const setAd = st => (mock.kind === 'rewarded' ? setRew(st) : setInt(st));
       switch (s) {
         case 'adOpened': setAd('opened'); break;
-        case 'adRewarded': setAd('rewarded'); break;
+        case 'adRewarded': setRew('rewarded'); break;
         case 'adClosed': setAd('closed'); break;
         case 'adFailed': setAd('failed'); break;
-        case 'platPause': platform.isPaused = true; emit(EVENT_NAME.PAUSE_STATE_CHANGED, true); break;
-        case 'platResume': platform.isPaused = false; emit(EVENT_NAME.PAUSE_STATE_CHANGED, false); break;
-        case 'audioOff': platform.isAudioEnabled = false; emit(EVENT_NAME.AUDIO_STATE_CHANGED, false); break;
-        case 'audioOn': platform.isAudioEnabled = true; emit(EVENT_NAME.AUDIO_STATE_CHANGED, true); break;
-        case 'hidden': env.hidden = true; document.dispatchEvent(new Event('visibilitychange')); break;
-        case 'visible': env.hidden = false; document.dispatchEvent(new Event('visibilitychange')); break;
-        case 'blur': env.focused = false; window.dispatchEvent(new Event('blur')); break;
-        case 'focus': env.focused = true; window.dispatchEvent(new Event('focus')); break;
-        default: break;
+        case 'platPause': pauseAgg.set('platform', true); break;    // _setPauseState (настоящая пауза площадки)
+        case 'platResume': pauseAgg.set('platform', false); break;
+        case 'audioOff': audioAgg.set('platform', true); break;      // _setAudioState
+        case 'audioOn': audioAgg.set('platform', false); break;
+        default: envStep(s); break;   // hidden, visible, blur, focus
       }
     },
     async play(kind) {
       mock.kind = kind; mock.running = true;
-      if (kind === 'rewarded') ads.rewardedState = 'loading'; else ads.interstitialState = 'loading';
       for (const s of mock.script) {
         // шаги идут вперемешку с кадрами игры, как на площадке
         const ms = s.startsWith('wait:') ? +s.slice(5) : 16 + Math.floor(Math.random() * 40);
@@ -63,19 +115,22 @@
         if (!s.startsWith('wait:')) mock.step(s);
       }
       mock.running = false;
+    },
+    // между сценариями теста: всё как на старте (поздний closed, фокус, видимость, площадка)
+    reset() {
+      mock.script = [];
+      setInt('closed'); setRew('closed');
+      ['platResume', 'audioOn'].forEach(mock.step);
+      if (env.hidden) mock.step('visible');
+      if (!env.focused) mock.step('focus');
     }
   };
 
   const platform = {
-    id: 'playgama', language: 'ru', isPaused: false, isAudioEnabled: true,
+    id: 'playgama', language: 'ru',
+    get isPaused() { return pauseAgg.total; },
+    get isAudioEnabled() { return !audioAgg.total; },
     sendMessage(m, o) { log.push('msg:' + m + (o && o.level ? ':' + o.level : '')); return Promise.resolve(); },
-    on, off
-  };
-  const ads = {
-    interstitialState: null, rewardedState: null, isBannerSupported: true,
-    showBanner() {}, hideBanner() {},
-    showInterstitial() { mock.play('interstitial'); },
-    showRewarded() { mock.play('rewarded'); },
     on, off
   };
   window.__mock = mock;
@@ -85,6 +140,13 @@
       get: k => Promise.resolve(store[k] || null),
       set: (k, v) => { store[k] = v; return Promise.resolve(); }
     },
-    initialize: () => Promise.resolve()
+    // как в базовом адаптере: видимость страницы слушается с момента создания адаптера
+    initialize() {
+      setVisibility(document.visibilityState);
+      document.addEventListener('visibilitychange', () => setVisibility(document.visibilityState));
+      window.addEventListener('blur', () => setVisibility('hidden'));
+      window.addEventListener('focus', () => setVisibility('visible'));
+      return Promise.resolve();
+    }
   };
 })();

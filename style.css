@@ -432,3 +432,40 @@ button:disabled { opacity: 0.45; cursor: default; }
   .hud { height: 68px; padding: 0 24px; }
   .level-label { font-size: 19px; }
 }
+
+/* ===== Отладочная панель (скрытая: 5 быстрых тапов по «Уровень N») ===== */
+.debug-panel {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  max-height: 62%;
+  z-index: 200;
+  display: flex;
+  flex-direction: column;
+  padding: calc(6px + var(--safe-top)) 8px 6px;
+  background: rgba(20, 18, 16, 0.97);
+  color: #ece7df;
+  font: 11px/1.35 ui-monospace, Menlo, Consolas, "Courier New", monospace;
+  touch-action: pan-y;
+}
+.debug-head { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
+.debug-head b { flex: 1 1 auto; font-size: 12px; letter-spacing: 1px; }
+.debug-btn {
+  background: #4c4640;
+  color: #fff;
+  border-radius: 8px;
+  padding: 7px 12px;
+  font: 600 13px var(--font);
+}
+.debug-note { color: #9fe39b; min-height: 0; }
+.debug-state, .debug-log { margin: 0; white-space: pre-wrap; word-break: break-word; }
+.debug-state { color: #fff; padding-bottom: 4px; border-bottom: 1px solid rgba(255, 255, 255, 0.15); }
+.debug-log { flex: 1 1 auto; overflow: auto; padding-top: 4px; -webkit-overflow-scrolling: touch; touch-action: pan-y; }
+.debug-text, .debug-copy {
+  -webkit-user-select: text;
+  user-select: text;
+  font: inherit;
+}
+.debug-text { width: 100%; height: 120px; margin-top: 4px; touch-action: pan-y; }
+.debug-copy { position: fixed; top: 0; left: 0; width: 1px; height: 1px; opacity: 0; }

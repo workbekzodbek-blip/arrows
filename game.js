@@ -3,7 +3,7 @@
  * Canvas 2D, без движков и внешних библиотек.
  *
  * Модули: CONFIG, I18N/Lang, Platform (Playgama Bridge), LevelGenerator,
- *         Board, Renderer, UI, SaveManager, Lives, AdsManager, AudioManager, Game.
+ *         Board, Renderer, UI, SaveManager, Lives, AdsManager, AudioManager, Debug, Game.
  */
 'use strict';
 
@@ -27,7 +27,11 @@
     FAKE_AD_MS: 1200,           // длительность рекламы-заглушки (только локально)
     BRIDGE_INIT_TIMEOUT_MS: 15000, // не дождались bridge.initialize() — стартуем без него
     AD_OPEN_TIMEOUT_MS: 20000,  // реклама так и не открылась — возвращаем игру
-    AD_BLUR_GRACE_MS: 1500      // blur окна в течение стольких мс после рекламы — от неё, не пауза
+    AD_BLUR_GRACE_MS: 1500,     // blur окна в течение стольких мс после рекламы — от неё, не пауза
+    AD_STUCK_MS: 1000,          // касание в игре позже стольких мс от старта рекламы: реклама экран уже не закрывает
+    AD_REWARDED_CLOSE_MS: 2000, // после состояния rewarded ждём closed не дольше — дальше реклама считается закрытой
+    DEBUG_TAPS: 5,              // столько быстрых тапов по «Уровень N» в HUD — отладочная панель
+    DEBUG_SHOW_EVENTS: 40       // событий в панели (в «Скопировать лог» — до 200)
   };
 
   // 0 — вверх, 1 — вправо, 2 — вниз, 3 — влево
@@ -113,7 +117,11 @@
       adTapToClose: 'Нажми, чтобы закрыть без награды',
       adUnavailable: 'Реклама сейчас недоступна, попробуй позже',
       hintActive: 'Подсказка уже на поле',
-      lastLife: 'Последняя жизнь — свободные стрелки подсвечены'
+      lastLife: 'Последняя жизнь — свободные стрелки подсвечены',
+      debugCopy: 'Скопировать лог',
+      debugCopied: 'Лог скопирован',
+      debugCopyManual: 'Выдели текст и скопируй',
+      debugClose: 'Закрыть'
     },
     en: {
       title: 'Arrow Logic',
@@ -145,7 +153,11 @@
       adTapToClose: 'Tap to close without reward',
       adUnavailable: 'Ad is not available right now, try again later',
       hintActive: 'A hint is already shown',
-      lastLife: 'Last life — free arrows are highlighted'
+      lastLife: 'Last life — free arrows are highlighted',
+      debugCopy: 'Copy log',
+      debugCopied: 'Log copied',
+      debugCopyManual: 'Select the text and copy it',
+      debugClose: 'Close'
     },
     es: {
       title: 'Arrow Logic',
@@ -177,7 +189,11 @@
       adTapToClose: 'Toca para cerrar sin recompensa',
       adUnavailable: 'No hay anuncios ahora. Inténtalo más tarde',
       hintActive: 'Ya tienes una pista en el tablero',
-      lastLife: '¡Última vida! Las flechas libres brillan'
+      lastLife: '¡Última vida! Las flechas libres brillan',
+      debugCopy: 'Copiar registro',
+      debugCopied: 'Registro copiado',
+      debugCopyManual: 'Selecciona el texto y cópialo',
+      debugClose: 'Cerrar'
     },
     pt: {
       title: 'Arrow Logic',
@@ -209,7 +225,11 @@
       adTapToClose: 'Toque para fechar sem recompensa',
       adUnavailable: 'Nenhum anúncio agora. Tente mais tarde',
       hintActive: 'A dica já está no tabuleiro',
-      lastLife: 'Última vida! As setas livres estão brilhando'
+      lastLife: 'Última vida! As setas livres estão brilhando',
+      debugCopy: 'Copiar log',
+      debugCopied: 'Log copiado',
+      debugCopyManual: 'Selecione o texto e copie',
+      debugClose: 'Fechar'
     },
     de: {
       title: 'Arrow Logic',
@@ -241,7 +261,11 @@
       adTapToClose: 'Tippen zum Schließen ohne Belohnung',
       adUnavailable: 'Gerade keine Werbung verfügbar. Versuch es später',
       hintActive: 'Der Tipp ist schon auf dem Feld',
-      lastLife: 'Letztes Leben! Freie Pfeile leuchten auf'
+      lastLife: 'Letztes Leben! Freie Pfeile leuchten auf',
+      debugCopy: 'Log kopieren',
+      debugCopied: 'Log kopiert',
+      debugCopyManual: 'Text markieren und kopieren',
+      debugClose: 'Schließen'
     },
     fr: {
       title: 'Arrow Logic',
@@ -273,7 +297,11 @@
       adTapToClose: 'Touche pour fermer sans récompense',
       adUnavailable: 'Aucune pub pour le moment. Réessaie plus tard',
       hintActive: 'L’indice est déjà affiché',
-      lastLife: 'Dernière vie ! Les flèches libres brillent'
+      lastLife: 'Dernière vie ! Les flèches libres brillent',
+      debugCopy: 'Copier le journal',
+      debugCopied: 'Journal copié',
+      debugCopyManual: 'Sélectionne le texte et copie-le',
+      debugClose: 'Fermer'
     },
     it: {
       title: 'Arrow Logic',
@@ -305,7 +333,11 @@
       adTapToClose: 'Tocca per chiudere senza premio',
       adUnavailable: 'Nessun annuncio ora. Riprova più tardi',
       hintActive: 'L’aiuto è già sul campo',
-      lastLife: 'Ultima vita! Le frecce libere si illuminano'
+      lastLife: 'Ultima vita! Le frecce libere si illuminano',
+      debugCopy: 'Copia log',
+      debugCopied: 'Log copiato',
+      debugCopyManual: 'Seleziona il testo e copialo',
+      debugClose: 'Chiudi'
     },
     pl: {
       title: 'Arrow Logic',
@@ -337,7 +369,11 @@
       adTapToClose: 'Dotknij, aby zamknąć bez nagrody',
       adUnavailable: 'Brak reklam w tej chwili. Spróbuj później',
       hintActive: 'Podpowiedź jest już na planszy',
-      lastLife: 'Ostatnie życie! Wolne strzałki świecą'
+      lastLife: 'Ostatnie życie! Wolne strzałki świecą',
+      debugCopy: 'Kopiuj log',
+      debugCopied: 'Log skopiowany',
+      debugCopyManual: 'Zaznacz tekst i skopiuj',
+      debugClose: 'Zamknij'
     },
     tr: {
       title: 'Arrow Logic',
@@ -369,7 +405,11 @@
       adTapToClose: 'Ödülsüz kapatmak için dokun',
       adUnavailable: 'Şu an reklam yok. Sonra tekrar dene',
       hintActive: 'İpucu zaten gösteriliyor',
-      lastLife: 'Son can! Serbest oklar parlıyor'
+      lastLife: 'Son can! Serbest oklar parlıyor',
+      debugCopy: 'Günlüğü kopyala',
+      debugCopied: 'Günlük kopyalandı',
+      debugCopyManual: 'Metni seç ve kopyala',
+      debugClose: 'Kapat'
     },
     ja: {
       title: 'Arrow Logic',
@@ -401,7 +441,11 @@
       adTapToClose: 'タップで閉じる（報酬なし）',
       adUnavailable: '今は広告を表示できません。あとで試してね',
       hintActive: 'ヒントはもう表示中です',
-      lastLife: 'ラストライフ！動かせる矢印が光っています'
+      lastLife: 'ラストライフ！動かせる矢印が光っています',
+      debugCopy: 'ログをコピー',
+      debugCopied: 'ログをコピーしました',
+      debugCopyManual: 'テキストを選択してコピー',
+      debugClose: '閉じる'
     }
   };
 
@@ -472,6 +516,7 @@
 
     // game_ready, level_started, level_completed, level_failed, level_paused, level_resumed
     send(message, options) {
+      Debug.log('msg ' + message + (options && options.level ? ' ' + options.level : ''));
       if (!this.ready) return;
       try { this.bridge.platform.sendMessage(message, options).catch(() => {}); } catch (e) { /* ignore */ }
     },
@@ -484,10 +529,15 @@
       this.send('gameplay_stopped', { event: 'run_finished', score, best });
     },
 
-    // Пауза/звук от площадки (реклама, сворачивание, game_api_pause и т.п.)
+    // Пауза/звук от площадки. ВАЖНО: Bridge сам складывает в эту паузу (и в «звук выключен»)
+    // рекламу, visibilitychange и blur/focus окна (на Playgama и др. площадках, где Bridge
+    // следит за страницей) — см. Game.syncPlatform.
     onPause(fn) {
       if (!this.ready) return;
-      this.bridge.platform.on(this.bridge.EVENT_NAME.PAUSE_STATE_CHANGED, p => fn(!!p));
+      this.bridge.platform.on(this.bridge.EVENT_NAME.PAUSE_STATE_CHANGED, p => {
+        Debug.log('bridge pause: ' + !!p);
+        fn(!!p);
+      });
       if (this.bridge.platform.isPaused) fn(true);
     },
     isPaused() {
@@ -495,8 +545,14 @@
     },
     onAudio(fn) {
       if (!this.ready) return;
-      this.bridge.platform.on(this.bridge.EVENT_NAME.AUDIO_STATE_CHANGED, on => fn(!!on));
+      this.bridge.platform.on(this.bridge.EVENT_NAME.AUDIO_STATE_CHANGED, on => {
+        Debug.log('bridge audio: ' + !!on);
+        fn(!!on);
+      });
       if (!this.bridge.platform.isAudioEnabled) fn(false);
+    },
+    isAudioEnabled() {
+      try { return !this.ready || this.bridge.platform.isAudioEnabled !== false; } catch (e) { return true; }
     }
   };
 
@@ -1267,9 +1323,15 @@
   // Частоту интерстишлов контролирует Bridge/площадка: если показ не разрешён,
   // приходит FAILED → onClose(false). На время рекламы: звук выключен, ввод
   // заблокирован (busy); всё возвращается ДО колбэков игры — при любом исходе.
+  // Состояния Bridge (адаптер Playgama): loading (сразу в show) → opened → [rewarded] →
+  // closed; failed — не показана. Bridge шлёт состояние только при его смене и молча
+  // игнорирует show, пока идёт ЛЮБАЯ реклама. Если closed не пришёл — показ закрывает
+  // касание игрока в игре (Game.recover), а после rewarded — таймер AD_REWARDED_CLOSE_MS.
   const AdsManager = {
     busy: false,
     endedAt: -1e9,               // performance.now() окончания последнего показа
+    cur: null,                   // текущий показ Bridge: { kind, placement, startedAt, opened, rewarded, finish }
+    userClosed: false,           // игрок касался игры после показа: реклама точно не на экране, что бы ни думал Bridge
     mode: 'fake',
     fakeMode: 'ok',              // заглушка: 'ok' | 'error' — для проверки onError из консоли
     onPauseChange: null,         // Game подписывается: пауза/звук на время показа
@@ -1278,25 +1340,78 @@
       this.mode = Platform.ready && !Platform.isLocal() ? 'bridge'
         : Platform.isLocal() ? 'fake' : 'none';
       console.log('[Ads] mode:', this.mode, 'platform:', Platform.id());
+      Debug.log('ads mode: ' + this.mode);
+      // для отладки: все состояния рекламы Bridge, и интерстишл, и за награду
+      if (this.mode === 'bridge') {
+        try {
+          const b = Platform.bridge;
+          b.advertisement.on(b.EVENT_NAME.INTERSTITIAL_STATE_CHANGED, st => Debug.log('bridge interstitial: ' + st));
+          b.advertisement.on(b.EVENT_NAME.REWARDED_STATE_CHANGED, st => Debug.log('bridge rewarded: ' + st));
+        } catch (e) { /* ignore */ }
+      }
+    },
+
+    // Состояния рекламы в Bridge: { interstitial, rewarded } или null (не Bridge)
+    bridgeStates() {
+      if (this.mode !== 'bridge') return null;
+      try {
+        const a = Platform.bridge.advertisement;
+        return { interstitial: a.interstitialState, rewarded: a.rewardedState };
+      } catch (e) { return null; }
+    },
+    // Bridge считает, что реклама на экране (его ключи паузы interstitial/rewarded)
+    bridgeAdActive() {
+      const s = this.bridgeStates();
+      return !!s && (s.interstitial === 'opened' || s.rewarded === 'opened' || s.rewarded === 'rewarded');
+    },
+    // Bridge молча проигнорирует новый показ: идёт (или «залипла») любая реклама
+    bridgeBusy() {
+      const s = this.bridgeStates();
+      return !!s && (s.interstitial === 'loading' || s.interstitial === 'opened' ||
+        s.rewarded === 'loading' || s.rewarded === 'opened' || s.rewarded === 'rewarded');
+    },
+    // Показ у нас закончен (closed не пришёл — касание или AD_REWARDED_CLOSE_MS), а по Bridge
+    // реклама ещё на экране, и игрок игру с тех пор не трогал — звук пока не возвращаем
+    adStillOnScreen() { return this.mode === 'bridge' && !this.busy && !this.userClosed && this.bridgeAdActive(); },
+    // Показ идёт дольше AD_STUCK_MS — касание в игре значит, что реклама уже не на экране
+    isStuck() { return !!this.cur && performance.now() - this.cur.startedAt > CONFIG.AD_STUCK_MS; },
+    // Касание игрока: реклама не на экране. Текущий показ (closed от площадки не пришёл) — закрыть.
+    confirmClosedByUser(why) {
+      this.userClosed = true;
+      if (!this.cur) return;
+      Debug.log('ads force close (' + why + ')');
+      this.cur.finish(null);
     },
 
     showRewarded(cb = {}) {
       if (this.busy) { if (cb.onError) cb.onError(new Error('ad busy')); return; }
+      Debug.log('ads.showRewarded(' + (cb.placement || '') + ')');
+      // награда — один раз: сразу по состоянию rewarded (не дожидаясь closed) или по итогу
+      let given = false;
+      const reward = () => {
+        if (given) return;
+        given = true;
+        Debug.log('ads reward: ' + (cb.placement || ''));
+        if (cb.onRewarded) cb.onRewarded();
+      };
       const done = outcome => {
         console.log('[Ads] rewarded:', outcome);
+        Debug.log('ads onClose rewarded: ' + outcome);
         if (outcome === 'error') { if (cb.onError) cb.onError(new Error('ad failed')); return; }
-        if (outcome === 'complete' && cb.onRewarded) cb.onRewarded();
+        if (outcome === 'complete') reward();
         if (cb.onClose) cb.onClose();
       };
-      if (this.mode === 'bridge') this._bridgeShow('rewarded', cb.placement, done);
+      if (this.mode === 'bridge') this._bridgeShow('rewarded', cb.placement, done, reward);
       else if (this.mode === 'fake') this._fake(Lang.t('adRewarded'), true, done);
       else done('error');
     },
 
     showInterstitial(cb = {}) {
       if (this.busy) { if (cb.onError) cb.onError(new Error('ad busy')); return; }
+      Debug.log('ads.showInterstitial(' + (cb.placement || '') + ')');
       const done = outcome => {
         console.log('[Ads] interstitial:', outcome);
+        Debug.log('ads onClose interstitial: ' + outcome);
         if (outcome === 'error') { if (cb.onError) cb.onError(new Error('ad failed')); return; }
         if (cb.onClose) cb.onClose(outcome === 'complete');
       };
@@ -1328,40 +1443,55 @@
     },
 
     // outcome: 'complete' (досмотрели) | 'closed' (закрыли без награды) | 'skipped' (не показана) | 'error'
-    _bridgeShow(kind, placement, done) {
+    // onReward — для rewarded: вызывается сразу при состоянии rewarded
+    _bridgeShow(kind, placement, done, onReward) {
       const b = Platform.bridge, ads = b.advertisement;
       const isRewarded = kind === 'rewarded';
       const ST = isRewarded ? b.REWARDED_STATE : b.INTERSTITIAL_STATE;
       const event = isRewarded ? b.EVENT_NAME.REWARDED_STATE_CHANGED : b.EVENT_NAME.INTERSTITIAL_STATE_CHANGED;
-      const current = isRewarded ? ads.rewardedState : ads.interstitialState;
-      // Bridge молча игнорирует показ, пока идёт другая реклама
-      if (current === ST.LOADING || current === ST.OPENED || current === ST.REWARDED) {
+      // Bridge молча игнорирует показ, пока идёт любая реклама (в т.ч. «залипшая» без closed)
+      if (this.bridgeBusy()) {
+        const st = this.bridgeStates();
+        Debug.log('ads skip: bridge busy (int=' + st.interstitial + ' rew=' + st.rewarded + ')');
         done(isRewarded ? 'error' : 'skipped');
         return;
       }
       this.busy = true;
+      this.userClosed = false;
       if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
-      let opened = false, rewarded = false, settled = false, paused = false;
+      let opened = false, rewarded = false, settled = false, paused = false, rewardTimer = 0;
+      const cur = this.cur = { kind, placement, startedAt: performance.now(), opened: false, rewarded: false, finish: null };
+      // outcome === null — показ закрыт принудительно (closed не пришёл): итог по тому, что успело прийти
       const finish = outcome => {
         if (settled) return;
         settled = true;
+        if (outcome === null) outcome = isRewarded ? (rewarded ? 'complete' : 'closed') : (opened ? 'complete' : 'skipped');
         ads.off(event, onState);
         clearTimeout(guard);
-        this._setPaused(false);   // всегда: снимает и паузу, и «чужой» blur от рекламы
+        clearTimeout(rewardTimer);
+        if (this.cur === cur) this.cur = null;
+        Debug.log('ads finish ' + kind + ': ' + outcome);
         this.busy = false;
+        this._setPaused(false);   // всегда: снимает и паузу, и «чужой» blur от рекламы
         done(outcome);
       };
+      cur.finish = finish;
       const onState = state => {
         if (state === ST.OPENED) {
-          opened = true;
+          opened = cur.opened = true;
           clearTimeout(guard);
           if (!paused) { paused = true; this._setPaused(true); }
         } else if (isRewarded && state === ST.REWARDED) {
-          rewarded = true;
+          if (rewarded) return;
+          rewarded = cur.rewarded = true;
+          clearTimeout(guard);
+          if (onReward) onReward();   // награда сразу, не дожидаясь closed
+          // closed может не прийти — держим игру не дольше AD_REWARDED_CLOSE_MS
+          rewardTimer = setTimeout(() => finish('complete'), CONFIG.AD_REWARDED_CLOSE_MS);
         } else if (state === ST.CLOSED) {
           finish(isRewarded ? (rewarded ? 'complete' : 'closed') : (opened ? 'complete' : 'skipped'));
         } else if (state === ST.FAILED) {
-          finish(isRewarded ? 'error' : 'skipped');
+          finish(isRewarded ? (rewarded ? 'complete' : 'error') : 'skipped');
         }
       };
       // реклама так и не открылась (зависла загрузка) — возвращаем игру
@@ -1459,6 +1589,19 @@
       this.draw(nowSec());   // смена размера очищает canvas: перерисовать сразу, даже на паузе
     },
 
+    // Размер canvas по контейнеру. Если площадка прятала iframe (размер 0) или событие
+    // resize потерялось, canvas мог остаться не того размера — подгоняем.
+    fit() {
+      if (!this.canvas) return;
+      const r = this.canvas.parentElement.getBoundingClientRect();
+      if (r.width < 1 || r.height < 1) return;   // iframe сейчас скрыт — подгоним, когда покажут
+      const dpr = Math.min(global.devicePixelRatio || 1, 3);
+      if (Math.abs(r.width - this.w) > 0.5 || Math.abs(r.height - this.h) > 0.5 || dpr !== this.dpr) {
+        Debug.log('canvas fit ' + Math.round(this.w) + 'x' + Math.round(this.h) + ' → ' + Math.round(r.width) + 'x' + Math.round(r.height));
+        this.resize(r.width, r.height);
+      }
+    },
+
     computeLayout() {
       if (!this.board) return;
       const { cols, rows } = this.board;
@@ -1491,6 +1634,16 @@
       this.readyAt = t + lastAppear + 0.38;   // 0.38 — длительность появления (drawStatic)
       this.computeLayout();
     },
+
+    // Появление стрелок — сразу до конца (пауза во время появления, уровень открыт на паузе):
+    // замершее на паузе поле никогда не остаётся пустым. true — если что-то изменилось.
+    finishAppear(t) {
+      if (!this.board || t >= this.readyAt) return false;
+      this.levelStart -= this.readyAt - t;
+      this.readyAt = t;
+      return true;
+    },
+    appeared(t) { return !!this.board && t >= this.readyAt; },
 
     clear() {
       this.board = null;
@@ -1831,6 +1984,7 @@
       this.els.ad.classList.remove('hidden');
     },
     hideAd() { this.adCloseFn = null; this.els.ad.classList.add('hidden'); },
+    isAdOverlay(el) { return !!this.els.ad && this.els.ad.contains(el); },
 
     toast(text) {
       const el = this.els.toast;
@@ -1838,6 +1992,184 @@
       el.classList.add('show');
       clearTimeout(this.toastTimer);
       this.toastTimer = setTimeout(() => el.classList.remove('show'), 1800);
+    }
+  };
+
+  // ============================================================
+  // Debug — скрытая отладочная панель для живой площадки (адрес игры в iframe не поменять).
+  // Открывается CONFIG.DEBUG_TAPS быстрыми тапами по «Уровень N» в HUD. В реальном времени:
+  // причины паузы, блокировка ввода, реклама, площадка, фокус, видимость, кадры отрисовки;
+  // ниже — последние события, новые сверху. Подписи — обозначения из кода (не переводятся),
+  // кнопки — через i18n. Касания по панели и по «Уровень N» не снимают «залипшую» паузу
+  // (Game.recover) — чтобы её можно было снять на скриншот.
+  // ============================================================
+  const Debug = {
+    events: [],        // { t: performance.now(), msg } — до 200 последних
+    dirty: false,
+    el: null, stateEl: null, logEl: null, noteEl: null, textEl: null, copyBtn: null,
+    timer: 0, taps: [], fps: 0, fpsFrames: 0, fpsAt: 0,
+
+    log(msg) {
+      this.events.push({ t: performance.now(), msg: String(msg) });
+      if (this.events.length > 200) this.events.shift();
+      this.dirty = true;
+    },
+
+    init() {
+      if (UI.els.level) UI.els.level.addEventListener('pointerdown', () => this.onLabelTap());
+    },
+
+    onLabelTap() {
+      const now = performance.now();
+      this.taps = this.taps.filter(x => now - x < 2000);
+      this.taps.push(now);
+      if (this.taps.length >= CONFIG.DEBUG_TAPS) { this.taps = []; this.toggle(); }
+    },
+
+    inPanel(el) { return !!el && !!this.el && this.el.contains(el); },
+    owns(el) { return this.inPanel(el) || (!!el && !!UI.els.level && UI.els.level.contains(el)); },
+    isOpen() { return !!this.el && !this.el.classList.contains('hidden'); },
+    toggle() { if (this.isOpen()) this.close(); else this.open(); },
+
+    open() {
+      if (!this.el) this.build();
+      this.el.classList.remove('hidden');
+      this.log('debug open');
+      this.dirty = true;
+      this.render();
+      clearInterval(this.timer);
+      this.timer = setInterval(() => this.render(), 250);   // не rAF: панель должна жить, даже если встала отрисовка
+    },
+
+    close() {
+      if (!this.el) return;
+      this.el.classList.add('hidden');
+      clearInterval(this.timer);
+      if (this.textEl) { this.textEl.remove(); this.textEl = null; }
+      this.noteEl.textContent = '';
+    },
+
+    build() {
+      const el = document.createElement('div');
+      el.className = 'debug-panel hidden';
+      el.innerHTML = '<div class="debug-head"><b>DEBUG</b>' +
+        '<button type="button" class="debug-btn" data-act="copy"></button>' +
+        '<button type="button" class="debug-btn" data-act="close">\u00d7</button></div>' +
+        '<div class="debug-note"></div><pre class="debug-state"></pre><pre class="debug-log"></pre>';
+      const btns = el.querySelectorAll('.debug-btn');
+      this.copyBtn = btns[0];
+      this.copyBtn.textContent = Lang.t('debugCopy');
+      btns[1].setAttribute('aria-label', Lang.t('debugClose'));
+      this.copyBtn.addEventListener('click', () => this.copy());
+      btns[1].addEventListener('click', () => this.close());
+      this.noteEl = el.querySelector('.debug-note');
+      this.stateEl = el.querySelector('.debug-state');
+      this.logEl = el.querySelector('.debug-log');
+      document.body.appendChild(el);
+      this.el = el;
+    },
+
+    describe(el) {
+      if (!el || !el.tagName) return el === global ? 'window' : '-';
+      if (el.id) return '#' + el.id;
+      const c = typeof el.className === 'string' && el.className ? '.' + el.className.trim().split(/\s+/)[0] : '';
+      return el.tagName.toLowerCase() + c;
+    },
+
+    fmt(e) { return (e.t / 1000).toFixed(3).padStart(8) + '  ' + e.msg; },
+
+    state() {
+      const G = Game, A = AdsManager, now = performance.now(), t = nowSec();
+      const yn = x => (x ? 'yes' : 'no');
+      const sec = x => (x / 1000).toFixed(1) + 's';
+      const st = A.bridgeStates(), cur = A.cur;
+      let input = 'FREE';
+      if (G.state !== 'playing') input = 'blocked: state=' + G.state;
+      else if (A.busy) input = 'blocked: ad busy';
+      else if (G.isPaused()) input = 'blocked: paused';
+      else if (t < G.inputLockUntil) input = 'blocked: lock ' + (G.inputLockUntil - t).toFixed(2) + 's';
+      let stage = '-';
+      if (Renderer.canvas) {
+        const r = Renderer.canvas.parentElement.getBoundingClientRect();
+        stage = Math.round(r.width) + 'x' + Math.round(r.height);
+      }
+      return [
+        'platform=' + Platform.id() + ' bridge=' + yn(Platform.ready) + ' ads=' + A.mode + ' lang=' + Lang.code,
+        'state=' + G.state + ' level=' + G.level + ' lives=' + Lives.count() + ' continues=' + (Run.cur ? Run.cur.continues : '-'),
+        'PAUSES=[' + [...G.pauses].join(',') + '] clock=' + (Clock.pausedAt !== null ? 'STOPPED' : 'running') +
+          ' audio=[' + [...AudioManager.pauses].join(',') + '] ctx=' + (AudioManager.ctx ? AudioManager.ctx.state : '-'),
+        'INPUT: ' + input,
+        'AD: busy=' + yn(A.busy) +
+          (cur ? ' ' + cur.kind + ':' + (cur.placement || '') + ' for ' + sec(now - cur.startedAt) +
+            ' opened=' + yn(cur.opened) + ' rewarded=' + yn(cur.rewarded) : '') +
+          ' | bridge int=' + (st ? st.interstitial : '-') + ' rew=' + (st ? st.rewarded : '-') +
+          ' | last end ' + (A.endedAt > 0 ? sec(now - A.endedAt) + ' ago' : '-'),
+        'BRIDGE: paused=' + Platform.isPaused() + ' audio=' + Platform.isAudioEnabled() +
+          ' | mirror vis=' + G.pageVis + ' stalePause=' + yn(G.platformStale) + ' adClosedByUser=' + yn(A.userClosed),
+        'FOCUS=' + document.hasFocus() + ' visibility=' + document.visibilityState + ' active=' + this.describe(document.activeElement),
+        'FRAMES raf=' + G.rafFrames + ' (' + this.fps + '/s) all=' + G.frames + ' last ' + Math.round(now - G.lastFrameAt) + 'ms ago',
+        'canvas=' + Math.round(Renderer.w) + 'x' + Math.round(Renderer.h) + '@' + Renderer.dpr + ' stage=' + stage +
+          ' arrows=' + (G.board ? G.board.remaining : '-') + ' appeared=' + yn(Renderer.appeared(t))
+      ].join('\n');
+    },
+
+    render() {
+      if (!this.isOpen()) return;
+      const now = performance.now();
+      if (now - this.fpsAt >= 1000) {
+        this.fps = Math.round((Game.rafFrames - this.fpsFrames) * 1000 / Math.max(1, now - this.fpsAt));
+        this.fpsFrames = Game.rafFrames;
+        this.fpsAt = now;
+      }
+      this.stateEl.textContent = this.state();
+      if (this.dirty) {
+        this.dirty = false;
+        this.logEl.textContent = this.events.slice(-CONFIG.DEBUG_SHOW_EVENTS).reverse().map(e => this.fmt(e)).join('\n');
+      }
+    },
+
+    dump() {
+      return 'Arrow Logic debug ' + new Date().toISOString() + ' t=' + (performance.now() / 1000).toFixed(3) + '\n' +
+        navigator.userAgent + '\n' + location.host + location.pathname + '\n\n' +
+        this.state() + '\n\n' + this.events.map(e => this.fmt(e)).join('\n');
+    },
+
+    // «Скопировать лог»: сначала execCommand — синхронно, пока действует нажатие (в iframe
+    // без clipboard-write navigator.clipboard обычно запрещён), затем navigator.clipboard,
+    // иначе — текст в поле, чтобы выделить и скопировать вручную.
+    copy() {
+      const text = this.dump();
+      const ok = () => { this.noteEl.textContent = Lang.t('debugCopied'); };
+      let done = false;
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.className = 'debug-copy';
+        document.body.appendChild(ta);
+        ta.select();
+        ta.setSelectionRange(0, text.length);
+        done = !!(document.execCommand && document.execCommand('copy'));
+        ta.remove();
+      } catch (e) { done = false; }
+      if (done) { ok(); return; }
+      const manual = () => this.showText(text);
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(ok, manual);
+        else manual();
+      } catch (e) { manual(); }
+    },
+
+    showText(text) {
+      if (!this.textEl) {
+        this.textEl = document.createElement('textarea');
+        this.textEl.className = 'debug-text';
+        this.textEl.readOnly = true;
+        this.el.appendChild(this.textEl);
+      }
+      this.textEl.value = text;
+      this.noteEl.textContent = Lang.t('debugCopyManual');
+      try { this.textEl.focus(); this.textEl.select(); } catch (e) { /* ignore */ }
     }
   };
 
@@ -1851,15 +2183,28 @@
     pending: null,     // игровая задержка { at, fn } по игровым часам — на паузе не идёт
     pauses: new Set(), // причины паузы: platform, hidden, blur, ad
     inputLockUntil: 0, // nowSec(): до этого момента тапы по полю игнорируются
+    root: null,        // #app — касания внутри него считаются касаниями игры
+    ready: false,      // первый кадр отрисован
+    pageVis: 'visible',    // зеркало видимости страницы в Bridge (blur → hidden, focus → visible)
+    platformStale: false,  // касание игрока показало, что «пауза площадки» залипла — не верим ей до нового события
 
     // Старт: сначала Bridge (если упал — играем без него), потом сохранения и язык
     async init() {
+      this.root = document.getElementById('app');
+      // фокус и видимость — ДО bridge.initialize(): наши обработчики срабатывают раньше
+      // обработчиков Bridge, и зеркало его видимости (pageVis) всегда уже обновлено
+      this.bindFocus();
       await Platform.init();
       AdsManager.init();
       AdsManager.onPauseChange = on => {
         // реклама забирает фокус (iframe рекламы), а событие focus окну игры потом не приходит,
         // пока игрок не нажмёт в игре — blur, случившийся из-за рекламы, снимаем вместе с ней
         if (!on) this.setPause('blur', false);
+        // closed не пришёл (AD_REWARDED_CLOSE_MS), а по Bridge реклама ещё на экране — звук пока не возвращаем
+        if (!on && AdsManager.adStillOnScreen()) {
+          Debug.log('audio +platformAudio (ad still on screen)');
+          AudioManager.setPaused('platformAudio', true);
+        }
         this.setPause('ad', on);
       };
       await SaveManager.load();
@@ -1870,6 +2215,7 @@
 
       Renderer.init(document.getElementById('board'));
       UI.init(this);
+      Debug.init();
       UI.setMuted(SaveManager.data.muted);
       UI.setMusicMuted(SaveManager.data.musicMuted);
       this.bindInput();
@@ -1886,6 +2232,7 @@
       setInterval(() => this.reconcilePause(), 500);
       // game_ready — когда меню отрисовано и готово к нажатию (на Яндексе = LoadingAPI.ready())
       requestAnimationFrame(() => {
+        this.ready = true;
         this.frame();
         requestAnimationFrame(() => {
           Platform.send('game_ready');
@@ -1896,9 +2243,14 @@
 
     // Цикл отрисовки. Следующий кадр заказывается первым: исключение в кадре цикл не убивает.
     rafId: 0,
+    frames: 0,       // всего кадров (для отладки)
+    rafFrames: 0,    // из них по requestAnimationFrame (остальные — сторож в reconcilePause)
+    lastFrameAt: 0,  // performance.now() последнего кадра
     frame() {
       cancelAnimationFrame(this.rafId);
-      this.rafId = requestAnimationFrame(() => this.frame());
+      this.rafId = requestAnimationFrame(() => { this.rafFrames++; this.frame(); });
+      this.frames++;
+      this.lastFrameAt = performance.now();
       const t = nowSec();
       if (this.pending && t >= this.pending.at) { const fn = this.pending.fn; this.pending = null; fn(); }
       Renderer.draw(t);
@@ -1917,18 +2269,107 @@
       const was = this.pauses.size > 0;
       if (on) this.pauses.add(reason); else this.pauses.delete(reason);
       const now = this.pauses.size > 0;
+      Debug.log('pause ' + (on ? '+' : '-') + reason + ' → [' + [...this.pauses].join(',') + ']');
       AudioManager.setPaused(reason, on);
       if (was === now) return;
+      // пауза во время появления стрелок — поле сразу целиком: замершее поле не бывает пустым
+      if (now && Renderer.finishAppear(nowSec())) this.inputLockUntil = Math.min(this.inputLockUntil, nowSec() + 0.3);
       Clock.setPaused(now);
-      if (!now) this.frame();
+      if (!now && this.ready) { Renderer.fit(); this.frame(); }
       if (this.state === 'playing') Platform.send(now ? 'level_paused' : 'level_resumed', { level: this.level });
     },
-    // Потерянные события: причина висит, а её уже нет — снимаем
+    // Потерянные события: причина висит, а её уже нет — снимаем. Плюс сторож отрисовки.
     reconcilePause() {
       if (this.pauses.has('hidden') && !document.hidden) this.setPause('hidden', false);
       if (this.pauses.has('blur') && document.hasFocus && document.hasFocus()) this.setPause('blur', false);
-      if (this.pauses.has('platform') && !Platform.isPaused()) this.setPause('platform', false);
       if (this.pauses.has('ad') && !AdsManager.busy) this.setPause('ad', false);
+      this.syncPlatform();
+      if (!this.ready || document.hidden) return;
+      Renderer.fit();
+      // цикл отрисовки встал (вкладка видна, а кадров нет) — рисуем сами и перезаказываем кадр
+      if (performance.now() - this.lastFrameAt > 1000) {
+        if (!this.stalled) Debug.log('raf stalled ' + Math.round(performance.now() - this.lastFrameAt) + 'ms');
+        this.stalled = true;
+        this.frame();
+      } else this.stalled = false;
+    },
+
+    // Пауза и звук «от площадки» (события Bridge). Bridge на Playgama (и других площадках, где
+    // он сам следит за страницей) складывает в свою паузу рекламу, visibilitychange и
+    // blur/focus окна — и снимает «blur» только по window.focus. В iframe после рекламы фокус
+    // остаётся у страницы площадки, а тап по canvas его не возвращает — пауза Bridge висит
+    // вечно (пустое/некликабельное поле). Поэтому то, что объясняется видимостью страницы
+    // (зеркало pageVis) или рекламой, — не «пауза площадки»: это у нас свои причины
+    // hidden/blur/ad (blur — с поправкой на рекламу). Остальное — настоящая пауза площадки.
+    // Звук выключен площадкой (настройка CrazyGames/YouTube, пауза Яндекса) — уважаем всегда.
+    // Если реклама по Bridge ещё на экране (closed не пришёл), а игра уже продолжена через
+    // AD_REWARDED_CLOSE_MS, — без звука до касания игрока или closed.
+    syncPlatform() {
+      const explained = this.pageVis === 'hidden' || AdsManager.bridgeAdActive();
+      this.setPause('platform', !explained && !this.platformStale && Platform.isPaused());
+      const mute = (!explained && !Platform.isAudioEnabled()) || AdsManager.adStillOnScreen();
+      if (AudioManager.pauses.has('platformAudio') !== mute) {
+        Debug.log('audio ' + (mute ? '+' : '-') + 'platformAudio');
+        AudioManager.setPaused('platformAudio', mute);
+      }
+    },
+
+    // Фокус и видимость страницы (вызывается до bridge.initialize()).
+    bindFocus() {
+      const vis = () => (document.visibilityState === 'hidden' ? 'hidden' : 'visible');
+      this.pageVis = vis();
+      document.addEventListener('visibilitychange', () => {
+        Debug.log('visibilitychange: ' + document.visibilityState);
+        this.pageVis = vis();
+        this.setPause('hidden', document.hidden);
+      });
+      global.addEventListener('blur', () => {
+        Debug.log('blur (focus ' + document.hasFocus() + ')');
+        this.pageVis = 'hidden';
+        this.onBlur();
+      });
+      global.addEventListener('focus', () => {
+        Debug.log('focus');
+        this.pageVis = 'visible';
+        this.setPause('blur', false);
+      });
+      // касание в игре — до обработчиков поля и кнопок
+      global.addEventListener('pointerdown', e => this.onUserInput(e), true);
+      global.addEventListener('keydown', () => this.setPause('blur', false), true);
+      if (document.hidden) this.setPause('hidden', true);
+    },
+
+    // Касание (capture, раньше поля и кнопок): фокус у нас; «залипшее» состояние — снять.
+    onUserInput(e) {
+      const t = e.target;
+      Debug.log('pointerdown ' + Debug.describe(t) + ' ' + Math.round(e.clientX) + ',' + Math.round(e.clientY) + ' ' + (e.pointerType || ''));
+      // своё: панель отладки и «Уровень N» не трогают состояние (его нужно снять на скриншот);
+      // заглушка рекламы (локально) — это сама реклама; элементы вне #app (попапы Bridge) — не наши
+      if (!this.root || !t || !t.nodeType || !this.root.contains(t) || Debug.owns(t) || UI.isAdOverlay(t)) return;
+      this.setPause('blur', false);
+      this.recover('tap');
+    },
+
+    // Страховка, не зависящая от событий площадки. Реклама площадки показывается поверх
+    // нашего iframe: раз касание дошло до игры, реклама экран уже не закрывает. «Залипшая»
+    // реклама (дольше AD_STUCK_MS) считается закрытой, снимаются все причины паузы, кроме
+    // реально скрытой вкладки, ввод разблокируется (если поле уже на экране), отрисовка
+    // перезапускается — и этот же тап дальше обрабатывается как обычный.
+    // Звук, выключенный самой площадкой (её настройка), касание не включает.
+    recover(why) {
+      if (AdsManager.busy && !AdsManager.isStuck()) return;   // реклама только началась — рано судить
+      const stuckAd = AdsManager.busy;
+      const adAudio = AdsManager.adStillOnScreen();
+      const stale = [...this.pauses].filter(r => !(r === 'hidden' && document.hidden));
+      if (!stuckAd && !adAudio && !stale.length) return;
+      Debug.log('RECOVER (' + why + '): ' + [stuckAd ? 'stuck-ad' : '', adAudio ? 'ad-audio' : '', stale.join(',')].filter(Boolean).join(' '));
+      AdsManager.confirmClosedByUser(why);   // залипший показ → колбэк игры: следующий уровень / продолжение
+      if (this.pauses.has('platform')) this.platformStale = true;
+      ['ad', 'blur', 'platform'].forEach(r => this.setPause(r, false));
+      if (!document.hidden) this.setPause('hidden', false);
+      this.syncPlatform();   // звук «реклама ещё на экране» — теперь можно
+      if (this.state === 'playing' && Renderer.appeared(nowSec())) this.inputLockUntil = 0;
+      if (this.ready) { Renderer.fit(); this.frame(); }
     },
     // blur окна, вызванный рекламой (фокус уходит в её iframe и обратно), — не пауза:
     // на время рекламы пауза и так есть, а focus после неё может не прийти
@@ -1941,8 +2382,9 @@
     bindInput() {
       const canvas = Renderer.canvas;
       canvas.addEventListener('pointerdown', e => {
-        e.preventDefault();
-        if (e.button !== 0) return;   // только основная кнопка мыши / касание
+        // только основная кнопка мыши / касание. preventDefault — только для остальных кнопок:
+        // на основной он гасит mousedown, а с ним и возврат фокуса в iframe игры по тапу
+        if (e.button !== 0) { e.preventDefault(); return; }
         const rect = canvas.getBoundingClientRect();
         this.onTap(e.clientX - rect.left, e.clientY - rect.top);
       });
@@ -1950,24 +2392,18 @@
 
     bindSystem() {
       const prevent = e => e.preventDefault();
-      document.addEventListener('contextmenu', prevent);
-      document.addEventListener('selectstart', prevent);
+      // текст отладочной панели можно выделить и скопировать
+      const preventExceptDebug = e => { if (!Debug.inPanel(e.target)) e.preventDefault(); };
+      document.addEventListener('contextmenu', preventExceptDebug);
+      document.addEventListener('selectstart', preventExceptDebug);
       document.addEventListener('dragstart', prevent);
       document.addEventListener('gesturestart', prevent);   // iOS pinch
       document.addEventListener('dblclick', prevent);
       document.addEventListener('touchmove', e => { if (e.touches.length > 1) e.preventDefault(); }, { passive: false });
       document.addEventListener('pointerdown', () => AudioManager.unlock(), { once: true });
-      // пауза при потере фокуса: вкладка скрыта, окно без фокуса, пауза от площадки
-      document.addEventListener('visibilitychange', () => this.setPause('hidden', document.hidden));
-      global.addEventListener('blur', () => this.onBlur());
-      global.addEventListener('focus', () => this.setPause('blur', false));
-      // любое касание/клавиша в игре — значит, фокус у нас (до обработчиков поля и кнопок)
-      const back = () => this.setPause('blur', false);
-      document.addEventListener('pointerdown', back, true);
-      document.addEventListener('keydown', back, true);
-      if (document.hidden) this.setPause('hidden', true);
-      Platform.onPause(p => this.setPause('platform', p));
-      Platform.onAudio(on => AudioManager.setPaused('platformAudio', !on));
+      // пауза/звук от площадки — через фильтр syncPlatform; новое событие Bridge снимает «залипание»
+      Platform.onPause(() => { this.platformStale = false; this.syncPlatform(); });
+      Platform.onAudio(() => this.syncPlatform());
     },
 
     // «Играть» — новый забег с 1-го уровня; «Продолжить забег» — тот же уровень и сердца
@@ -1978,6 +2414,7 @@
 
     // Уровень n текущего забега (сердца — из забега: сколько осталось, в т.ч. после перезагрузки)
     startLevel(n) {
+      Debug.log('startLevel ' + n + ', lives ' + Lives.count());
       this.pending = null;
       AdsManager.hideBanner();
       const run = Run.cur;
@@ -1989,13 +2426,8 @@
       Renderer.resize(r.width, r.height);
       const t0 = nowSec();
       Renderer.setBoard(this.board, t0);
-      // уровень открылся, пока игра на паузе (площадка ещё не сняла паузу после рекламы):
-      // часы стоят — показываем поле сразу целиком, без анимации появления
-      if (this.isPaused()) {
-        const skip = Renderer.readyAt - t0;
-        Renderer.levelStart -= skip;
-        Renderer.readyAt = t0;
-      }
+      // уровень открылся, пока игра на паузе: часы стоят — поле сразу целиком, без анимации появления
+      if (this.isPaused()) Renderer.finishAppear(t0);
       // защита от случайных тапов: пока стрелки появляются и ~300 мс после смены экрана
       this.inputLockUntil = Math.max(Renderer.readyAt, t0 + 0.3);
       this.refreshRemovable();
@@ -2113,25 +2545,31 @@
     },
 
     // «Продолжить (+1 ❤)»: награда только за досмотренную рекламу (restore_lives).
+    // Сердце — сразу по состоянию rewarded (и сохраняется), игра продолжается, когда реклама
+    // закрыта (closed, касание игрока или AD_REWARDED_CLOSE_MS после rewarded).
     // Закрыли раньше или реклама недоступна — остаёмся на экране с сообщением.
     continueForAd() {
       if (this.state !== 'failed' || AdsManager.busy || !Lives.canContinue()) return;
-      let rewarded = false;
+      let granted = false;
       AdsManager.showRewarded({
         placement: 'restore_lives',
-        onRewarded: () => { rewarded = true; },
+        onRewarded: () => {
+          if (granted || this.state !== 'failed') return;
+          granted = true;
+          Lives.addContinue();
+        },
         onClose: () => {
           if (this.state !== 'failed') return;
-          if (!rewarded) { UI.toast(Lang.t('adNotWatched')); return; }
+          if (!granted) { UI.toast(Lang.t('adNotWatched')); return; }
           this.resumeAfterContinue();
         },
         onError: () => UI.toast(Lang.t('adUnavailable'))
       });
     },
 
-    // То же поле, +1 сердце
+    // То же поле, сердце уже добавлено (Lives.addContinue по награде)
     resumeAfterContinue() {
-      Lives.addContinue();
+      Debug.log('resumeAfterContinue, lives ' + Lives.count());
       AdsManager.hideBanner();
       this.state = 'playing';
       UI.showGame(this.level);
@@ -2180,7 +2618,7 @@
     // Node: для тестов генератора
     module.exports = { LevelGenerator, Board, CONFIG, mulberry32, seedFromLevel, levelSeed };
   } else {
-    global.ArrowsGame = { Game, Platform, Lang, LevelGenerator, Board, SaveManager, Run, Lives, AdsManager, AudioManager, Music, Renderer, UI, CONFIG };
+    global.ArrowsGame = { Game, Platform, Lang, LevelGenerator, Board, SaveManager, Run, Lives, AdsManager, AudioManager, Music, Renderer, UI, Debug, CONFIG };
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => Game.init());
     else Game.init();
   }
