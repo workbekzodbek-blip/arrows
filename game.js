@@ -25,7 +25,8 @@
     TIP_UNTIL_LEVEL: 2,         // подсказка-текст внизу на первых уровнях (пока рекорд маленький)
     SAVE_KEY: 'arrows_save_v1',
     FAKE_AD_MS: 1200,           // длительность рекламы-заглушки (только локально)
-    BRIDGE_INIT_TIMEOUT_MS: 15000, // не дождались bridge.initialize() — стартуем без него
+    BRIDGE_INIT_TIMEOUT_MS: 8000,  // не дождались bridge.initialize() — стартуем без него (позже — подхватим)
+    STORAGE_TIMEOUT_MS: 4000,   // облачное сохранение не ответило — берём localStorage
     AD_OPEN_TIMEOUT_MS: 20000,  // реклама так и не открылась — возвращаем игру
     AD_BLUR_GRACE_MS: 1500,     // blur окна в течение стольких мс после рекламы — от неё, не пауза
     WIN_AD_DELAY_MS: 600,       // уровень пройден: короткая анимация победы, затем сразу интерстишл
@@ -458,7 +459,10 @@
     detect() {
       let forced = null;
       try { forced = this.normalize(new URLSearchParams(global.location.search).get('lang')); } catch (e) { /* ignore */ }
-      this.code = forced || this.normalize(Platform.language()) || 'en';
+      // без платформы (Bridge не поднялся) — язык браузера, иначе только от площадки
+      let browser = null;
+      if (!Platform.ready) { try { browser = this.normalize(navigator.language); } catch (e) { /* ignore */ } }
+      this.code = forced || this.normalize(Platform.language()) || browser || 'en';
     },
     // 'pt-BR' → 'pt', 'en_US' → 'en', 'DE' → 'de'; неподдерживаемый → null
     normalize(raw) {
@@ -504,15 +508,50 @@
     },
 
     // Не бросает: при ошибке или таймауте игра стартует без Bridge
+    // Bridge Playgama грузит SDK площадки (playgama.com/platform-sdk/v1.js) и при ошибке загрузки
+    // (блокировщик рекламы, сеть) initialize() НЕ завершается никогда — ни resolve, ни reject.
+    // Поэтому ждём не дольше BRIDGE_INIT_TIMEOUT_MS и играем «без платформы»; если initialize
+    // всё-таки завершится позже — onLateReady (Game подхватывает Bridge).
+    onLateReady: null,
     async init() {
       const b = this.bridge;
-      if (!b) { console.warn('[Platform] Bridge не загружен — игра без платформы'); return; }
-      try {
-        await withTimeout(b.initialize(), CONFIG.BRIDGE_INIT_TIMEOUT_MS);
-        this.ready = true;
-      } catch (e) {
-        console.warn('[Platform] bridge.initialize() не удался — без рекламы, сохранения в localStorage', e);
+      if (!b) {
+        console.warn('[Platform] Bridge не загружен — игра без платформы');
+        Debug.log('bridge: script not loaded — no platform');
+        return;
       }
+      const p = new Promise((resolve, reject) => {
+        try { Promise.resolve(b.initialize()).then(resolve, reject); } catch (e) { reject(e); }
+      });
+      // SDK площадки не загрузился (Bridge бросает «Failed to load: …» без обработки) —
+      // initialize уже не завершится, таймаут не ждём
+      let onReject = null;
+      const blocked = new Promise((resolve, reject) => {
+        onReject = e => {
+          const m = e && e.reason && e.reason.message ? String(e.reason.message) : '';
+          if (/^Failed to load/.test(m)) reject(new Error('sdk blocked: ' + m.replace(/^Failed to load:\s*/, '')));
+        };
+        global.addEventListener('unhandledrejection', onReject);
+      });
+      try {
+        await withTimeout(Promise.race([p, blocked]), CONFIG.BRIDGE_INIT_TIMEOUT_MS);
+        this.ready = true;
+        Debug.log('bridge: ready, platform ' + this.id());
+      } catch (e) {
+        const msg = e && e.message ? e.message : String(e);
+        console.warn('[Platform] bridge.initialize(): ' + msg + ' — игра без платформы', e);
+        Debug.log('bridge: initialize ' + msg + ' — no platform');
+        if (msg === 'timeout' || /^sdk blocked/.test(msg)) {
+          p.then(() => {
+            if (this.ready) return;
+            this.ready = true;
+            Debug.log('bridge: late ready, platform ' + this.id());
+            if (this.onLateReady) this.onLateReady();
+          }, () => {});
+        }
+      }
+      global.removeEventListener('unhandledrejection', onReject);
+      blocked.catch(() => {});
     },
 
     // game_ready, level_started, level_completed, level_failed, level_paused, level_resumed
@@ -829,7 +868,11 @@
     async load() {
       let d = null;
       if (Platform.ready) {
-        try { d = await Platform.bridge.storage.get(CONFIG.SAVE_KEY); } catch (e) { d = this._loadLocal(); }
+        // облако может не ответить вовсе — не ждём дольше STORAGE_TIMEOUT_MS
+        try { d = await withTimeout(Platform.bridge.storage.get(CONFIG.SAVE_KEY), CONFIG.STORAGE_TIMEOUT_MS); } catch (e) {
+          Debug.log('storage.get: ' + (e && e.message ? e.message : e) + ' — localStorage');
+          d = this._loadLocal();
+        }
       } else d = this._loadLocal();
       if (typeof d === 'string') { try { d = JSON.parse(d); } catch (e) { d = null; } }
       this._apply(d);
@@ -2257,7 +2300,9 @@
       // фокус и видимость — ДО bridge.initialize(): наши обработчики срабатывают раньше
       // обработчиков Bridge, и зеркало его видимости (pageVis) всегда уже обновлено
       this.bindFocus();
+      if (global.__boot) global.__boot.onError = msg => Debug.log('ERROR ' + msg);
       await Platform.init();
+      Platform.onLateReady = () => this.onBridgeLate();
       AdsManager.init();
       AdsManager.onPauseChange = on => {
         // реклама забирает фокус (iframe рекламы), а событие focus окну игры потом не приходит,
@@ -2298,6 +2343,7 @@
         AdsManager.showBanner();
       }
 
+      this.hideBoot();
       // сверка причин паузы с фактическим состоянием — на случай потерянных событий
       setInterval(() => this.reconcilePause(), 500);
       // game_ready — когда меню (или уровень 1 у нового игрока) отрисовано и готово к вводу
@@ -2310,6 +2356,25 @@
           if (lostRun) Platform.runFinished(lostRun.score, lostRun.best);
         });
       });
+    },
+
+    // Игра на экране — экран загрузки убрать; ошибки дальше — только в лог отладочной панели
+    hideBoot() {
+      if (global.__boot) global.__boot.started = true;
+      const el = document.getElementById('boot');
+      if (el) el.remove();
+    },
+
+    // Bridge инициализировался позже таймаута: реклама, пауза/звук площадки, game_ready и
+    // текущее состояние геймплея — площадке, сохранение — в её хранилище
+    onBridgeLate() {
+      AdsManager.init();
+      this.bindPlatform();
+      if (Platform.readySent) Platform._send('game_ready');
+      if (this.state === 'playing') Platform._send('level_started', { level: this.level });
+      if (Platform.gameplayOn) Platform._send('gameplay_started');
+      SaveManager.save();
+      if (this.state === 'menu') AdsManager.showBanner();
     },
 
     // Цикл отрисовки. Следующий кадр заказывается первым: исключение в кадре цикл не убивает.
@@ -2491,7 +2556,10 @@
       document.addEventListener('dblclick', prevent);
       document.addEventListener('touchmove', e => { if (e.touches.length > 1) e.preventDefault(); }, { passive: false });
       document.addEventListener('pointerdown', () => AudioManager.unlock(), { once: true });
-      // пауза/звук от площадки — через фильтр syncPlatform; новое событие Bridge снимает «залипание»
+      this.bindPlatform();
+    },
+    // пауза/звук от площадки — через фильтр syncPlatform; новое событие Bridge снимает «залипание»
+    bindPlatform() {
       Platform.onPause(() => { this.platformStale = false; this.syncPlatform(); });
       Platform.onAudio(() => this.syncPlatform());
     },
@@ -2751,8 +2819,13 @@
     module.exports = { LevelGenerator, Board, CONFIG, mulberry32, seedFromLevel, levelSeed };
   } else {
     global.ArrowsGame = { Game, Platform, Lang, LevelGenerator, Board, SaveManager, Run, Lives, AdsManager, AudioManager, Music, Renderer, UI, Debug, CONFIG };
-    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => Game.init());
-    else Game.init();
+    // упал старт — текст ошибки на экране загрузки (для скриншота)
+    const start = () => Game.init().catch(e => {
+      console.error(e);
+      if (global.__boot && global.__boot.fail) global.__boot.fail('init: ' + (e && e.stack ? e.stack.split('\n').slice(0, 2).join(' ') : e));
+    });
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
+    else start();
   }
 
 })(typeof window !== 'undefined' ? window : globalThis);

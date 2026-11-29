@@ -9,6 +9,47 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
+  <!-- Экран загрузки: виден сразу, до Bridge и game.js; убирает Game.init, когда игра на экране -->
+  <div id="boot" class="boot">
+    <svg class="logo" viewBox="0 0 120 44" aria-hidden="true">
+      <g stroke="#fff" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" fill="none">
+        <rect x="2" y="4" width="34" height="34" rx="9" fill="#7FB3E3" stroke="none"/>
+        <path d="M19 30V13M12.5 19.5L19 13l6.5 6.5"/>
+        <rect x="43" y="4" width="34" height="34" rx="9" fill="#F0A783" stroke="none"/>
+        <path d="M51 21h17M61.5 14.5L68 21l-6.5 6.5"/>
+        <rect x="84" y="4" width="34" height="34" rx="9" fill="#8DCBA6" stroke="none"/>
+        <path d="M101 12v17M94.5 22.5L101 29l6.5-6.5"/>
+      </g>
+    </svg>
+    <div id="bootTitle" class="boot-title">Arrow Logic</div>
+    <div class="boot-spinner"></div>
+    <div id="bootError" class="boot-error"></div>
+  </div>
+  <script>
+    // ES5, до всех скриптов: название на экране загрузки (i18n ещё не загружен) и ошибки старта
+    // (window.onerror / unhandledrejection) — пока игра не запустилась, текст ошибки виден внизу
+    // экрана загрузки (для скриншота); после старта — только в лог отладочной панели.
+    (function () {
+      try { if (/^ru/i.test(navigator.language || '')) document.getElementById('bootTitle').textContent = 'Логика стрелок'; } catch (e) {}
+      var boot = window.__boot = { started: false, errors: [], onError: null };
+      function add(msg) {
+        msg = String(msg).slice(0, 240);
+        boot.errors.push(msg);
+        if (boot.onError) boot.onError(msg);
+        if (boot.started) return;
+        var el = document.getElementById('bootError');
+        if (el) { el.textContent = boot.errors.slice(-4).join('\n'); el.style.display = 'block'; }
+      }
+      boot.fail = add;
+      window.onerror = function (msg, src, line) {
+        add(msg + (src ? ' (' + String(src).split('/').pop() + ':' + line + ')' : ''));
+      };
+      window.addEventListener('unhandledrejection', function (e) {
+        var r = e && e.reason;
+        add('promise: ' + (r && r.message ? r.message : r));
+      });
+    })();
+  </script>
   <div id="app">
 
     <!-- ===== HUD ===== -->
