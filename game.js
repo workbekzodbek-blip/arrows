@@ -506,6 +506,14 @@
     language() {
       try { return this.ready ? String(this.bridge.platform.language || '') : ''; } catch (e) { return ''; }
     },
+    // Настройки игры из playgama-bridge-config.json (ключ "arrows", своё для каждой сборки —
+    // platforms/<имя>/): { ads: { interstitial, rewarded, banner } }. Без Bridge — {}.
+    gameOptions() {
+      try {
+        const o = this.ready && this.bridge.options;
+        return (o && o.arrows && typeof o.arrows === 'object') ? o.arrows : {};
+      } catch (e) { return {}; }
+    },
 
     // Не бросает: при ошибке или таймауте игра стартует без Bridge
     // Bridge Playgama грузит SDK площадки (playgama.com/platform-sdk/v1.js) и при ошибке загрузки
@@ -1418,7 +1426,7 @@
       this.mode = Platform.ready && !Platform.isLocal() ? 'bridge'
         : Platform.isLocal() ? 'fake' : 'none';
       console.log('[Ads] mode:', this.mode, 'platform:', Platform.id());
-      Debug.log('ads mode: ' + this.mode);
+      Debug.log('ads mode: ' + this.mode + ' off: ' + (['interstitial', 'rewarded', 'banner'].filter(k => !this.enabled(k)).join(',') || '-'));
       // для отладки: все состояния рекламы Bridge, и интерстишл, и за награду
       if (this.mode === 'bridge') {
         try {
@@ -1462,8 +1470,17 @@
       this.cur.finish(null);
     },
 
+    // Вид рекламы выключен в конфиге сборки (arrows.ads.<вид> = false; напр. CrazyGames Basic Launch,
+    // где реклама отключена площадкой): кнопок «за рекламу» нет, интерстишл и баннер не запрашиваются
+    enabled(kind) {
+      if (this.mode !== 'bridge') return true;
+      const ads = Platform.gameOptions().ads;
+      return !(ads && ads[kind] === false);
+    },
+
     showRewarded(cb = {}) {
       if (this.busy) { if (cb.onError) cb.onError(new Error('ad busy')); return; }
+      if (!this.enabled('rewarded')) { if (cb.onError) cb.onError(new Error('ad disabled')); return; }
       Debug.log('ads.showRewarded(' + (cb.placement || '') + ')');
       // награда — один раз: сразу по состоянию rewarded (не дожидаясь closed) или по итогу
       let given = false;
@@ -1488,6 +1505,7 @@
     showInterstitial(cb = {}) {
       if (this.busy) { if (cb.onError) cb.onError(new Error('ad busy')); return; }
       Debug.log('ads.showInterstitial(' + (cb.placement || '') + ')');
+      if (!this.enabled('interstitial')) { if (cb.onClose) cb.onClose(false); return; }
       const done = outcome => {
         console.log('[Ads] interstitial:', outcome);
         Debug.log('ads onClose interstitial: ' + outcome);
@@ -1501,7 +1519,7 @@
 
     // Стики-баннер: только если площадка поддерживает
     showBanner() {
-      if (this.mode !== 'bridge') return;
+      if (this.mode !== 'bridge' || !this.enabled('banner')) return;
       try {
         const ads = Platform.bridge.advertisement;
         Debug.log('ads.showBanner (supported=' + ads.isBannerSupported + ')');
@@ -1509,7 +1527,7 @@
       } catch (e) { /* ignore */ }
     },
     hideBanner() {
-      if (this.mode !== 'bridge') return;
+      if (this.mode !== 'bridge' || !this.enabled('banner')) return;
       try {
         const ads = Platform.bridge.advertisement;
         Debug.log('ads.hideBanner (supported=' + ads.isBannerSupported + ')');
@@ -2050,6 +2068,8 @@
     },
 
     setHintEnabled(on) { this.els.hintBtn.disabled = !on; },
+    // Реклама за награду выключена в сборке — кнопки «Подсказка» нет
+    setRewardedVisible(on) { this.els.hintBtn.classList.toggle('hidden', !on); },
 
     // Пока идёт реклама за «Продолжить» — кнопки экрана «Игра окончена» неактивны (без двойного старта)
     setLoseBusy(on) {
@@ -2327,6 +2347,7 @@
       Debug.init();
       UI.setMuted(SaveManager.data.muted);
       UI.setMusicMuted(SaveManager.data.musicMuted);
+      UI.setRewardedVisible(AdsManager.enabled('rewarded'));
       this.bindInput();
       this.bindSystem();
       // Забег, проигранный до закрытия игры (0 сердец, без продолжения), окончен
@@ -2369,6 +2390,8 @@
     // текущее состояние геймплея — площадке, сохранение — в её хранилище
     onBridgeLate() {
       AdsManager.init();
+      UI.setRewardedVisible(AdsManager.enabled('rewarded'));
+      if (this.state === 'failed' && !AdsManager.enabled('rewarded')) UI.els.continueBtn.classList.add('hidden');
       this.bindPlatform();
       if (Platform.readySent) Platform._send('game_ready');
       if (this.state === 'playing') Platform._send('level_started', { level: this.level });
@@ -2676,7 +2699,7 @@
       this.state = 'failed';
       this.continueReady = false;
       UI.setHintEnabled(false);
-      UI.showGameOver(Run.score(), SaveManager.data.best, Run.isNewBest(), Lives.canContinue());
+      UI.showGameOver(Run.score(), SaveManager.data.best, Run.isNewBest(), Lives.canContinue() && AdsManager.enabled('rewarded'));
       AdsManager.showBanner();
     },
 
