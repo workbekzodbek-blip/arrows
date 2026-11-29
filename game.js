@@ -1886,7 +1886,7 @@
     init(game) {
       const $ = id => document.getElementById(id);
       this.els = {
-        hud: $('hud'), level: $('levelLabel'), lives: $('lives'),
+        hud: $('hud'), home: $('homeBtn'), level: $('levelLabel'), lives: $('lives'),
         hintBtn: $('hintBtn'), muteBtn: $('muteBtn'), menuMuteBtn: $('menuMuteBtn'),
         musicBtn: $('musicBtn'), menuMusicBtn: $('menuMusicBtn'),
         tip: $('tip'), menu: $('menu'), menuBest: $('menuBest'),
@@ -1914,6 +1914,7 @@
       bind(this.els.restartBtn, () => game.restart());
       bind(this.els.menuLink, () => game.toMenu());
       bind(this.els.hintBtn, () => game.hint());
+      bind(this.els.home, () => game.goHome());
       bind(this.els.muteBtn, () => game.toggleMute());
       bind(this.els.menuMuteBtn, () => game.toggleMute());
       bind(this.els.musicBtn, () => game.toggleMusic());
@@ -2591,6 +2592,20 @@
     toMenu() {
       if (this.state !== 'failed') return;
       this.endRun();
+      this.openMenu();
+    },
+
+    // «Домой» в HUD: в меню посреди уровня. Забег уже сохранён (уровень, сердца, продолжения) —
+    // в меню «Продолжить забег / Уровень N»; уровень начнётся заново с теми же сердцами
+    goHome() {
+      if (this.state !== 'playing' || AdsManager.busy) return;
+      Debug.log('home, level ' + this.level + ', lives ' + Lives.count());
+      Platform.send('level_paused', { level: this.level });   // геймплей остановлен
+      SaveManager.save();
+      this.openMenu();
+    },
+
+    openMenu() {
       this.pending = null;
       this.state = 'menu';
       this.board = null;

@@ -83,7 +83,10 @@ button:disabled { opacity: 0.45; cursor: default; }
   padding: 0 14px;
   gap: 8px;
 }
-.hud-left { justify-self: stretch; min-width: 0; }
+.hud-left { justify-self: stretch; min-width: 0; display: flex; align-items: center; gap: 8px; }
+.hud-left .level-label { min-width: 0; }
+.home-btn { flex: 0 0 auto; }
+.home-btn .ico { width: 20px; height: 20px; }
 .hud-right { justify-self: end; display: flex; gap: 8px; align-items: center; }
 
 .level-label {
@@ -179,18 +182,28 @@ button:disabled { opacity: 0.45; cursor: default; }
   }
 }
 
-@media (max-width: 380px) {
+@media (max-width: 420px) {
   .hud { padding: 0 10px; gap: 6px; }
-  .hud-right { gap: 6px; }
+  .hud-left, .hud-right { gap: 6px; }
   .hud .icon-btn, .hud .pill-btn { width: 36px; height: 36px; }
+  .hud .home-btn { width: 32px; height: 32px; }
   .lives { gap: 4px; }
   .level-label { font-size: 15px; }
   .heart { width: 21px; height: 21px; }
+}
+@media (max-width: 370px) {
+  .level-label { font-size: 14px; }   /* «Уровень 123» рядом с кнопкой «Домой» */
 }
 @media (max-width: 340px) {
   .level-label { font-size: 14px; }
   .hud { padding: 0 8px; }
   .hud .icon-btn, .hud .pill-btn { width: 34px; height: 34px; }
+  .hud { gap: 5px; }
+  .hud-left, .hud-right { gap: 5px; }
+  .hud .home-btn { width: 30px; height: 30px; }
+  .level-label { font-size: 13px; letter-spacing: 0; }
+  .lives { gap: 3px; }
+  .heart { width: 19px; height: 19px; }
 }
 
 /* ===== Поле ===== */
