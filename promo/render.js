@@ -3,7 +3,7 @@
  * promo/render.js — перегенерирует все промо-материалы одной командой.
  *
  *   node promo/render.js                 # всё: иконки, обложки, скриншоты, видео, promo-images.zip + promo-video.zip
- *   node promo/render.js icons covers    # только выбранные группы (icons|covers|screenshots|video|zip)
+ *   node promo/render.js icons covers    # только выбранные группы (icons|playgama|covers|screenshots|video|zip)
  *   node promo/render.js cover  --w 1200 --h 630 --variant A --lang ru --out my.png   # произвольный размер
  *   node promo/render.js icon   --size 256 [--maskable] --out icon.png
  *   node promo/render.js screenshot --w 1080 --h 1920 --shot 3 --lang en --out s.png
@@ -103,6 +103,7 @@ async function drawPng(page, w, h, call) {
     if (call.kind === 'cover') PromoArt.cover(ctx, w, h, call.variant, call.lang, call.over);
     else if (call.kind === 'concept') PromoArt.iconConcept(ctx, w, call.n);
     else if (call.kind === 'sheet') PromoArt.conceptSheet(ctx, w, h);
+    else if (call.kind === 'playgama') PromoArt.playgama(ctx, w, h, call.variant);
     else PromoArt.icon(ctx, w, call.maskable, call.design);
     return c.toDataURL('image/png');
   }, { w, h, call });
@@ -524,7 +525,7 @@ function checkVideos(files) {
 // Прежний promo-all.zip (56 МБ) больше не собирается — он в .gitignore.
 function packZip() {
   const packs = [
-    ['promo-images.zip', ['icons', 'covers', 'screenshots', 'descriptions.md', 'README.md']],
+    ['promo-images.zip', ['icons', 'playgama', 'covers', 'screenshots', 'descriptions.md', 'README.md']],
     ['promo-video.zip', ['video', 'README.md']]
   ];
   for (const [name, list] of packs) {
@@ -557,6 +558,16 @@ async function renderConcepts(browser, base) {
   }
   const [w, h] = await page.evaluate(() => PromoArt.conceptSheet.size);
   save(path.join(dir, 'sheet.png'), await drawPng(page, w, h, { kind: 'sheet' }));
+  await page.context().close();
+}
+
+// Картинки для формы Playgama: A — концепт 1 «Прорыв» (основная иконка), B — концепт 3 «Каскад»
+const PLAYGAMA_SIZES = [[1024, 1024], [800, 800], [1080, 1920]];
+async function renderPlaygama(browser, base, only) {
+  const page = await artPage(browser, base);
+  for (const v of only ? [only] : VARIANTS) for (const [w, h] of PLAYGAMA_SIZES) {
+    save(path.join(OUT, 'playgama', v, `arrow-logic-${v}-${w}x${h}.png`), await drawPng(page, w, h, { kind: 'playgama', variant: v }));
+  }
   await page.context().close();
 }
 
@@ -613,6 +624,7 @@ async function main() {
     }
     if (want('icons')) { console.log('Иконки'); await renderIcons(browser, base); }
     if (want('concepts')) { console.log('Концепты иконки'); await renderConcepts(browser, base); }
+    if (want('playgama')) { console.log('Playgama'); await renderPlaygama(browser, base, opt.variant); }
     if (want('covers')) { console.log('Обложки'); await renderCovers(browser, base); }
     if (want('screenshots')) { console.log('Скриншоты'); await renderScreenshots(browser, base); }
     if (want('video')) {

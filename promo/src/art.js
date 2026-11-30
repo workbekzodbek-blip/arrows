@@ -646,6 +646,100 @@
   };
   const CONCEPT_NAMES = { 1: 'Прорыв', 2: 'Упёрлась', 3: 'Каскад', 4: 'Вертушка' };
 
+  // ---------------------------------------------------------------- картинки для формы Playgama
+  // Те же концепты, что у иконки (A — 1 «Прорыв», B — 3 «Каскад»), но перекомпонованные под любой
+  // w×h: плитки целиком внутри безопасной зоны 10% от краёв (Playgama скругляет углы и кадрирует),
+  // фон, хвосты и линии скорости — на весь кадр. Вертикаль: плитка крупно по центру, линии скорости
+  // заполняют высоту, внизу название «Arrow Logic».
+  function darkBgWH(ctx, w, h, c0, c1, cx, cy) {
+    const g = ctx.createRadialGradient(w * cx, h * cy, 0, w * cx, h * cy, Math.max(w, h) * 0.95);
+    g.addColorStop(0, c0);
+    g.addColorStop(1, c1);
+    ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+  }
+  // Линии скорости по всему кадру (детерминированно): dir — направление полёта,
+  // яркий конец — по ходу движения. avoid(x, y) → true — линию в этом месте не рисуем.
+  function speedLines(ctx, w, h, dir, n, seed, avoid, title) {
+    const r = rng(seed), [dx, dy] = DIRS[dir], m = Math.min(w, h);
+    const along = dx ? w : h, across = dx ? h : w;
+    for (let k = 0; k < n; k++) {
+      const c = across * (0.02 + 0.96 * (k + 0.2 + r() * 0.6) / n);     // равномерно поперёк, с разбросом
+      const l = along * (0.12 + r() * 0.3);
+      const head = along * (0.15 + r() * 0.95);                           // где у линии яркий конец
+      const lw = m * (0.006 + r() * 0.01), a = 0.25 + r() * 0.5;
+      const hx = dx ? (dx > 0 ? head : w - head) : c, hy = dy ? (dy > 0 ? head : h - head) : c;
+      if (avoid && avoid(hx, hy)) continue;
+      let tx = hx - dx * l, ty = hy - dy * l;
+      if (title) {                                                       // место под названием
+        if (dy && hy < h * 0.77) ty = Math.min(ty, h * 0.77);             // вертикальная — обрезаем хвост над ним
+        if (Math.max(hy, ty) > h * 0.77 && Math.min(hy, ty) < h * 0.9) continue;
+        if (Math.hypot(tx - hx, ty - hy) < m * 0.08) continue;
+      }
+      const g = ctx.createLinearGradient(hx, hy, tx, ty);
+      g.addColorStop(0, `rgba(255, 255, 255, ${a})`);
+      g.addColorStop(1, 'rgba(255, 255, 255, 0)');
+      ctx.strokeStyle = g; ctx.lineCap = 'round'; ctx.lineWidth = lw;
+      ctx.beginPath(); ctx.moveTo(hx, hy); ctx.lineTo(tx, ty); ctx.stroke();
+    }
+  }
+  // Название внизу вертикали: белое, жирное, в одну строку, нижний край — не ниже 90% высоты
+  function bottomTitle(ctx, w, h, text, glowColor) {
+    const px = fitFont(ctx, [text], 900, w * 0.76, h * 0.07, 1, w * 0.13);
+    ctx.font = `900 ${px}px ${FONT}`;
+    ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+    const y = h * 0.865;
+    ctx.save();
+    ctx.shadowColor = glowColor; ctx.shadowBlur = px * 0.5;
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fillText(text, w / 2, y);
+    ctx.restore();
+    ctx.save();
+    ctx.shadowColor = 'rgba(0, 0, 20, 0.6)'; ctx.shadowBlur = px * 0.12; ctx.shadowOffsetY = px * 0.05;
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fillText(text, w / 2, y);
+    ctx.restore();
+    return { top: y - px * 0.75, px };
+  }
+  const PG_TITLE = 'Arrow Logic';
+  // A — «Прорыв»: оранжевая плитка «вправо» в полёте, шлейф и световые полосы слева
+  function playgamaA(ctx, w, h) {
+    const portrait = h / w > 1.3;
+    darkBgWH(ctx, w, h, '#2A3A9C', '#080C2C', portrait ? 0.6 : 0.62, portrait ? 0.4 : 0.42);
+    // плитка (с растяжением sx 1.1 и «торцом» снизу) целиком в зоне 10%..90%
+    const s = portrait ? w * 0.6 : w * 0.56;
+    const x = w * 0.9 - s * 0.55 - w * 0.012, y = portrait ? h * 0.43 : h * 0.5;
+    if (portrait) {
+      // линии скорости по всей высоте — не за плиткой и не за названием
+      speedLines(ctx, w, h, 1, 34, 11, (px, py) => Math.abs(py - y) < s * 0.42 && px > x - s * 0.5, true);
+    }
+    glow(ctx, x, y, Math.min(w, h) * (portrait ? 0.62 : 0.6), '#FF8A3D', 0.42);
+    vtrail(ctx, x, y, s, 1, { len: portrait ? 1.6 : 1.3, width: 0.86, alpha: 0.95,
+      lines: [[-0.42, 0.85, 0.035], [0.47, 0.7, 0.035], [-0.6, 0.45, 0.028], [0.64, 0.38, 0.028]] });
+    vtile(ctx, x, y, s, 1, { sx: 1.1, sy: 0.95, stroke: 0.13 });
+    if (portrait) bottomTitle(ctx, w, h, PG_TITLE, 'rgba(255, 138, 61, 0.55)');
+  }
+  // B — «Каскад»: три синие плитки «вверх» лесенкой, у каждой хвост вниз
+  function playgamaB(ctx, w, h) {
+    const portrait = h / w > 1.3;
+    darkBgWH(ctx, w, h, '#6A24B0', '#17042F', 0.55, portrait ? 0.32 : 0.3);
+    let s, list;
+    if (portrait) {
+      s = w * 0.27;
+      const cy = h * 0.38, step = s * 0.9;
+      list = [[w * 0.24, cy + step], [w * 0.5, cy], [w * 0.76, cy - step]];
+    } else {
+      s = w * 0.27;
+      list = [[w * 0.26, h * 0.685], [w * 0.5, h * 0.485], [w * 0.74, h * 0.285]];
+    }
+    list.forEach(([x, y]) => glow(ctx, x, y, s * 1.25, '#3FA2FF', 0.3));
+    // вертикаль: у каждой плитки по бокам хвоста — белые линии скорости вниз, к названию
+    const lines = portrait ? [[-0.56, 1.9, 0.026], [0.58, 1.35, 0.026]] : [];
+    list.forEach(([x, y]) => vtrail(ctx, x, y, s, 0, { len: portrait ? 3.6 : 1.9, width: 0.86, alpha: 0.7, lines }));
+    list.forEach(([x, y]) => vtile(ctx, x, y, s, 0, { sx: 0.95, sy: 1.1, stroke: 0.14 }));
+    if (portrait) bottomTitle(ctx, w, h, PG_TITLE, 'rgba(63, 162, 255, 0.6)');
+  }
+  function playgama(ctx, w, h, variant) { (variant === 'B' ? playgamaB : playgamaA)(ctx, w, h); }
+
   function iconConcept(ctx, S, n) { ctx.save(); CONCEPTS[n](ctx, S); ctx.restore(); }
 
   // Лист сравнения: каталог 96 px среди ярких заглушек (светлая и тёмная тема) + концепты 512 и 64 px
@@ -777,5 +871,5 @@
     ctx.restore();
   }
 
-  window.PromoArt = { cover, icon, levelState, layout, TEXT, iconConcept, conceptSheet, CONCEPT_NAMES, vtile, endcard };
+  window.PromoArt = { cover, icon, levelState, layout, TEXT, iconConcept, conceptSheet, CONCEPT_NAMES, vtile, endcard, playgama };
 })();
