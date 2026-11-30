@@ -16,6 +16,11 @@
     LIVES: 3,                   // сердец на ВЕСЬ забег: между уровнями не восстанавливаются
     MAX_CONTINUES: 2,           // «Продолжить за рекламу» (+1 сердце) — не больше 2 раз за ВЕСЬ забег
     TUTORIAL_LEVELS: 2,         // уровни 1–2 — обучение 4×4
+    // Межстраничная после уровня — не на уровнях 1–NO_AD_LEVELS забега и не в первые NO_AD_FIRST_SEC с
+    // игрового времени забега (run.playSec: только идущий уровень, без пауз и рекламы). «Продолжить» —
+    // тот же забег (счёт не сбрасывается), новый забег — заново.
+    NO_AD_LEVELS: 2,
+    NO_AD_FIRST_SEC: 60,
     IDLE_HINT_SEC: 8,           // обучение (уровни 1–2 у нового игрока): после 8 с бездействия — кольцо на одной свободной стрелке
     SHAPES_FROM_LEVEL: 12,      // фигурные поля с этого уровня
     SHAPE_CHANCE: 0.4,          // доля фигурных уровней после SHAPES_FROM_LEVEL
@@ -1081,7 +1086,8 @@
         level: Math.max(1, r.level | 0),
         lives: clamp(r.lives | 0, 0, CONFIG.LIVES),
         continues: clamp(r.continues | 0, 0, CONFIG.MAX_CONTINUES),
-        prevBest: Math.max(0, r.prevBest | 0)
+        prevBest: Math.max(0, r.prevBest | 0),
+        playSec: Number.isFinite(r.playSec) ? Math.max(0, r.playSec) : 0
       };
     },
     save() {
@@ -1117,7 +1123,7 @@
     start() {
       SaveManager.data.run = {
         seed: (Math.floor(Math.random() * 0xFFFFFFFF) >>> 0) || 1,
-        level: 1, lives: CONFIG.LIVES, continues: 0, prevBest: SaveManager.data.best
+        level: 1, lives: CONFIG.LIVES, continues: 0, prevBest: SaveManager.data.best, playSec: 0
       };
       SaveManager.save();
     },
@@ -1127,6 +1133,11 @@
       r.level++;
       if (r.level - 1 > SaveManager.data.best) SaveManager.data.best = r.level - 1;
       SaveManager.save();
+    },
+    // интерстишл после уровня level этого забега (до completeLevel) — см. CONFIG.NO_AD_*
+    adAllowed(level) {
+      const r = this.cur;
+      return !!r && level > CONFIG.NO_AD_LEVELS && r.playSec >= CONFIG.NO_AD_FIRST_SEC;
     },
     isNewBest() { const r = this.cur; return !!r && this.score() > r.prevBest; },
     end() { SaveManager.data.run = null; SaveManager.save(); }
@@ -2799,12 +2810,17 @@
     frames: 0,       // всего кадров (для отладки)
     rafFrames: 0,    // из них по requestAnimationFrame (остальные — сторож в reconcilePause)
     lastFrameAt: 0,  // performance.now() последнего кадра
+    lastPlayT: 0,    // nowSec() прошлого кадра (для Run.cur.playSec)
     frame() {
       cancelAnimationFrame(this.rafId);
       this.rafId = requestAnimationFrame(() => { this.rafFrames++; this.frame(); });
       this.frames++;
       this.lastFrameAt = performance.now();
       const t = nowSec();
+      // игровое время забега: только идущий уровень (часы на паузе и в рекламе стоят); сохраняется с забегом
+      const run = Run.cur;
+      if (run && this.state === 'playing' && !this.isPaused() && !AdsManager.busy && this.lastPlayT > 0) run.playSec += clamp(t - this.lastPlayT, 0, 0.25);
+      this.lastPlayT = t;
       if (this.pending && t >= this.pending.at) { const fn = this.pending.fn; this.pending = null; fn(); }
       this.idleHint(t);
       Renderer.draw(t);
@@ -3064,6 +3080,8 @@
       this.state = 'cleared';
       this.updateGameplay();
       UI.setHintEnabled(false);
+      const adAllowed = Run.adAllowed(this.level);
+      Debug.log('win L' + this.level + ', playSec ' + Math.round(Run.cur.playSec) + (adAllowed ? '' : ' — без интерстишла (начало забега)'));
       Run.completeLevel();
       Leaderboard.submit('new best');   // только если рекорд вырос; в фоне, игра не ждёт
       Platform.send('level_completed', { level: this.level });
@@ -3079,6 +3097,7 @@
           UI.showWin(level, Math.floor(Math.random() * 4), Leaderboard.progressLine(Run.score()));
           AdsManager.showBanner();
         };
+        if (!adAllowed) { showWin(); return; }
         AdsManager.showInterstitial({ placement: 'level_complete', onClose: showWin, onError: showWin });
       }, CONFIG.WIN_AD_DELAY_MS);
     },

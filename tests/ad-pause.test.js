@@ -191,6 +191,8 @@ function scenarios(randomCount, real) {
       if (sc.kind === 'interstitial') {
         await ensurePlaying();
         await ev(s => { window.__mock.script = s; }, sc.s);
+        // начало забега без интерстишла (уровни 1–2, первые 60 с — tests/ad-start.test.js): забег «после начала»
+        await ev(() => { const { Game, Run } = ArrowsGame; Run.cur.playSec = 999; if (Game.level <= 2) Run.cur.level = Game.level = 3; });
         await ev(() => ArrowsGame.Game.win());   // интерстишл — сам, без нажатия
         await page.waitForFunction(() => ArrowsGame.AdsManager.busy || ArrowsGame.Game.state === 'won', null, { timeout: 5000 });
         duringAd = await st();
