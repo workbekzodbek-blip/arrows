@@ -871,5 +871,5 @@
     ctx.restore();
   }
 
-  window.PromoArt = { cover, icon, levelState, layout, TEXT, iconConcept, conceptSheet, CONCEPT_NAMES, vtile, endcard, playgama };
+  window.PromoArt = { cover, icon, levelState, layout, TEXT, iconConcept, conceptSheet, CONCEPT_NAMES, vtile, endcard, playgama, bgCool, bgLight };
 })();

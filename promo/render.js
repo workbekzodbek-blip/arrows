@@ -3,7 +3,7 @@
  * promo/render.js — перегенерирует все промо-материалы одной командой.
  *
  *   node promo/render.js                 # всё: иконки, обложки, скриншоты, видео, promo-images.zip + promo-video.zip
- *   node promo/render.js icons covers    # только выбранные группы (icons|playgama|covers|screenshots|video|zip)
+ *   node promo/render.js icons covers    # только выбранные группы (icons|playgama|covers|screenshots|video|instagram|zip)
  *   node promo/render.js cover  --w 1200 --h 630 --variant A --lang ru --out my.png   # произвольный размер
  *   node promo/render.js icon   --size 256 [--maskable] --out icon.png
  *   node promo/render.js screenshot --w 1080 --h 1920 --shot 3 --lang en --out s.png
@@ -582,6 +582,29 @@ async function renderCovers(browser, base) {
   await page.context().close();
 }
 
+// Instagram (promo/instagram/): сторис 1080×1920 — страница игры 540×960 при плотности 2.
+// Верхние и нижние 250 px — без важного (интерфейс Instagram), проверяется по рамкам блоков.
+const INSTA_SAFE = 250;
+async function renderInstagram(browser, base) {
+  const W = 1080, H = 1920, dpr = 2;
+  for (const lang of ['ru']) {
+    const page = await openGame(browser, base, lang, { width: W / dpr, height: H / dpr }, dpr);
+    await page.addScriptTag({ path: path.join(__dirname, 'src', 'art.js') });
+    await page.addScriptTag({ path: path.join(__dirname, 'src', 'instagram.js') });
+    await page.evaluate(() => Promise.all(['900', '800', '700'].map(w => document.fonts.load(`${w} 40px Inter`))).catch(() => {}));
+    const boxes = await page.evaluate(({ lang, W, H, safe }) => PromoInsta.storyLeaderboard(lang, W, H, safe),
+      { lang, W: W / dpr, H: H / dpr, safe: INSTA_SAFE / dpr });
+    await page.evaluate(() => document.fonts.ready);
+    await page.waitForTimeout(200);
+    const top = boxes.head.top * dpr, bottom = boxes.foot.bottom * dpr;
+    const ok = top >= INSTA_SAFE && bottom <= H - INSTA_SAFE && boxes.head.bottom <= boxes.card.top && boxes.card.bottom <= boxes.foot.top;
+    console.log(`  ${ok ? '✓' : '✗'} безопасные зоны: важное ${Math.round(top)}–${Math.round(bottom)} px из ${H}`);
+    if (!ok) process.exitCode = 1;
+    save(path.join(OUT, 'instagram', `story-leaderboard-${lang}-${W}x${H}.png`), await page.screenshot({ type: 'png' }));
+    await page.context().close();
+  }
+}
+
 // ---------------------------------------------------------------- main
 async function main() {
   const { groups, opt } = parseArgs(process.argv.slice(2));
@@ -631,6 +654,7 @@ async function main() {
       console.log('Видео'); await renderVideos(browser, base);
       console.log('Проверка видео'); if (!checkVideos()) process.exitCode = 1;
     }
+    if (want('instagram')) { console.log('Instagram'); await renderInstagram(browser, base); }
     if (want('zip')) { console.log('Архив'); packZip(); }
   } finally {
     await browser.close();
