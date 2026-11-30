@@ -98,13 +98,36 @@ async function run(browser, sc) {
   const G = fn => page.evaluate(fn);
   const visible = sel => page.evaluate(s => { const e = document.querySelector(s); return !!e && !e.closest('.hidden') && e.getBoundingClientRect().height > 0; }, sel);
 
-  // пройти уровень 1 → рекорд 1 → (интерстишл заглушки) → «Дальше» → уровень 2
+  // пройти уровни 1..levels → (интерстишл заглушки) → экран победы (строка цели) → «Дальше»
   await page.waitForTimeout(900);
-  await G(() => ArrowsGame.Game.win());
-  await page.waitForFunction(() => ArrowsGame.Game.state === 'won', null, { timeout: 8000 });
-  await page.click('#nextBtn');
-  await page.waitForFunction(() => ArrowsGame.Game.state === 'playing' && ArrowsGame.Game.level === 2, null, { timeout: 3000 });
+  res.goals = [];
+  res.layout = [];
+  const levels = sc.levels || 1;
+  for (let L = 1; L <= levels; L++) {
+    await G(() => ArrowsGame.Game.win());
+    await page.waitForFunction(() => ArrowsGame.Game.state === 'won', null, { timeout: 8000 });
+    await page.waitForTimeout(450);
+    res.goals.push(await G(() => { const g = document.getElementById('winGoal'); return g.classList.contains('hidden') ? '' : g.textContent; }));
+    // строка не растит карточку и не сдвигает «Дальше»; целиком внутри карточки, в одну строку
+    res.layout.push(await G(() => {
+      const card = document.querySelector('.win-card'), btn = document.getElementById('nextBtn'), g = document.getElementById('winGoal');
+      const with1 = [card.getBoundingClientRect().height, btn.getBoundingClientRect().top];
+      const gr = g.getBoundingClientRect(), cr = card.getBoundingClientRect(), br = btn.getBoundingClientRect();
+      const hidden = g.classList.contains('hidden');
+      const inside = hidden || (gr.left >= cr.left && gr.right <= cr.right && gr.bottom <= cr.bottom && gr.top >= br.bottom);
+      const nameEl = g.querySelector('.goal-name');
+      const oneLine = hidden || (g.scrollWidth <= g.clientWidth + 1 && gr.height <= 17);
+      g.classList.add('hidden');
+      const without = [card.getBoundingClientRect().height, btn.getBoundingClientRect().top];
+      if (!hidden) g.classList.remove('hidden');
+      return { same: with1[0] === without[0] && with1[1] === without[1], inside, oneLine, nameShown: !nameEl || nameEl.getBoundingClientRect().width > 20 };
+    }));
+    await page.click('#nextBtn');
+    await page.waitForFunction(l => ArrowsGame.Game.state === 'playing' && ArrowsGame.Game.level === l + 1, L, { timeout: 3000 });
+  }
+  res.goal1 = res.goals[0];
   res.afterWin = 'playing L2';
+  if (srv) res.getsAfterLevels = srv.gets;
   await page.waitForTimeout(sc.hang ? 1800 : 400);
 
   if (sc.gameOver) {
@@ -117,6 +140,13 @@ async function run(browser, sc) {
   } else {
     await G(() => ArrowsGame.Game.goHome());
     await page.waitForTimeout(300);
+    if (srv) res.getsAfterMenu = srv.gets;
+    if (sc.stale) {
+      // кэш старше 5 минут → открытие меню обновляет его (ровно один запрос на два открытия)
+      await G(() => { ArrowsGame.Leaderboard.cache.at -= 6 * 60 * 1000; ArrowsGame.Game.openMenu(); ArrowsGame.Game.openMenu(); });
+      await page.waitForTimeout(400);
+      res.getsAfterStale = srv.gets;
+    }
     res.menuBtn = await visible('#lbBtn');
     if (!res.menuBtn) {
       res.loseBtnHidden = await G(() => document.getElementById('loseLbBtn').classList.contains('hidden'));
@@ -145,6 +175,8 @@ async function run(browser, sc) {
       rows: rows.length,
       first: rows[0] ? txt(rows[0]) : '',
       meRows: rows.filter(r => r.classList.contains('lb-me')).map(txt),
+      bgs: rows.slice(0, 4).map(r => getComputedStyle(r).backgroundColor),
+      meStyle: rows.filter(r => r.classList.contains('lb-me')).map(r => r.className + '|' + getComputedStyle(r).boxShadow),
       status: st.classList.contains('hidden') ? '' : txt(st),
       foot: foot.classList.contains('hidden') ? '' : txt(foot),
       footMe: !!foot.querySelector('.lb-me'),
@@ -219,27 +251,47 @@ const others = n => {
 };
 const SCENARIOS = [
   { name: 'top', user: { id: ME }, myName: 'Котик', server: makeServer({ a: { name: 'Аня', score: 5 }, b: { name: 'Bob', score: 0 } }),
-    check: r => r.menuBtn && r.rows === 3 && /^1 Аня 5$/.test(r.first) && r.meRows.length === 1 && /^2 Котик Ты 1$/.test(r.meRows[0]) && !r.foot &&
+    check: r => r.menuBtn && r.rows === 3 && /^🥇 Аня 5$/.test(r.first) && r.meRows.length === 1 && /^🥈 Котик Ты 1$/.test(r.meRows[0]) && !r.foot &&
       r.posts.length === 1 && r.posts[0].path === 'best_level' && r.posts[0].body.score === 1 && Object.keys(r.posts[0].body).length === 1 &&
       r.posts[0].player === ME && r.posts[0].platform === 'playgama' && r.posts[0].token === 'cmx0ofttx26qrn70hh4m9bfyt' &&
       r.sent && r.sent.p === ME && r.sent.s === 1 && r.back.screen === 'menu' && r.back.state === 'menu' },
+  // топ-3: медали и подложки (золото / серебро / бронза), четвёртое место — цифрой, без подложки медали
+  { name: 'medals', user: { id: ME }, myName: 'Котик', server: makeServer({ a: { name: 'Аня', score: 9 }, b: { name: 'Bob', score: 7 }, c: { name: 'Cat', score: 4 } }),
+    check: r => r.rows === 4 && r.first === '🥇 Аня 9' && r.meRows[0] === '4 Котик Ты 1' &&
+      new Set(r.bgs.slice(0, 3)).size === 3 && r.bgs.slice(0, 3).every(b => b !== 'rgba(0, 0, 0, 0)') && !r.bgs.slice(0, 3).includes(r.bgs[3]) },
+  // своя строка в топ-3: медаль + подложка серебра + рамка и «Ты»
+  { name: 'medal-me', user: { id: ME }, myName: 'Котик', server: makeServer({ a: { name: 'Аня', score: 9 } }),
+    check: r => r.meRows[0] === '🥈 Котик Ты 1' && /lb-top2/.test(r.meStyle[0]) && /inset/.test(r.meStyle[0]) && r.bgs[1] === 'rgb(236, 238, 241)' },
+  // 5 уровней подряд: следующий → обогнал → следующий → обогнал (1-й) → первое место; себя (старая
+  // запись игрока со счётом 2) не считаем; данные — один запрос при старте забега, меню кэш не
+  // перезапрашивает, через 5 минут — обновляет
+  { name: 'goal', levels: 5, stale: true, user: { id: ME }, myName: 'Котик',
+    server: makeServer({ a: { name: 'Аня', score: 3 }, b: { name: 'Purple Elephant Supreme', score: 1 }, [ME]: { name: 'Котик', score: 2 } }),
+    check: r => JSON.stringify(r.goals) === JSON.stringify([
+      'Следующий: Purple Elephant Supreme — уровень 1 (ещё 1)',
+      '🔥 Ты обогнал Purple Elephant Supreme! Теперь ты 2-й',
+      'Следующий: Аня — уровень 3 (ещё 1)',
+      '🔥 Ты обогнал Аня! Теперь ты 1-й',
+      '👑 Ты на первом месте!']) &&
+      r.layout.every(x => x.same && x.inside && x.oneLine && x.nameShown) &&
+      r.getsAfterLevels === 1 && r.getsAfterMenu === 1 && r.getsAfterStale === 2 },
   { name: 'outside', user: { id: ME }, myName: 'Котик', server: makeServer(others(14)),
     check: r => r.rows === 10 && r.meRows.length === 0 && r.footMe && /^15 Котик Ты 1$/.test(r.foot) && r.fits },
   { name: 'absent', user: { id: ME }, server: makeServer(others(14), { hideMe: true, limit: 10 }),
     check: r => r.rows === 10 && r.foot === 'Твой рекорд: 1' && !r.footMe },
   { name: 'noname', user: { id: ME }, myName: '', server: makeServer({ x1234abcd: { name: '', score: 9 }, y: { name: '  ', score: 3 } }),
-    check: r => r.rows === 3 && /^1 Игрок #abcd 9$/.test(r.first) && /^3 Игрок #9c3f Ты 1$/.test(r.meRows[0] || '') && r.noname.length === 3 },
+    check: r => r.rows === 3 && /^🥇 Игрок #abcd 9$/.test(r.first) && /^🥉 Игрок #9c3f Ты 1$/.test(r.meRows[0] || '') && r.noname.length === 3 },
   { name: 'empty', user: { id: ME }, server: makeServer({}), emptyList: true,
-    check: r => r.rows === 0 && r.status === 'Пока пусто — стань первым!' && r.foot === 'Твой рекорд: 1' },
+    check: r => r.rows === 0 && r.status === 'Пока пусто — стань первым!' && r.foot === 'Твой рекорд: 1' && r.goal1 === '' },
   { name: 'error', user: { id: ME }, server: makeServer({}), fail: true,
-    check: r => r.rows === 0 && r.status === 'Не удалось загрузить' && !r.sent && r.posts.length === 1 &&
+    check: r => r.rows === 0 && r.status === 'Не удалось загрузить' && !r.sent && r.posts.length === 1 && r.goal1 === '' && r.getsAfterMenu === 1 &&
       r.log.some(m => /setScore FAILED 1: .*Internal server error/.test(m)) && r.log.some(m => /getEntries FAILED/.test(m)) && r.back.screen === 'menu' },
   { name: 'hang', user: { id: ME }, server: makeServer({}), hang: true,
     check: r => r.afterWin === 'playing L2' && r.loadingShown === 'Загрузка…' && r.status === 'Не удалось загрузить' && !r.sent &&
       r.log.some(m => /setScore FAILED 1: timeout/.test(m)) },
   { name: 'guest', user: {}, myName: '', server: makeServer({ a: { name: 'Аня', score: 5 } }),
     check: r => r.rows === 2 && r.posts.length === 1 && r.posts[0].player && r.posts[0].player !== ME &&
-      r.meRows[0] === '2 Игрок #' + r.posts[0].player.slice(-4) + ' Ты 1' },
+      r.meRows[0] === '🥈 Игрок #' + r.posts[0].player.slice(-4) + ' Ты 1' },
   // как Bridge без id игрока: leaderboards.setScore → Promise.reject() без запроса
   { name: 'noid', user: { id: ME }, patch: 'window.bridge.leaderboards.setScore = () => Promise.reject();', server: makeServer({ a: { name: 'Аня', score: 5 } }),
     check: r => r.rows === 1 && r.meRows.length === 0 && r.foot === 'Твой рекорд: 1' && r.posts.length === 0 && !r.sent &&
@@ -251,11 +303,11 @@ const SCENARIOS = [
     check: r => r.state === 'menu' && r.best === 5 && r.posts.length === 1 && r.posts[0].player === ME && r.posts[0].body.score === 5 &&
       r.sent && r.sent.p === ME && r.sent.s === 5 && r.log.some(m => /lb setScore 5 \(startup/.test(m)) },
   { name: 'samelogin', saved: true, user: { id: ME }, lbSent: { p: ME, s: 5 }, server: makeServer({}),
-    check: r => r.state === 'menu' && r.best === 5 && r.posts.length === 0 && r.sent && r.sent.p === ME && r.sent.s === 5 && !r.log.length },
+    check: r => r.state === 'menu' && r.best === 5 && r.posts.length === 0 && r.sent && r.sent.p === ME && r.sent.s === 5 && !r.log.some(m => /setScore/.test(m)) },
   { name: 'nosaas', user: { id: ME }, config: 'platforms/crazygames/playgama-bridge-config.json', server: makeServer({}),
-    check: r => r.menuBtn === false && r.loseBtnHidden && r.state === 'playing L2' && !r.log.length },
+    check: r => r.menuBtn === false && r.loseBtnHidden && r.state === 'playing L2' && !r.log.length && r.goal1 === '' },
   { name: 'nobridge', user: { id: ME }, noBridge: true,
-    check: r => r.menuBtn === false && r.loseBtnHidden && r.state === 'playing L2' && !r.log.length }
+    check: r => r.menuBtn === false && r.loseBtnHidden && r.state === 'playing L2' && !r.log.length && r.goal1 === '' }
 ];
 
 (async () => {

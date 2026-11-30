@@ -135,7 +135,10 @@
       playerN: 'Игрок #{id}',
       yourPlace: 'Твоё место: {n}',
       yourBest: 'Твой рекорд: {n}',
-      back: 'Назад'
+      back: 'Назад',
+      lbPassed: '🔥 Ты обогнал {name}! Теперь ты {n}-й',
+      lbNext: 'Следующий: {name} — уровень {n} (ещё {k})',
+      lbFirst: '👑 Ты на первом месте!'
     },
     en: {
       title: 'Arrow Logic',
@@ -183,7 +186,10 @@
       playerN: 'Player #{id}',
       yourPlace: 'Your rank: {n}',
       yourBest: 'Your best: {n}',
-      back: 'Back'
+      back: 'Back',
+      lbPassed: '🔥 You passed {name}! Now #{n}',
+      lbNext: 'Next: {name} — level {n} ({k} to go)',
+      lbFirst: '👑 You’re #1!'
     },
     es: {
       title: 'Arrow Logic',
@@ -231,7 +237,10 @@
       playerN: 'Jugador #{id}',
       yourPlace: 'Tu puesto: {n}',
       yourBest: 'Tu récord: {n}',
-      back: 'Atrás'
+      back: 'Atrás',
+      lbPassed: '🔥 ¡Superaste a {name}! Ahora eres #{n}',
+      lbNext: 'Siguiente: {name} — nivel {n} (faltan {k})',
+      lbFirst: '👑 ¡Estás en primer lugar!'
     },
     pt: {
       title: 'Arrow Logic',
@@ -279,7 +288,10 @@
       playerN: 'Jogador #{id}',
       yourPlace: 'Sua posição: {n}',
       yourBest: 'Seu recorde: {n}',
-      back: 'Voltar'
+      back: 'Voltar',
+      lbPassed: '🔥 Você ultrapassou {name}! Agora é #{n}',
+      lbNext: 'Próximo: {name} — nível {n} (faltam {k})',
+      lbFirst: '👑 Você está em 1º lugar!'
     },
     de: {
       title: 'Arrow Logic',
@@ -327,7 +339,10 @@
       playerN: 'Spieler #{id}',
       yourPlace: 'Dein Platz: {n}',
       yourBest: 'Dein Rekord: {n}',
-      back: 'Zurück'
+      back: 'Zurück',
+      lbPassed: '🔥 {name} überholt! Jetzt Platz {n}',
+      lbNext: 'Nächster: {name} – Level {n} (noch {k})',
+      lbFirst: '👑 Du bist auf Platz 1!'
     },
     fr: {
       title: 'Arrow Logic',
@@ -375,7 +390,10 @@
       playerN: 'Joueur #{id}',
       yourPlace: 'Ta place : {n}',
       yourBest: 'Ton record : {n}',
-      back: 'Retour'
+      back: 'Retour',
+      lbPassed: '🔥 Tu dépasses {name} ! Place {n}',
+      lbNext: 'Suivant : {name} — niveau {n} (encore {k})',
+      lbFirst: '👑 Tu es premier !'
     },
     it: {
       title: 'Arrow Logic',
@@ -423,7 +441,10 @@
       playerN: 'Giocatore #{id}',
       yourPlace: 'La tua posizione: {n}',
       yourBest: 'Il tuo record: {n}',
-      back: 'Indietro'
+      back: 'Indietro',
+      lbPassed: '🔥 Hai superato {name}! Ora sei {n}º',
+      lbNext: 'Prossimo: {name} — livello {n} (ancora {k})',
+      lbFirst: '👑 Sei al primo posto!'
     },
     pl: {
       title: 'Arrow Logic',
@@ -471,7 +492,10 @@
       playerN: 'Gracz #{id}',
       yourPlace: 'Twoje miejsce: {n}',
       yourBest: 'Twój rekord: {n}',
-      back: 'Wstecz'
+      back: 'Wstecz',
+      lbPassed: '🔥 Wyprzedzono: {name}! Miejsce {n}',
+      lbNext: 'Następny: {name} — poziom {n} (jeszcze {k})',
+      lbFirst: '👑 Jesteś na 1. miejscu!'
     },
     tr: {
       title: 'Arrow Logic',
@@ -519,7 +543,10 @@
       playerN: 'Oyuncu #{id}',
       yourPlace: 'Sıralaman: {n}',
       yourBest: 'Rekorun: {n}',
-      back: 'Geri'
+      back: 'Geri',
+      lbPassed: '🔥 {name} geride kaldı! Artık {n}. sıradasın',
+      lbNext: 'Sıradaki: {name} — bölüm {n} ({k} kaldı)',
+      lbFirst: '👑 Birincisin!'
     },
     ja: {
       title: 'Arrow Logic',
@@ -567,7 +594,10 @@
       playerN: 'プレイヤー #{id}',
       yourPlace: 'あなたの順位：{n}位',
       yourBest: 'あなたの記録：{n}',
-      back: '戻る'
+      back: '戻る',
+      lbPassed: '🔥 {name}を追い抜いた！ 今{n}位',
+      lbNext: '次の目標：{name}（レベル{n}、あと{k}）',
+      lbFirst: '👑 1位だ！'
     }
   };
 
@@ -1175,10 +1205,46 @@
         }).sort((a, b) => a.rank - b.rank);
         const mine = rows.find(x => x.me) || null;
         Debug.log('lb getEntries: ' + rows.length + ' rows, me ' + (mine ? '#' + mine.rank : '-'));
-        return { rows, mine };
+        const data = { rows, mine };
+        this.cache = { data, at: performance.now() };
+        return data;
       });
       p.catch(e => Debug.log('lb getEntries FAILED: ' + this.brief(e)));
       return p;
+    },
+
+    // Кэш таблицы для строки на экране победы: грузится в фоне при старте забега и открытии
+    // меню, не чаще раза в CACHE_MS (любая успешная загрузка — тоже в кэш). Экран победы
+    // запросов не делает — только сравнивает счёт забега с кэшем.
+    CACHE_MS: 5 * 60 * 1000,
+    RETRY_MS: 60 * 1000,   // не загрузилось — фоновая попытка снова не раньше чем через минуту
+    cache: null,       // { data, at: performance.now() }
+    prefetching: false,
+    failedAt: -Infinity,
+    prefetch(why) {
+      if (!this.available() || this.prefetching) return;
+      const now = performance.now();
+      if (this.cache && now - this.cache.at < this.CACHE_MS) return;
+      if (now - this.failedAt < this.RETRY_MS) return;
+      this.prefetching = true;
+      Debug.log('lb prefetch (' + why + ')');
+      this.load().then(() => { this.prefetching = false; }, () => { this.prefetching = false; this.failedAt = performance.now(); });
+    },
+    // Строка экрана победы для счёта забега score (пройдено уровней) — по кэшу, себя не считаем:
+    //   обогнал в этом уровне (у него ровно score − 1) → { key: 'lbPassed', name, n: место };
+    //   иначе ближайший выше (счёт ≥ score) → { key: 'lbNext', name, n: его уровень, k: сколько ещё };
+    //   выше никого → { key: 'lbFirst' }. Нет кэша / таблица пуста → null.
+    // Равный счёт — он впереди (сервер не поднимает новичка выше при равенстве).
+    progressLine(score) {
+      if (!this.available() || !this.cache || !(score > 0)) return null;
+      const others = this.cache.data.rows.filter(r => !r.me);
+      if (!others.length) return null;
+      const ahead = others.filter(r => r.score >= score);
+      const passed = others.find(r => r.score === score - 1);   // первый по месту из обойдённых
+      if (passed) return { key: 'lbPassed', name: this.displayName(passed), n: ahead.length + 1 };
+      if (!ahead.length) return { key: 'lbFirst' };
+      const next = ahead[ahead.length - 1];   // ближайший выше: последний по месту среди «впереди»
+      return { key: 'lbNext', name: this.displayName(next), n: next.score, k: next.score - score + 1 };
     },
 
     // Имя от сервера; пустое — «Игрок #последние 4 символа id»
@@ -2207,7 +2273,7 @@
         ad: $('ad'), adText: $('adText'), adClose: $('adClose'), toast: $('toast'),
         lbBtn: $('lbBtn'), loseLbBtn: $('loseLbBtn'), placeLine: $('placeLine'),
         leaders: $('leaders'), lbHead: $('lbHead'), lbList: $('lbList'), lbStatus: $('lbStatus'),
-        lbFoot: $('lbFoot'), lbBackBtn: $('lbBackBtn')
+        lbFoot: $('lbFoot'), lbBackBtn: $('lbBackBtn'), winGoal: $('winGoal')
       };
       this.els.lives.innerHTML = HEART_SVG.repeat(CONFIG.LIVES);
       this.els.ad.addEventListener('click', () => { if (this.adCloseFn) this.adCloseFn(); });
@@ -2303,7 +2369,7 @@
         row.appendChild(el);
         return el;
       };
-      cell('lb-rank', String(r.rank));
+      cell('lb-rank', r.rank <= 3 ? ['🥇', '🥈', '🥉'][r.rank - 1] : String(r.rank));
       const name = cell('lb-name', '');
       const txt = document.createElement('span');
       txt.className = 'lb-name-text';
@@ -2407,12 +2473,37 @@
     },
 
     // Быстрый экран победы: «Уровень N пройден» + короткая похвала
-    showWin(level, praiseIdx) {
+    showWin(level, praiseIdx, goal) {
       this.hideScreens();
       this.els.winTitle.textContent = Lang.t('levelDone', { n: level });
       this.els.winText.textContent = Lang.t('praise' + (1 + praiseIdx % 4));
+      this.setWinGoal(goal);
       this.els.nextBtn.disabled = AdsManager.busy;   // экран — только после рекламы; на всякий случай
       this.els.win.classList.remove('hidden');
+    },
+
+    // «Обогнал» / «Следующий» / «Первое место» (Leaderboard.progressLine) — одна строка под
+    // кнопкой «Дальше» (абсолютно, карточку не растит); имя — отдельным span с многоточием
+    setWinGoal(goal) {
+      const el = this.els.winGoal;
+      el.textContent = '';
+      el.classList.toggle('hidden', !goal);
+      if (!goal) return;
+      const parts = Lang.t(goal.key, { n: goal.n, k: goal.k }).split('{name}');
+      parts.forEach((t, i) => {
+        if (i > 0) {
+          const name = document.createElement('span');
+          name.className = 'goal-name';
+          name.textContent = goal.name;   // имя от сервера — только как текст
+          el.appendChild(name);
+        }
+        if (t) {
+          const span = document.createElement('span');
+          span.className = 'goal-text';
+          span.textContent = t;
+          el.appendChild(span);
+        }
+      });
     },
 
     // onClose — для заглушки rewarded: тап по оверлею = закрыть без награды
@@ -2679,6 +2770,7 @@
       } else {
         UI.showMenu();
         AdsManager.showBanner();
+        Leaderboard.prefetch('menu');
       }
 
       this.hideBoot();
@@ -2719,6 +2811,7 @@
       if (this.state === 'menu') AdsManager.showBanner();
       UI.setLeadersAvailable(Leaderboard.available());
       Leaderboard.submit('late bridge');
+      Leaderboard.prefetch('late bridge');
     },
 
     // Цикл отрисовки. Следующий кадр заказывается первым: исключение в кадре цикл не убивает.
@@ -2910,7 +3003,7 @@
 
     // «Играть» — новый забег с 1-го уровня; «Продолжить забег» — тот же уровень и сердца
     play() {
-      if (!Run.active()) Run.start();
+      if (!Run.active()) { Run.start(); Leaderboard.prefetch('run start'); }
       this.startLevel(Run.cur.level);
     },
 
@@ -3000,7 +3093,7 @@
           if (shown || this.state !== 'cleared') return;
           shown = true;
           this.state = 'won';
-          UI.showWin(level, Math.floor(Math.random() * 4));
+          UI.showWin(level, Math.floor(Math.random() * 4), Leaderboard.progressLine(Run.score()));
           AdsManager.showBanner();
         };
         AdsManager.showInterstitial({ placement: 'level_complete', onClose: showWin, onError: showWin });
@@ -3102,6 +3195,7 @@
       Renderer.clear();
       UI.showMenu();
       AdsManager.showBanner();
+      Leaderboard.prefetch('menu');
     },
 
     // «Продолжить (+1 ❤)»: награда только за досмотренную рекламу (restore_lives).
