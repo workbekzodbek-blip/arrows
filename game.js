@@ -15,8 +15,8 @@
   const CONFIG = {
     LIVES: 3,                   // сердец на ВЕСЬ забег: между уровнями не восстанавливаются
     MAX_CONTINUES: 2,           // «Продолжить за рекламу» (+1 сердце) — не больше 2 раз за ВЕСЬ забег
-    // На последнем сердце свободные стрелки пульсируют (помощь игроку).
     TUTORIAL_LEVELS: 2,         // уровни 1–2 — обучение 4×4
+    IDLE_HINT_SEC: 8,           // обучение (уровни 1–2 у нового игрока): после 8 с бездействия — кольцо на одной свободной стрелке
     SHAPES_FROM_LEVEL: 12,      // фигурные поля с этого уровня
     SHAPE_CHANCE: 0.4,          // доля фигурных уровней после SHAPES_FROM_LEVEL
     MAX_COLS: 10,
@@ -119,7 +119,6 @@
       adTapToClose: 'Нажми, чтобы закрыть без награды',
       adUnavailable: 'Реклама сейчас недоступна, попробуй позже',
       hintActive: 'Подсказка уже на поле',
-      lastLife: 'Последняя жизнь — свободные стрелки подсвечены',
       debugCopy: 'Скопировать лог',
       debugCopied: 'Лог скопирован',
       debugCopyManual: 'Выдели текст и скопируй',
@@ -170,7 +169,6 @@
       adTapToClose: 'Tap to close without reward',
       adUnavailable: 'Ad is not available right now, try again later',
       hintActive: 'A hint is already shown',
-      lastLife: 'Last life — free arrows are highlighted',
       debugCopy: 'Copy log',
       debugCopied: 'Log copied',
       debugCopyManual: 'Select the text and copy it',
@@ -221,7 +219,6 @@
       adTapToClose: 'Toca para cerrar sin recompensa',
       adUnavailable: 'No hay anuncios ahora. Inténtalo más tarde',
       hintActive: 'Ya tienes una pista en el tablero',
-      lastLife: '¡Última vida! Las flechas libres brillan',
       debugCopy: 'Copiar registro',
       debugCopied: 'Registro copiado',
       debugCopyManual: 'Selecciona el texto y cópialo',
@@ -272,7 +269,6 @@
       adTapToClose: 'Toque para fechar sem recompensa',
       adUnavailable: 'Nenhum anúncio agora. Tente mais tarde',
       hintActive: 'A dica já está no tabuleiro',
-      lastLife: 'Última vida! As setas livres estão brilhando',
       debugCopy: 'Copiar log',
       debugCopied: 'Log copiado',
       debugCopyManual: 'Selecione o texto e copie',
@@ -323,7 +319,6 @@
       adTapToClose: 'Tippen zum Schließen ohne Belohnung',
       adUnavailable: 'Gerade keine Werbung verfügbar. Versuch es später',
       hintActive: 'Der Tipp ist schon auf dem Feld',
-      lastLife: 'Letztes Leben! Freie Pfeile leuchten auf',
       debugCopy: 'Log kopieren',
       debugCopied: 'Log kopiert',
       debugCopyManual: 'Text markieren und kopieren',
@@ -374,7 +369,6 @@
       adTapToClose: 'Touche pour fermer sans récompense',
       adUnavailable: 'Aucune pub pour le moment. Réessaie plus tard',
       hintActive: 'L’indice est déjà affiché',
-      lastLife: 'Dernière vie ! Les flèches libres brillent',
       debugCopy: 'Copier le journal',
       debugCopied: 'Journal copié',
       debugCopyManual: 'Sélectionne le texte et copie-le',
@@ -425,7 +419,6 @@
       adTapToClose: 'Tocca per chiudere senza premio',
       adUnavailable: 'Nessun annuncio ora. Riprova più tardi',
       hintActive: 'L’aiuto è già sul campo',
-      lastLife: 'Ultima vita! Le frecce libere si illuminano',
       debugCopy: 'Copia log',
       debugCopied: 'Log copiato',
       debugCopyManual: 'Seleziona il testo e copialo',
@@ -476,7 +469,6 @@
       adTapToClose: 'Dotknij, aby zamknąć bez nagrody',
       adUnavailable: 'Brak reklam w tej chwili. Spróbuj później',
       hintActive: 'Podpowiedź jest już na planszy',
-      lastLife: 'Ostatnie życie! Wolne strzałki świecą',
       debugCopy: 'Kopiuj log',
       debugCopied: 'Log skopiowany',
       debugCopyManual: 'Zaznacz tekst i skopiuj',
@@ -527,7 +519,6 @@
       adTapToClose: 'Ödülsüz kapatmak için dokun',
       adUnavailable: 'Şu an reklam yok. Sonra tekrar dene',
       hintActive: 'İpucu zaten gösteriliyor',
-      lastLife: 'Son can! Serbest oklar parlıyor',
       debugCopy: 'Günlüğü kopyala',
       debugCopied: 'Günlük kopyalandı',
       debugCopyManual: 'Metni seç ve kopyala',
@@ -578,7 +569,6 @@
       adTapToClose: 'タップで閉じる（報酬なし）',
       adUnavailable: '今は広告を表示できません。あとで試してね',
       hintActive: 'ヒントはもう表示中です',
-      lastLife: 'ラストライフ！動かせる矢印が光っています',
       debugCopy: 'ログをコピー',
       debugCopied: 'ログをコピーしました',
       debugCopyManual: 'テキストを選択してコピー',
@@ -1952,8 +1942,6 @@
     layout: { cell: 40, ox: 0, oy: 0 },
     pieces: new Map(),   // idx -> piece
     flying: [],
-    removableSet: new Set(),
-    helpMode: false,
     hintIdx: -1,
     levelStart: 0,
     readyAt: 0,        // момент (nowSec), когда все стрелки появились полностью
@@ -2010,7 +1998,6 @@
       this.pieces.clear();
       this.flying = [];
       this.hintIdx = -1;
-      this.helpMode = false;
       this.levelStart = t;
       let lastAppear = 0;
       for (let i = 0; i < board.grid.length; i++) {
@@ -2043,7 +2030,6 @@
       this.pieces.clear();
       this.flying = [];
       this.hintIdx = -1;
-      this.helpMode = false;
     },
 
     cellCenter(c, r) {
@@ -2144,12 +2130,6 @@
         const q = (t - p.flash) / 0.6;
         if (q < 1) flashK = q < 0.15 ? q / 0.15 : 1 - (q - 0.15) / 0.85;
         else p.flash = -1;
-      }
-
-      // помощь: пульс свободных стрелок
-      const removable = this.removableSet.has(p.idx);
-      if (this.helpMode && removable && a >= 1) {
-        scale *= 1 + 0.07 * (0.5 + 0.5 * Math.sin(t * 6.5));
       }
 
       // кольцо-подсказка
@@ -2826,6 +2806,7 @@
       this.lastFrameAt = performance.now();
       const t = nowSec();
       if (this.pending && t >= this.pending.at) { const fn = this.pending.fn; this.pending = null; fn(); }
+      this.idleHint(t);
       Renderer.draw(t);
     },
 
@@ -3025,26 +3006,29 @@
       if (this.isPaused()) Renderer.finishAppear(t0);
       // защита от случайных тапов: пока стрелки появляются и ~300 мс после смены экрана
       this.inputLockUntil = Math.max(Renderer.readyAt, t0 + 0.3);
-      this.refreshRemovable();
+      this.idleFrom = this.inputLockUntil;
       UI.updateLives(Lives.count(), false);
       this.hintUsed = false;
       UI.setHintEnabled(true);
-      if (Lives.count() === 1) this.enableHelp();
       Platform.send('level_started', { level: n });
       this.updateGameplay();
       if (this.isPaused()) Platform.send('level_paused', { level: n });
       Renderer.draw(nowSec());
     },
 
-    refreshRemovable() {
-      Renderer.removableSet = new Set(this.board.removable());
-    },
-
-    // На последнем сердце подсвечиваем свободные стрелки
-    enableHelp() {
-      if (Renderer.helpMode) return;
-      Renderer.helpMode = true;
-      UI.toast(Lang.t('lastLife'));
+    // Автоподсказка — только обучение: уровни 1–2 у нового игрока (до этого забега обучение не пройдено),
+    // после CONFIG.IDLE_HINT_SEC игрового времени без касаний — кольцо на ОДНОЙ свободной стрелке.
+    // С 3-го уровня автоматической подсветки нет — только кнопка «Подсказка».
+    idleFrom: 0,
+    idleHint(t) {
+      if (this.state !== 'playing' || Renderer.hintIdx >= 0 || this.level > CONFIG.TUTORIAL_LEVELS) return;
+      const run = Run.cur;
+      if (!run || run.prevBest >= CONFIG.TUTORIAL_LEVELS || !this.board) return;
+      if (t - this.idleFrom < CONFIG.IDLE_HINT_SEC) return;
+      const list = this.board.removable();
+      if (!list.length) return;
+      Renderer.hintIdx = list[Math.floor(Math.random() * list.length)];
+      Debug.log('hint: idle (level ' + this.level + ')');
     },
 
     onTap(x, y) {
@@ -3055,13 +3039,13 @@
       if (i < 0 || this.board.grid[i] < 0) return;
 
       const t = nowSec();
+      this.idleFrom = t;
       const blocker = this.board.firstBlocker(i);
       if (blocker < 0) {
         this.board.remove(i);
         Renderer.fly(i, t);
         AudioManager.whoosh();
         if (Renderer.hintIdx === i) Renderer.hintIdx = -1;
-        this.refreshRemovable();
         if (this.board.remaining === 0) this.win();
       } else {
         Lives.lose();
@@ -3070,7 +3054,6 @@
         if (navigator.vibrate) { try { navigator.vibrate(35); } catch (e) { /* ignore */ } }
         UI.updateLives(Lives.count(), true);
         if (Lives.count() <= 0) this.lose();
-        else if (Lives.count() === 1) this.enableHelp();
       }
     },
 
@@ -3243,8 +3226,7 @@
       UI.updateLives(Lives.count(), true);
       UI.setHintEnabled(this.hintAvailable());
       this.inputLockUntil = nowSec() + 0.3;
-      this.refreshRemovable();
-      if (Lives.count() === 1) { Renderer.helpMode = false; this.enableHelp(); }
+      this.idleFrom = this.inputLockUntil;
       Platform.send('level_resumed', { level: this.level });
       this.updateGameplay();
     },
