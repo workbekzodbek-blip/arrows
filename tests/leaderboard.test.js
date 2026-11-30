@@ -14,6 +14,9 @@
  *               сервер без имени → «Игрок #…»
  *   noid      — у игрока нет id (гость qa_tool): Bridge отклоняет setScore, ошибка только в логе
  *   gameover  — «Игра окончена»: «Твоё место: N», таблица и «Назад» на тот же экран
+ *   relogin   — сохранение: рекорд 5 принят сервером от ДРУГОГО id (гость → аккаунт, смена аккаунта):
+ *               при запуске рекорд отправляется заново от нового id
+ *   samelogin — тот же id и рекорд уже принят: при запуске повторной отправки нет
  *   nosaas    — конфиг без saas (как сборка CrazyGames): кнопок нет, игра как раньше
  *   nobridge  — Bridge не загрузился: кнопок нет, игра как раньше
  *   node tests/leaderboard.test.js
@@ -164,6 +167,51 @@ async function run(browser, sc) {
   return res;
 }
 
+// Запуск вернувшегося игрока с готовым сохранением (рекорд best, lbSent) — без ?reset=1
+async function runSaved(browser, sc) {
+  const ctx = await browser.newContext({ viewport: { width: 320, height: 640 }, locale: 'ru-RU' });
+  const page = await ctx.newPage();
+  await page.addInitScript({ path: path.join(__dirname, 'env-shim.js') });
+  const save = JSON.stringify({ best: 5, run: null, muted: false, musicMuted: false, lbSent: sc.lbSent });
+  // сохранение и в облаке площадки, и в localStorage — откуда бы Bridge его ни читал
+  await page.addInitScript(v => { try { localStorage.setItem('arrows_save_v1', v); } catch (e) {} }, save);
+  const srv = sc.server;
+  await page.route('**/*', route => {
+    const req = route.request(), url = req.url();
+    if (url.startsWith('https://playgama.com/platform-sdk/v1.js')) {
+      const body = fs.readFileSync(path.join(__dirname, 'playgama-sdk-stub.js'), 'utf8') +
+        '\nwindow.PLAYGAMA_SDK.userService = { getUser: () => Promise.resolve(' + JSON.stringify(sc.user) + ') };' +
+        '\nwindow.PLAYGAMA_SDK.cloudSaveApi.getState = () => Promise.resolve({ arrows_save_v1: ' + JSON.stringify(save) + ' });';
+      return route.fulfill({ status: 200, contentType: 'text/javascript', body });
+    }
+    if (url.startsWith(SAAS)) {
+      if (req.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: CORS, body: '' });
+      const h = req.headers();
+      if (req.method() === 'POST') {
+        srv.posts.push({ body: JSON.parse(req.postData() || '{}'), player: h['x-player-id'] });
+        return route.fulfill({ status: 201, headers: CORS, contentType: 'application/json', body: '{"score":5}' });
+      }
+      return route.fulfill({ status: 200, headers: CORS, contentType: 'application/json', body: '[]' });
+    }
+    if (!url.startsWith(BASE)) return route.abort();
+    const file = path.join(ROOT, new URL(url).pathname.slice(1) || 'index.html');
+    if (!fs.existsSync(file)) return route.fulfill({ status: 404, body: '' });
+    route.fulfill({ status: 200, contentType: TYPES[path.extname(file)] || 'application/octet-stream', body: fs.readFileSync(file) });
+  });
+  await page.goto(BASE + 'index.html?platform_id=playgama');
+  await page.waitForFunction(() => window.ArrowsGame && ArrowsGame.Game.ready && ArrowsGame.Platform.readySent, null, { timeout: 15000 });
+  await page.waitForTimeout(1200);
+  const res = await page.evaluate(() => ({
+    name: '', state: ArrowsGame.Game.state, best: ArrowsGame.SaveManager.data.best,
+    sent: ArrowsGame.SaveManager.data.lbSent,
+    log: ArrowsGame.Debug.events.map(e => e.msg).filter(m => /^lb /.test(m))
+  }));
+  res.name = sc.name;
+  res.posts = srv.posts;
+  await ctx.close();
+  return res;
+}
+
 const others = n => {
   const o = {};
   for (let i = 0; i < n; i++) o['p' + i] = { name: 'Игрок' + i, score: 200 - i * 10 };
@@ -199,6 +247,11 @@ const SCENARIOS = [
   { name: 'gameover', user: { id: ME }, myName: 'Котик', gameOver: true, server: makeServer(others(3)),
     check: r => r.loseBtn && r.place === 'Твоё место: 4' && r.meRows.length === 1 &&
       r.back.screen === 'lose' && r.back.state === 'failed' && r.back.restart },
+  { name: 'relogin', saved: true, user: { id: ME }, lbSent: { p: 'old-guest-id', s: 5 }, server: makeServer({}),
+    check: r => r.state === 'menu' && r.best === 5 && r.posts.length === 1 && r.posts[0].player === ME && r.posts[0].body.score === 5 &&
+      r.sent && r.sent.p === ME && r.sent.s === 5 && r.log.some(m => /lb setScore 5 \(startup/.test(m)) },
+  { name: 'samelogin', saved: true, user: { id: ME }, lbSent: { p: ME, s: 5 }, server: makeServer({}),
+    check: r => r.state === 'menu' && r.best === 5 && r.posts.length === 0 && r.sent && r.sent.p === ME && r.sent.s === 5 && !r.log.length },
   { name: 'nosaas', user: { id: ME }, config: 'platforms/crazygames/playgama-bridge-config.json', server: makeServer({}),
     check: r => r.menuBtn === false && r.loseBtnHidden && r.state === 'playing L2' && !r.log.length },
   { name: 'nobridge', user: { id: ME }, noBridge: true,
@@ -208,7 +261,7 @@ const SCENARIOS = [
 (async () => {
   const browser = await chromium.launch();
   let fail = 0;
-  const results = await Promise.all(SCENARIOS.map(sc => run(browser, sc).then(r => Object.assign(r, { ok: !!sc.check(r) }))
+  const results = await Promise.all(SCENARIOS.map(sc => (sc.saved ? runSaved : run)(browser, sc).then(r => Object.assign(r, { ok: !!sc.check(r) }))
     .catch(e => ({ name: sc.name, ok: false, error: String(e).split('\n')[0] }))));
   for (const r of results) {
     console.log((r.ok ? '✓ ' : '✗ ') + r.name + ' ' + JSON.stringify(r));
