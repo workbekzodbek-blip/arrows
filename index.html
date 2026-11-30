@@ -139,6 +139,8 @@
           <span id="menuBest"></span>
         </div>
         <button id="playBtn" class="primary-btn" type="button"><span id="playText"></span><span id="playSub" class="btn-sub hidden"></span></button>
+        <!-- таблица лидеров: только если доступна (Leaderboard.available) -->
+        <button id="lbBtn" class="secondary-btn lb-btn hidden" type="button"><span aria-hidden="true">🏆</span> <span data-i18n="leaders"></span></button>
       </div>
     </section>
 
@@ -159,6 +161,7 @@
           <span class="run-label" data-i18n="levelsPassed"></span>
           <span id="runScore" class="run-score"></span>
           <span id="bestLine" class="best-line"></span>
+          <span id="placeLine" class="place-line hidden"></span>
         </div>
         <button id="continueBtn" class="primary-btn btn-compact btn-continue" type="button">
           <span data-i18n="continueAd"></span>
@@ -168,7 +171,20 @@
         <!-- после досмотренной рекламы: сердце уже выдано, игра продолжается по нажатию -->
         <button id="resumeBtn" class="primary-btn hidden" type="button" data-i18n="continueAd"></button>
         <button id="restartBtn" class="secondary-btn" type="button" data-i18n="restart"></button>
+        <button id="loseLbBtn" class="link-btn lb-link hidden" type="button"><span aria-hidden="true">🏆</span> <span data-i18n="leaderboard"></span></button>
         <button id="menuLink" class="link-btn" type="button" data-i18n="toMenu"></button>
+      </div>
+    </section>
+
+    <!-- ===== Таблица лидеров (поверх меню или «Игра окончена») ===== -->
+    <section id="leaders" class="screen hidden">
+      <div class="card lb-card">
+        <h2 class="screen-title lb-title" data-i18n="leaderboard"></h2>
+        <div id="lbHead" class="lb-row lb-head hidden"><span class="lb-rank">#</span><span class="lb-name" data-i18n="lbPlayer"></span><span class="lb-score" data-i18n="lbLevel"></span></div>
+        <div id="lbList" class="lb-list"></div>
+        <div id="lbStatus" class="lb-status"></div>
+        <div id="lbFoot" class="lb-foot hidden"></div>
+        <button id="lbBackBtn" class="secondary-btn" type="button" data-i18n="back"></button>
       </div>
     </section>
 

@@ -380,6 +380,61 @@ button:disabled { opacity: 0.45; cursor: default; }
   background: none;
 }
 
+/* ===== Таблица лидеров ===== */
+.lb-btn { height: 46px; font-size: 16px; margin-top: -4px; }
+.lb-link { margin-top: -10px; text-decoration: none; }
+.lb-link [data-i18n] { text-decoration: underline; text-underline-offset: 3px; }
+.place-line { color: var(--accent-dark); font-size: 16px; font-weight: 800; }
+#leaders { z-index: 12; }
+.lb-card {
+  gap: 10px;
+  padding: 22px 14px 16px;
+  max-height: calc(100% - 8px);
+}
+.lb-title { font-size: 24px; line-height: 1.2; }
+.lb-list { width: 100%; display: flex; flex-direction: column; gap: 3px; min-height: 0; overflow-y: auto; }
+.lb-row {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 10px;
+  height: 34px;
+  border-radius: 10px;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+  text-align: left;
+}
+.lb-rank { flex: 0 0 28px; text-align: center; color: var(--ink-soft); }
+.lb-name { flex: 1 1 auto; min-width: 0; display: flex; align-items: center; gap: 6px; }
+.lb-name-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lb-score { flex: 0 0 auto; min-width: 44px; text-align: right; }
+.lb-head { height: 22px; font-size: 12px; font-weight: 700; color: var(--ink-soft); text-transform: uppercase; letter-spacing: 0.3px; }
+.lb-head .lb-name { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lb-top1 .lb-rank { color: #E0A21F; }
+.lb-top2 .lb-rank { color: #9AA3AD; }
+.lb-top3 .lb-rank { color: #C4835A; }
+.lb-me { background: #FDE6D8; box-shadow: inset 0 0 0 2px var(--accent); }
+.lb-you {
+  flex: 0 0 auto;
+  background: var(--accent);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 800;
+  padding: 2px 7px;
+  border-radius: 999px;
+}
+.lb-status { color: var(--ink-soft); font-size: 16px; font-weight: 700; padding: 18px 4px; }
+.lb-status.lb-error { color: #C0634A; }
+.lb-foot { width: 100%; color: var(--ink-soft); font-size: 15px; font-weight: 700; }
+.lb-foot.lb-foot-row { border-top: 2px dashed #E6DED4; padding-top: 6px; }
+@media (max-width: 340px) {
+  .lb-row { font-size: 14px; padding: 0 6px; gap: 6px; }
+  .lb-rank { flex-basis: 24px; }
+}
+
 /* ===== Реклама (заглушка) ===== */
 .ad {
   position: absolute;

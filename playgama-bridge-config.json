@@ -1,5 +1,14 @@
 {
     "loadingScreenType": "none",
+    "saas": {
+        "publicToken": "cmx0ofttx26qrn70hh4m9bfyt",
+        "leaderboards": {
+            "platforms": ["playgama", "qa_tool"]
+        }
+    },
+    "leaderboards": [
+        { "id": "best_level" }
+    ],
     "advertisement": {
         "interstitial": {
             "placements": [

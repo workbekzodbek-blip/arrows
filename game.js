@@ -123,7 +123,19 @@
       debugCopy: 'Скопировать лог',
       debugCopied: 'Лог скопирован',
       debugCopyManual: 'Выдели текст и скопируй',
-      debugClose: 'Закрыть'
+      debugClose: 'Закрыть',
+      leaders: 'Лидеры',
+      leaderboard: 'Таблица лидеров',
+      lbPlayer: 'Игрок',
+      lbLevel: 'Уровень',
+      lbLoading: 'Загрузка…',
+      lbError: 'Не удалось загрузить',
+      lbEmpty: 'Пока пусто — стань первым!',
+      you: 'Ты',
+      playerN: 'Игрок #{id}',
+      yourPlace: 'Твоё место: {n}',
+      yourBest: 'Твой рекорд: {n}',
+      back: 'Назад'
     },
     en: {
       title: 'Arrow Logic',
@@ -159,7 +171,19 @@
       debugCopy: 'Copy log',
       debugCopied: 'Log copied',
       debugCopyManual: 'Select the text and copy it',
-      debugClose: 'Close'
+      debugClose: 'Close',
+      leaders: 'Leaders',
+      leaderboard: 'Leaderboard',
+      lbPlayer: 'Player',
+      lbLevel: 'Level',
+      lbLoading: 'Loading…',
+      lbError: 'Couldn’t load',
+      lbEmpty: 'No one here yet — be the first!',
+      you: 'You',
+      playerN: 'Player #{id}',
+      yourPlace: 'Your rank: {n}',
+      yourBest: 'Your best: {n}',
+      back: 'Back'
     },
     es: {
       title: 'Arrow Logic',
@@ -195,7 +219,19 @@
       debugCopy: 'Copiar registro',
       debugCopied: 'Registro copiado',
       debugCopyManual: 'Selecciona el texto y cópialo',
-      debugClose: 'Cerrar'
+      debugClose: 'Cerrar',
+      leaders: 'Líderes',
+      leaderboard: 'Clasificación',
+      lbPlayer: 'Jugador',
+      lbLevel: 'Nivel',
+      lbLoading: 'Cargando…',
+      lbError: 'No se pudo cargar',
+      lbEmpty: 'Aún no hay nadie. ¡Sé el primero!',
+      you: 'Tú',
+      playerN: 'Jugador #{id}',
+      yourPlace: 'Tu puesto: {n}',
+      yourBest: 'Tu récord: {n}',
+      back: 'Atrás'
     },
     pt: {
       title: 'Arrow Logic',
@@ -231,7 +267,19 @@
       debugCopy: 'Copiar log',
       debugCopied: 'Log copiado',
       debugCopyManual: 'Selecione o texto e copie',
-      debugClose: 'Fechar'
+      debugClose: 'Fechar',
+      leaders: 'Líderes',
+      leaderboard: 'Ranking',
+      lbPlayer: 'Jogador',
+      lbLevel: 'Nível',
+      lbLoading: 'Carregando…',
+      lbError: 'Não foi possível carregar',
+      lbEmpty: 'Ninguém ainda — seja o primeiro!',
+      you: 'Você',
+      playerN: 'Jogador #{id}',
+      yourPlace: 'Sua posição: {n}',
+      yourBest: 'Seu recorde: {n}',
+      back: 'Voltar'
     },
     de: {
       title: 'Arrow Logic',
@@ -267,7 +315,19 @@
       debugCopy: 'Log kopieren',
       debugCopied: 'Log kopiert',
       debugCopyManual: 'Text markieren und kopieren',
-      debugClose: 'Schließen'
+      debugClose: 'Schließen',
+      leaders: 'Bestenliste',
+      leaderboard: 'Bestenliste',
+      lbPlayer: 'Spieler',
+      lbLevel: 'Level',
+      lbLoading: 'Lädt…',
+      lbError: 'Laden fehlgeschlagen',
+      lbEmpty: 'Noch leer – sei der Erste!',
+      you: 'Du',
+      playerN: 'Spieler #{id}',
+      yourPlace: 'Dein Platz: {n}',
+      yourBest: 'Dein Rekord: {n}',
+      back: 'Zurück'
     },
     fr: {
       title: 'Arrow Logic',
@@ -303,7 +363,19 @@
       debugCopy: 'Copier le journal',
       debugCopied: 'Journal copié',
       debugCopyManual: 'Sélectionne le texte et copie-le',
-      debugClose: 'Fermer'
+      debugClose: 'Fermer',
+      leaders: 'Classement',
+      leaderboard: 'Classement',
+      lbPlayer: 'Joueur',
+      lbLevel: 'Niveau',
+      lbLoading: 'Chargement…',
+      lbError: 'Échec du chargement',
+      lbEmpty: 'Personne pour l’instant, sois le premier !',
+      you: 'Toi',
+      playerN: 'Joueur #{id}',
+      yourPlace: 'Ta place : {n}',
+      yourBest: 'Ton record : {n}',
+      back: 'Retour'
     },
     it: {
       title: 'Arrow Logic',
@@ -339,7 +411,19 @@
       debugCopy: 'Copia log',
       debugCopied: 'Log copiato',
       debugCopyManual: 'Seleziona il testo e copialo',
-      debugClose: 'Chiudi'
+      debugClose: 'Chiudi',
+      leaders: 'Classifica',
+      leaderboard: 'Classifica',
+      lbPlayer: 'Giocatore',
+      lbLevel: 'Livello',
+      lbLoading: 'Caricamento…',
+      lbError: 'Caricamento non riuscito',
+      lbEmpty: 'Ancora nessuno: sii il primo!',
+      you: 'Tu',
+      playerN: 'Giocatore #{id}',
+      yourPlace: 'La tua posizione: {n}',
+      yourBest: 'Il tuo record: {n}',
+      back: 'Indietro'
     },
     pl: {
       title: 'Arrow Logic',
@@ -375,7 +459,19 @@
       debugCopy: 'Kopiuj log',
       debugCopied: 'Log skopiowany',
       debugCopyManual: 'Zaznacz tekst i skopiuj',
-      debugClose: 'Zamknij'
+      debugClose: 'Zamknij',
+      leaders: 'Ranking',
+      leaderboard: 'Ranking',
+      lbPlayer: 'Gracz',
+      lbLevel: 'Poziom',
+      lbLoading: 'Ładowanie…',
+      lbError: 'Nie udało się wczytać',
+      lbEmpty: 'Pusto — bądź pierwszy!',
+      you: 'Ty',
+      playerN: 'Gracz #{id}',
+      yourPlace: 'Twoje miejsce: {n}',
+      yourBest: 'Twój rekord: {n}',
+      back: 'Wstecz'
     },
     tr: {
       title: 'Arrow Logic',
@@ -411,7 +507,19 @@
       debugCopy: 'Günlüğü kopyala',
       debugCopied: 'Günlük kopyalandı',
       debugCopyManual: 'Metni seç ve kopyala',
-      debugClose: 'Kapat'
+      debugClose: 'Kapat',
+      leaders: 'Liderler',
+      leaderboard: 'Liderlik tablosu',
+      lbPlayer: 'Oyuncu',
+      lbLevel: 'Bölüm',
+      lbLoading: 'Yükleniyor…',
+      lbError: 'Yüklenemedi',
+      lbEmpty: 'Henüz kimse yok — ilk sen ol!',
+      you: 'Sen',
+      playerN: 'Oyuncu #{id}',
+      yourPlace: 'Sıralaman: {n}',
+      yourBest: 'Rekorun: {n}',
+      back: 'Geri'
     },
     ja: {
       title: 'Arrow Logic',
@@ -447,7 +555,19 @@
       debugCopy: 'ログをコピー',
       debugCopied: 'ログをコピーしました',
       debugCopyManual: 'テキストを選択してコピー',
-      debugClose: '閉じる'
+      debugClose: '閉じる',
+      leaders: 'ランキング',
+      leaderboard: 'ランキング',
+      lbPlayer: 'プレイヤー',
+      lbLevel: 'レベル',
+      lbLoading: '読み込み中…',
+      lbError: '読み込めませんでした',
+      lbEmpty: 'まだ誰もいません。一番乗りしよう！',
+      you: 'あなた',
+      playerN: 'プレイヤー #{id}',
+      yourPlace: 'あなたの順位：{n}位',
+      yourBest: 'あなたの記録：{n}',
+      back: '戻る'
     }
   };
 
@@ -598,13 +718,37 @@
       try { this.bridge.platform.sendMessage(message, options).catch(() => {}); } catch (e) { /* ignore */ }
     },
 
-    // Конец забега (для будущей таблицы лидеров). В Bridge 2.4.4 нет отдельного сообщения
-    // «забег окончен»; gameplay_stopped уже ушёл на экране «Игра окончена» (Game.updateGameplay).
-    // Таблицу лидеров (bridge.leaderboards.setScore) подключать здесь.
+    // Конец забега. В Bridge 2.4.4 нет отдельного сообщения «забег окончен»; gameplay_stopped
+    // уже ушёл на экране «Игра окончена» (Game.updateGameplay). Рекорд в таблицу лидеров
+    // уходит раньше — сразу при новом рекорде (Leaderboard.submit из Game.win).
     runFinished(score, best) {
       console.log('[Platform] run finished:', score, 'best:', best);
       Debug.log('run finished: score ' + score + ', best ' + best);
     },
+
+    // Таблица лидеров — только SaaS Playgama (Bridge 2.4.4: leaderboards.type === 'in_game' через
+    // бэкенд Playgama). SaaS у Bridge включён, если площадка есть в saas.leaderboards.platforms
+    // конфига или это playgama / playgama_sandbox / standalone при saas.publicToken. Нативные
+    // таблицы площадок (Яндекс и др.) не используем; CrazyGames и игра без Bridge — недоступно.
+    // Bridge отправляет только счёт ({ score }); имя игрока сервер берёт сам (по x-player-id).
+    LB_ID: 'best_level',
+    lbAvailable() {
+      try {
+        if (!this.ready) return false;
+        const b = this.bridge, id = this.id();
+        const saas = (b.options && b.options.saas) || {};
+        const auto = ['playgama', 'playgama_sandbox', 'standalone'].indexOf(id) >= 0 && !!saas.publicToken;
+        const lb = saas.leaderboards;
+        const listed = !!(lb && Array.isArray(lb.platforms) && lb.platforms.indexOf(id) >= 0);
+        return (auto || listed) && b.leaderboards.type === 'in_game';
+      } catch (e) { return false; }
+    },
+    playerId() {
+      try { return this.ready && this.bridge.player.id ? String(this.bridge.player.id) : ''; } catch (e) { return ''; }
+    },
+    // Bridge отклоняет без причины (reject()), если у игрока нет id (гость без аккаунта в qa_tool)
+    lbSetScore(score) { return Promise.resolve().then(() => this.bridge.leaderboards.setScore(this.LB_ID, score)); },
+    lbGetEntries() { return Promise.resolve().then(() => this.bridge.leaderboards.getEntries(this.LB_ID)); },
 
     // Пауза/звук от площадки. ВАЖНО: Bridge сам складывает в эту паузу (и в «звук выключен»)
     // рекламу, visibilitychange и blur/focus окна (на Playgama и др. площадках, где Bridge
@@ -871,8 +1015,9 @@
     // best — рекорд (уровней пройдено за один забег);
     // run — текущий забег или null: { seed, level (текущий уровень), lives (сердца забега),
     //   continues (продолжений за рекламу за весь забег), prevBest (рекорд на старте забега) };
-    // muted — звуки выключены, musicMuted — музыка выключена.
-    data: { best: 0, run: null, muted: false, musicMuted: false },
+    // muted — звуки выключены, musicMuted — музыка выключена;
+    // lbSent — рекорд, уже принятый таблицей лидеров: { p: id игрока Bridge, s: счёт } или null.
+    data: { best: 0, run: null, muted: false, musicMuted: false, lbSent: null },
     async load() {
       let d = null;
       if (Platform.ready) {
@@ -905,6 +1050,8 @@
         this.data.muted = !!d.muted;
         // старые сохранения: была одна кнопка звука — выключенный звук выключает и музыку
         this.data.musicMuted = typeof d.musicMuted === 'boolean' ? d.musicMuted : !!d.muted;
+        const l = d.lbSent;
+        this.data.lbSent = l && typeof l === 'object' && typeof l.p === 'string' && Number.isFinite(l.s) ? { p: l.p, s: Math.max(0, l.s | 0) } : null;
       } catch (e) { /* приватный режим / битые данные — играем с нуля */ }
     },
     _validRun(r) {
@@ -931,7 +1078,10 @@
       try { localStorage.setItem(CONFIG.SAVE_KEY, json); } catch (e) { /* ignore */ }
     },
     setMuted(m) { this.data.muted = !!m; this.save(); },
-    setMusicMuted(m) { this.data.musicMuted = !!m; this.save(); }
+    setMusicMuted(m) { this.data.musicMuted = !!m; this.save(); },
+    // таблица лидеров приняла счёт s от игрока p
+    setLbSent(p, s) { this.data.lbSent = { p, s }; this.save(); },
+    lbSentFor(p) { const l = this.data.lbSent; return l && l.p === p ? l.s : 0; }
   };
 
   // ============================================================
@@ -975,6 +1125,76 @@
       r.continues++;
       r.lives = Math.min(CONFIG.LIVES, r.lives + 1);
       SaveManager.save();
+    }
+  };
+
+  // ============================================================
+  // Leaderboard — таблица лидеров best_level (SaaS Playgama через Bridge, см. Platform.lbAvailable).
+  // Счёт = рекорд (SaveManager.data.best). Отправка — при новом рекорде, в фоне: игра никогда не
+  // ждёт ответа, ошибки — в лог отладочной панели. Принятый сервером счёт помнится (lbSent) —
+  // неотправленный рекорд (сеть, игра без Bridge) уйдёт при следующем старте с таблицей.
+  // Свой ник передать нельзя (Bridge шлёт только { score }) — имена от сервера Playgama.
+  // ============================================================
+  const Leaderboard = {
+    TIMEOUT_MS: 10000,   // запрос без ответа дольше — ошибка (fetch Bridge без таймаута)
+    TOP: 10,
+    chain: Promise.resolve(),   // запросы по очереди: таблица читается после отправки рекорда
+    available() { return Platform.lbAvailable(); },
+
+    // Новый рекорд (или неотправленный старый) → setScore. Без ожидания, без исключений.
+    submit(why) {
+      if (!this.available()) return;
+      this.chain = this.chain.then(() => {
+        const best = SaveManager.data.best, pid = Platform.playerId();
+        if (best <= 0 || best <= SaveManager.lbSentFor(pid)) return;
+        Debug.log('lb setScore ' + best + ' (' + why + ', player ' + (pid || '-') + ')');
+        return withTimeout(Platform.lbSetScore(best), this.TIMEOUT_MS).then(r => {
+          if (this.isError(r)) throw r;
+          if (best > SaveManager.lbSentFor(pid)) SaveManager.setLbSent(pid, best);
+          Debug.log('lb setScore ok ' + best + ' ' + this.brief(r));
+        }).catch(e => Debug.log('lb setScore FAILED ' + best + ': ' + this.brief(e)));
+      });
+    },
+
+    // Таблица: { rows: [{ id, name, score, rank, me }] по месту, mine: своя строка или null }.
+    // Отклоняется при ошибке/таймауте/странном ответе (причина — в лог).
+    load() {
+      const p = this.chain.then(() => withTimeout(Platform.lbGetEntries(), this.TIMEOUT_MS)).then(r => {
+        const list = Array.isArray(r) ? r : (r && Array.isArray(r.entries) ? r.entries : null);
+        if (!list) throw r;
+        const me = Platform.playerId();
+        const rows = list.filter(e => e && typeof e === 'object').map((e, i) => {
+          const id = e.id == null ? '' : String(e.id);
+          return {
+            id,
+            name: typeof e.name === 'string' ? e.name.trim() : '',
+            score: Math.max(0, Number(e.score) || 0),
+            rank: Number(e.rank) >= 1 ? Math.floor(Number(e.rank)) : i + 1,
+            me: !!me && id === me
+          };
+        }).sort((a, b) => a.rank - b.rank);
+        const mine = rows.find(x => x.me) || null;
+        Debug.log('lb getEntries: ' + rows.length + ' rows, me ' + (mine ? '#' + mine.rank : '-'));
+        return { rows, mine };
+      });
+      p.catch(e => Debug.log('lb getEntries FAILED: ' + this.brief(e)));
+      return p;
+    },
+
+    // Имя от сервера; пустое — «Игрок #последние 4 символа id»
+    displayName(row) {
+      return row.name || Lang.t('playerN', { id: row.id.slice(-4) || '?' });
+    },
+
+    // Bridge возвращает разобранный JSON ответа как есть, даже при HTTP-ошибке
+    isError(r) {
+      return !!r && typeof r === 'object' && !Array.isArray(r) &&
+        (!!r.error || r.success === false || r.statusCode >= 400 || r.status >= 400);
+    },
+    brief(x) {
+      if (x === undefined) return 'rejected (no player id?)';
+      if (x && x.message) return String(x.message).slice(0, 120);
+      try { return JSON.stringify(x).slice(0, 120); } catch (e) { return String(x); }
     }
   };
 
@@ -1984,7 +2204,10 @@
         win: $('win'), winTitle: $('winTitle'), winText: $('winText'), nextBtn: $('nextBtn'),
         lose: $('lose'), score: $('runScore'), bestLine: $('bestLine'),
         continueBtn: $('continueBtn'), resumeBtn: $('resumeBtn'), restartBtn: $('restartBtn'), menuLink: $('menuLink'),
-        ad: $('ad'), adText: $('adText'), adClose: $('adClose'), toast: $('toast')
+        ad: $('ad'), adText: $('adText'), adClose: $('adClose'), toast: $('toast'),
+        lbBtn: $('lbBtn'), loseLbBtn: $('loseLbBtn'), placeLine: $('placeLine'),
+        leaders: $('leaders'), lbHead: $('lbHead'), lbList: $('lbList'), lbStatus: $('lbStatus'),
+        lbFoot: $('lbFoot'), lbBackBtn: $('lbBackBtn')
       };
       this.els.lives.innerHTML = HEART_SVG.repeat(CONFIG.LIVES);
       this.els.ad.addEventListener('click', () => { if (this.adCloseFn) this.adCloseFn(); });
@@ -2009,10 +2232,97 @@
       bind(this.els.menuMuteBtn, () => game.toggleMute());
       bind(this.els.musicBtn, () => game.toggleMusic());
       bind(this.els.menuMusicBtn, () => game.toggleMusic());
+      bind(this.els.lbBtn, () => game.openLeaders());
+      bind(this.els.loseLbBtn, () => game.openLeaders());
+      bind(this.els.lbBackBtn, () => game.closeLeaders());
     },
 
     hideScreens() {
-      [this.els.menu, this.els.win, this.els.lose].forEach(el => el.classList.add('hidden'));
+      [this.els.menu, this.els.win, this.els.lose, this.els.leaders].forEach(el => el.classList.add('hidden'));
+      this.lbBack = null;
+    },
+
+    // Кнопки таблицы лидеров (меню, «Игра окончена») — только если она доступна
+    setLeadersAvailable(on) {
+      this.els.lbBtn.classList.toggle('hidden', !on);
+      this.els.loseLbBtn.classList.toggle('hidden', !on);
+    },
+
+    // Экран таблицы поверх back (меню или «Игра окончена»); «Назад» возвращает тот же экран как был
+    lbBack: null,
+    showLeaders(back) {
+      this.hideScreens();
+      this.lbBack = back;
+      this.setLeadersStatus('lbLoading');
+      this.els.leaders.classList.remove('hidden');
+    },
+    leadersOpen() { return !this.els.leaders.classList.contains('hidden'); },
+    hideLeaders() {
+      const back = this.lbBack;
+      this.els.leaders.classList.add('hidden');
+      this.lbBack = null;
+      if (back) back.classList.remove('hidden');
+    },
+    // Загрузка / ошибка / пусто: список и низ скрыты, строка состояния
+    setLeadersStatus(key) {
+      this.els.lbHead.classList.add('hidden');
+      this.els.lbList.textContent = '';
+      this.els.lbFoot.classList.add('hidden');
+      this.els.lbStatus.textContent = Lang.t(key);
+      this.els.lbStatus.className = 'lb-status' + (key === 'lbError' ? ' lb-error' : '');
+      this.els.lbStatus.classList.remove('hidden');
+    },
+    // Топ-10; своя строка подсвечена и подписана «Ты». Игрок в ответе, но вне топа — его строка
+    // отдельно внизу; нет в ответе — внизу «Твой рекорд: N».
+    renderLeaders(data, best) {
+      const top = data.rows.slice(0, Leaderboard.TOP);
+      if (!top.length) { this.setLeadersStatus('lbEmpty'); this.showLeadersFoot(data, best, false); return; }
+      this.els.lbStatus.classList.add('hidden');
+      this.els.lbHead.classList.remove('hidden');
+      const list = this.els.lbList;
+      list.textContent = '';
+      top.forEach(r => list.appendChild(this.leaderRow(r)));
+      this.showLeadersFoot(data, best, top.indexOf(data.mine) >= 0);
+    },
+    showLeadersFoot(data, best, mineInTop) {
+      const foot = this.els.lbFoot;
+      foot.textContent = '';
+      foot.classList.toggle('lb-foot-row', !!data.mine && !mineInTop);
+      if (mineInTop) { foot.classList.add('hidden'); return; }
+      if (data.mine) foot.appendChild(this.leaderRow(data.mine));
+      else foot.textContent = Lang.t('yourBest', { n: best });
+      foot.classList.remove('hidden');
+    },
+    leaderRow(r) {
+      const row = document.createElement('div');
+      row.className = 'lb-row' + (r.me ? ' lb-me' : '') + (r.rank <= 3 ? ' lb-top' + r.rank : '');
+      const cell = (cls, text) => {
+        const el = document.createElement('span');
+        el.className = cls;
+        el.textContent = text;
+        row.appendChild(el);
+        return el;
+      };
+      cell('lb-rank', String(r.rank));
+      const name = cell('lb-name', '');
+      const txt = document.createElement('span');
+      txt.className = 'lb-name-text';
+      txt.textContent = Leaderboard.displayName(r);   // имя от сервера — только как текст
+      name.appendChild(txt);
+      if (r.me) {
+        const you = document.createElement('span');
+        you.className = 'lb-you';
+        you.textContent = Lang.t('you');
+        name.appendChild(you);
+      }
+      cell('lb-score', String(r.score));
+      return row;
+    },
+    // «Игра окончена»: «Твоё место: N» — когда известно
+    setPlace(rank) {
+      const el = this.els.placeLine;
+      el.textContent = rank ? Lang.t('yourPlace', { n: rank }) : '';
+      el.classList.toggle('hidden', !rank);
     },
 
     showMenu() {
@@ -2062,6 +2372,7 @@
       b.classList.toggle('new-best', newBest);
       this.els.continueBtn.classList.toggle('hidden', !canContinue);
       this.els.resumeBtn.classList.add('hidden');
+      this.setPlace(0);
       this.setLoseBusy(false);
       this.els.toast.classList.remove('show');   // «Последняя жизнь…» здесь уже не к месту
       this.els.lose.classList.remove('hidden');
@@ -2076,7 +2387,7 @@
 
     // Пока идёт реклама за «Продолжить» — кнопки экрана «Игра окончена» неактивны (без двойного старта)
     setLoseBusy(on) {
-      [this.els.continueBtn, this.els.resumeBtn, this.els.restartBtn, this.els.menuLink].forEach(b => { b.disabled = on; });
+      [this.els.continueBtn, this.els.resumeBtn, this.els.restartBtn, this.els.menuLink, this.els.loseLbBtn].forEach(b => { b.disabled = on; });
     },
     // Награда получена, реклама закрыта: вместо «Продолжить (+1 ❤) AD» — «Продолжить»
     showContinueReady() {
@@ -2233,6 +2544,8 @@
           ' | bridge int=' + (st ? st.interstitial : '-') + ' rew=' + (st ? st.rewarded : '-') +
           ' | last end ' + (A.endedAt > 0 ? sec(now - A.endedAt) + ' ago' : '-'),
         'BANNER: ' + (bn ? 'supported=' + bn.supported + ' state=' + bn.state : '-'),
+        'LB: available=' + yn(Leaderboard.available()) + ' player=' + (Platform.playerId() || '-') +
+          ' best=' + SaveManager.data.best + ' sent=' + SaveManager.lbSentFor(Platform.playerId()),
         'BRIDGE: paused=' + Platform.isPaused() + ' audio=' + Platform.isAudioEnabled() +
           ' | mirror vis=' + G.pageVis + ' stalePause=' + yn(G.platformStale) + ' adClosedByUser=' + yn(A.userClosed),
         'FOCUS=' + document.hasFocus() + ' visibility=' + document.visibilityState + ' active=' + this.describe(document.activeElement),
@@ -2351,6 +2664,7 @@
       UI.setMuted(SaveManager.data.muted);
       UI.setMusicMuted(SaveManager.data.musicMuted);
       UI.setHintFree(this.freeHint());
+      UI.setLeadersAvailable(Leaderboard.available());
       this.bindInput();
       this.bindSystem();
       // Забег, проигранный до закрытия игры (0 сердец, без продолжения), окончен
@@ -2378,6 +2692,7 @@
         requestAnimationFrame(() => {
           Platform.send('game_ready');
           if (lostRun) Platform.runFinished(lostRun.score, lostRun.best);
+          Leaderboard.submit('startup');   // рекорд, не дошедший до таблицы раньше (в фоне)
         });
       });
     },
@@ -2402,6 +2717,8 @@
       if (Platform.gameplayOn) Platform._send('gameplay_started');
       SaveManager.save();
       if (this.state === 'menu') AdsManager.showBanner();
+      UI.setLeadersAvailable(Leaderboard.available());
+      Leaderboard.submit('late bridge');
     },
 
     // Цикл отрисовки. Следующий кадр заказывается первым: исключение в кадре цикл не убивает.
@@ -2672,6 +2989,7 @@
       this.updateGameplay();
       UI.setHintEnabled(false);
       Run.completeLevel();
+      Leaderboard.submit('new best');   // только если рекорд вырос; в фоне, игра не ждёт
       Platform.send('level_completed', { level: this.level });
       AudioManager.win();
       const level = this.level;
@@ -2706,6 +3024,35 @@
       UI.setHintEnabled(false);
       UI.showGameOver(Run.score(), SaveManager.data.best, Run.isNewBest(), Lives.canContinue() && AdsManager.enabled('rewarded'));
       AdsManager.showBanner();
+      // «Твоё место: N» — когда таблица ответит и игрок в ней есть (экран не ждёт)
+      if (Leaderboard.available()) {
+        const token = ++this.placeToken;
+        Leaderboard.load().then(d => {
+          if (token === this.placeToken && this.state === 'failed' && d.mine) UI.setPlace(d.mine.rank);
+        }, () => {});
+      }
+    },
+
+    // Таблица лидеров — из меню или с «Игра окончена»; состояние игры не меняется
+    lbToken: 0,
+    placeToken: 0,
+    openLeaders() {
+      if (!Leaderboard.available() || AdsManager.busy || UI.leadersOpen()) return;
+      if (this.state !== 'menu' && this.state !== 'failed') return;
+      Debug.log('leaders: open from ' + this.state);
+      UI.showLeaders(this.state === 'menu' ? UI.els.menu : UI.els.lose);
+      const token = ++this.lbToken;
+      const state = this.state;
+      Leaderboard.load().then(d => {
+        if (token === this.lbToken && this.state === state && UI.leadersOpen()) UI.renderLeaders(d, SaveManager.data.best);
+      }, () => {
+        if (token === this.lbToken && this.state === state && UI.leadersOpen()) UI.setLeadersStatus('lbError');
+      });
+    },
+    closeLeaders() {
+      if (!UI.leadersOpen()) return;
+      this.lbToken++;
+      UI.hideLeaders();
     },
 
     // Забег окончен (проигрыш без продолжения): счёт уходит площадке, забег стирается
@@ -2862,7 +3209,7 @@
     // Node: для тестов генератора
     module.exports = { LevelGenerator, Board, CONFIG, mulberry32, seedFromLevel, levelSeed };
   } else {
-    global.ArrowsGame = { Game, Platform, Lang, LevelGenerator, Board, SaveManager, Run, Lives, AdsManager, AudioManager, Music, Renderer, UI, Debug, CONFIG };
+    global.ArrowsGame = { Game, Platform, Lang, LevelGenerator, Board, SaveManager, Run, Lives, Leaderboard, AdsManager, AudioManager, Music, Renderer, UI, Debug, CONFIG };
     // упал старт — текст ошибки на экране загрузки (для скриншота)
     const start = () => Game.init().catch(e => {
       console.error(e);
