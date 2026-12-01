@@ -1,0 +1,20 @@
+{
+    "loadingScreenType": "none",
+    "sendAnalyticsEvents": false,
+    "advertisement": {
+        "interstitial": {
+            "placements": [
+                { "id": "level_complete" }
+            ]
+        },
+        "rewarded": {
+            "placements": [
+                { "id": "hint" },
+                { "id": "restore_lives" }
+            ]
+        }
+    },
+    "arrows": {
+        "ads": { "interstitial": true, "rewarded": true, "banner": "sticky" }
+    }
+}

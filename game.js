@@ -1804,9 +1804,21 @@
       else done('skipped');
     },
 
+    // arrows.ads.banner = 'sticky' (Яндекс): стики-баннер площадки — вне поля игры (iframe ужимается),
+    // поэтому показываем один раз после game_ready и не прячем: иначе поле прыгало бы на каждом уровне
+    stickyBanner() {
+      if (this.mode !== 'bridge') return false;
+      const ads = Platform.gameOptions().ads;
+      return !!ads && ads.banner === 'sticky';
+    },
+    stickyShown: false,
     // Стики-баннер: только если площадка поддерживает
     showBanner() {
       if (this.mode !== 'bridge' || !this.enabled('banner')) return;
+      if (this.stickyBanner()) {
+        if (this.stickyShown || !Platform.readySent) return;
+        this.stickyShown = true;
+      }
       try {
         const ads = Platform.bridge.advertisement;
         Debug.log('ads.showBanner (supported=' + ads.isBannerSupported + ')');
@@ -1814,7 +1826,7 @@
       } catch (e) { /* ignore */ }
     },
     hideBanner() {
-      if (this.mode !== 'bridge' || !this.enabled('banner')) return;
+      if (this.mode !== 'bridge' || !this.enabled('banner') || this.stickyBanner()) return;
       try {
         const ads = Platform.bridge.advertisement;
         Debug.log('ads.hideBanner (supported=' + ads.isBannerSupported + ')');
@@ -2774,6 +2786,7 @@
         this.frame();
         requestAnimationFrame(() => {
           Platform.send('game_ready');
+          if (AdsManager.stickyBanner()) AdsManager.showBanner();
           if (lostRun) Platform.runFinished(lostRun.score, lostRun.best);
           Leaderboard.submit('startup');   // рекорд, не дошедший до таблицы раньше (в фоне)
         });
@@ -2799,7 +2812,7 @@
       if (this.state === 'playing') Platform._send('level_started', { level: this.level });
       if (Platform.gameplayOn) Platform._send('gameplay_started');
       SaveManager.save();
-      if (this.state === 'menu') AdsManager.showBanner();
+      if (this.state === 'menu' || AdsManager.stickyBanner()) AdsManager.showBanner();
       UI.setLeadersAvailable(Leaderboard.available());
       Leaderboard.submit('late bridge');
       Leaderboard.prefetch('late bridge');

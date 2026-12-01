@@ -10,5 +10,12 @@
   - `arrows.ads` — виды рекламы игры (`interstitial`, `rewarded`, `banner`); `false` — не запрашивать; при `rewarded: false`
     «Подсказка» бесплатная, 1 раз на уровень, а «Продолжить (+1 ❤)» скрыт. Сейчас всё `false` — Basic Launch, реклама отключена площадкой.
     **Full Launch:** поставить `true` (или убрать ключ `arrows`) и пересобрать.
+- `yandex/playgama-bridge-config.json` — конфиг Bridge для Яндекс Игр (Bridge узнаёт Яндекс по домену `*.yandex.net`,
+  SDK `/sdk.js` — с домена игры):
+  - `sendAnalyticsEvents: false` — без запросов на api.playgama.com (на Яндексе только SDK площадки);
+  - нет `saas` и `leaderboards` — таблицы лидеров Playgama на Яндексе нет, кнопки скрыты;
+  - `arrows.ads.banner: "sticky"` — стики-баннер Яндекса показывается один раз после game_ready и не прячется
+    (он вне поля игры, iframe ужимается; скрытие на каждом уровне дёргало бы поле). Интерстишл и rewarded — включены.
+  - Тест: `./build-zip.sh yandex && node tests/yandex.test.js`.
 
-Сборка: `./build-zip.sh` (все), `./build-zip.sh crazygames`, `./build-zip.sh playgama`.
+Сборка: `./build-zip.sh` (все), `./build-zip.sh crazygames`, `./build-zip.sh playgama`, `./build-zip.sh yandex`.
