@@ -123,6 +123,15 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/cs
   await next();
   check(await winLevel(), 'новый забег: уровень 3 после 60 с — интерстишл', await st());
 
+  // Аналитика (bridge.analytics.send): level_start(level), level_win(level, time), level_fail(level)
+  {
+    const a = await ev(() => ({ log: window.__mock.log.filter(x => /^analytics:/.test(x)), sent: ArrowsGame.Analytics.sent.slice() }));
+    const win = a.sent.find(e => e.name === 'level_win');
+    const ok = a.log.includes('analytics:level_start:1') && a.log.includes('analytics:level_win:1') && a.log.some(x => /^analytics:level_fail:\d+/.test(x)) &&
+      !!win && typeof win.data.time === 'number' && win.data.time >= 0;
+    check(ok, 'аналитика: level_start / level_win (с time) / level_fail уходят в bridge.analytics.send', a.log.slice(0, 12));
+  }
+
   if (errors.length) { console.log('Ошибки на странице:', errors); fail++; }
   console.log(fail ? '\nПРОВАЛ: ' + fail : '\nВсе проверки прошли');
   await browser.close();

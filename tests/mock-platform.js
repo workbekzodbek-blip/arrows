@@ -136,6 +136,8 @@
   window.__mock = mock;
   window.bridge = {
     EVENT_NAME, INTERSTITIAL_STATE, REWARDED_STATE, platform, advertisement: ads,
+    // свои события аналитики (Bridge ≥ 2.3.0: bridge.analytics.send(name, data))
+    analytics: { send(n, d) { log.push('analytics:' + n + (d && d.level ? ':' + d.level : '')); } },
     storage: {
       get: k => Promise.resolve(store[k] || null),
       set: (k, v) => { store[k] = v; return Promise.resolve(); }

@@ -4086,6 +4086,8 @@
       this.cancelSelect();
       this.updateBoosters();
       Platform.send('level_started', { level: n });
+      this.levelSec0 = run.playSec;   // время уровня — по игровому времени забега (без пауз и рекламы)
+      Analytics.event('level_start', { level: n });
       this.updateGameplay();
       if (this.isPaused()) Platform.send('level_paused', { level: n });
       Renderer.draw(nowSec());
@@ -4143,6 +4145,7 @@
       Analytics.event('tutorial_complete', { how: why });
     },
 
+    levelSec0: 0,   // run.playSec на старте уровня (для level_win/level_fail time)
     comboStep: 0,
     comboAt: -1e9,
     onTap(x, y) {
@@ -4205,6 +4208,7 @@
       Run.completeLevel();
       Leaderboard.submit('new best');   // только если рекорд вырос; в фоне, игра не ждёт
       Platform.send('level_completed', { level: this.level });
+      Analytics.event('level_win', { level: this.level, time: Math.round(Math.max(0, Run.cur.playSec - this.levelSec0)) });
       AudioManager.win();
       const level = this.level;
       this.delay(() => {
@@ -4228,6 +4232,7 @@
       this.cancelSelect();
       this.updateBoosters();
       Platform.send('level_failed', { level: this.level });
+      Analytics.event('level_fail', { level: this.level, time: Math.round(Math.max(0, Run.cur.playSec - this.levelSec0)) });
       this.delay(() => {
         if (Run.isNewBest()) AudioManager.fanfare(); else AudioManager.lose();
         this.showGameOver();
