@@ -37,6 +37,7 @@
     WIN_AD_DELAY_MS: 600,       // уровень пройден: короткая анимация победы, затем сразу интерстишл
     AD_STUCK_MS: 1000,          // касание в игре позже стольких мс от старта рекламы: реклама экран уже не закрывает
     AD_REWARDED_CLOSE_MS: 2000, // после состояния rewarded ждём closed не дольше — дальше реклама считается закрытой
+    COMBO_RESET_SEC: 2.5,       // нарастающий звук улёта: пауза между тапами дольше — снова с первой ступени
     DEBUG_TAPS: 5,              // столько быстрых тапов по «Уровень N» в HUD — отладочная панель
     DEBUG_SHOW_EVENTS: 40       // событий в панели (в «Скопировать лог» — до 200)
   };
@@ -1630,6 +1631,16 @@
 
     click() { this.tone(720, 0.07, 'sine', 0.22, 980); },
 
+    // Улёт стрелки подряд: мягкий ксилофон, каждая следующая — ступенью выше (step 0..7,
+    // гамма до мажора C5…C6 — 8 ступеней = октава, в тон музыке)
+    COMBO: [0, 2, 4, 5, 7, 9, 11, 12],
+    combo(step) {
+      const f = 523.25 * Math.pow(2, this.COMBO[clamp(step | 0, 0, 7)] / 12);
+      this.tone(f, 0.55, 'sine', 0.2);
+      this.tone(f * 2, 0.22, 'triangle', 0.045);
+      this.tone(f * 3.93, 0.07, 'sine', 0.05);   // «деревянный» призвук удара
+    },
+
     whoosh() {
       if (!this._ready()) return;
       const t = this.ctx.currentTime;
@@ -1642,7 +1653,7 @@
       bp.frequency.exponentialRampToValueAtTime(2600, t + 0.28);
       const g = this.ctx.createGain();
       g.gain.setValueAtTime(0.0001, t);
-      g.gain.exponentialRampToValueAtTime(0.32, t + 0.06);
+      g.gain.exponentialRampToValueAtTime(0.2, t + 0.06);
       g.gain.exponentialRampToValueAtTime(0.0001, t + 0.34);
       src.connect(bp); bp.connect(g); g.connect(this.sfx);
       src.start(t); src.stop(t + 0.4);
@@ -1932,28 +1943,112 @@
   // ============================================================
   // Renderer (Canvas 2D)
   // ============================================================
+  // «Конфетные» глянцевые плитки на сине-фиолетовом фоне (как на обложке):
+  // tiles — основной цвет, shadows — торец снизу, lights — светлый верх градиента
   const COLORS = {
-    tiles: ['#7FB3E3', '#F0A783', '#8DCBA6', '#B6A2E0'],   // вверх, вправо, вниз, влево
-    shadows: ['#5F93C4', '#D3876A', '#6CAA86', '#9583C2'],
-    slot: 'rgba(120, 105, 90, 0.08)',
-    error: '#E66A6A',
-    hint: '#F5C04E'
+    tiles: ['#3E8BFF', '#FF8A2A', '#25C96A', '#A25BFF'],   // вверх, вправо, вниз, влево
+    shadows: ['#1D57CF', '#D2600B', '#12964B', '#6E2FD4'],
+    lights: ['#8EC3FF', '#FFC27E', '#86F0B0', '#D2A6FF'],
+    plate: 'rgba(14, 6, 52, 0.38)',
+    slot: 'rgba(255, 255, 255, 0.07)',
+    error: '#FF4058',
+    hint: '#FFD54A'
   };
 
   function roundRectPath(ctx, x, y, w, h, r) {
     r = Math.min(r, w / 2, h / 2);
     ctx.beginPath();
-    ctx.moveTo(x + r, y);
-    ctx.lineTo(x + w - r, y);
-    ctx.quadraticCurveTo(x + w, y, x + w, y + r);
-    ctx.lineTo(x + w, y + h - r);
-    ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
-    ctx.lineTo(x + r, y + h);
-    ctx.quadraticCurveTo(x, y + h, x, y + h - r);
-    ctx.lineTo(x, y + r);
-    ctx.quadraticCurveTo(x, y, x + r, y);
-    ctx.closePath();
+    addRoundRect(ctx, x, y, w, h, r);
   }
+  // контур скруглённого прямоугольника — в текущий путь (или Path2D)
+  function addRoundRect(p, x, y, w, h, r) {
+    r = Math.min(r, w / 2, h / 2);
+    p.moveTo(x + r, y);
+    p.lineTo(x + w - r, y);
+    p.quadraticCurveTo(x + w, y, x + w, y + r);
+    p.lineTo(x + w, y + h - r);
+    p.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+    p.lineTo(x + r, y + h);
+    p.quadraticCurveTo(x, y + h, x, y + h - r);
+    p.lineTo(x, y + r);
+    p.quadraticCurveTo(x, y, x + r, y);
+    p.closePath();
+  }
+
+  // Упрощённые анимации (prefers-reduced-motion): без тряски, полёта частиц и влёта плиток
+  const Motion = {
+    reduced: false,
+    init() {
+      try {
+        const mq = global.matchMedia && global.matchMedia('(prefers-reduced-motion: reduce)');
+        if (!mq) return;
+        this.reduced = !!mq.matches;
+        const on = () => { this.reduced = !!mq.matches; };
+        if (mq.addEventListener) mq.addEventListener('change', on); else if (mq.addListener) mq.addListener(on);
+      } catch (e) { /* ignore */ }
+    }
+  };
+
+  // Частицы (вспышки, осколки, конфетти поля): пул ограничен, время — игровое (на паузе стоят)
+  const Particles = {
+    list: [],
+    MAX: 260,
+    // o: { x, y, vx, vy, life, size, color, g (гравитация), drag, shape: 'dot' | 'sq' | 'spark', rot, vr }
+    add(o) {
+      if (this.list.length >= this.MAX) this.list.shift();
+      o.max = o.life;
+      this.list.push(o);
+    },
+    // разлёт из точки: n частиц цвета color со скоростью ~speed (px/с)
+    burst(x, y, color, n, speed, size, opt) {
+      opt = opt || {};
+      if (Motion.reduced) n = Math.min(n, 4);
+      for (let k = 0; k < n; k++) {
+        const a = Math.random() * Math.PI * 2, v = speed * (0.35 + Math.random() * 0.75);
+        this.add({
+          x, y, vx: Math.cos(a) * v + (opt.vx || 0), vy: Math.sin(a) * v + (opt.vy || 0),
+          life: (opt.life || 0.5) * (0.6 + Math.random() * 0.6), size: size * (0.6 + Math.random() * 0.7),
+          color: Array.isArray(color) ? color[k % color.length] : color, g: opt.g || 0, drag: opt.drag || 3,
+          shape: opt.shape || 'dot', rot: Math.random() * 6.28, vr: (Math.random() - 0.5) * 14
+        });
+      }
+    },
+    update(dt) {
+      const l = this.list;
+      let w = 0;
+      for (let k = 0; k < l.length; k++) {
+        const p = l[k];
+        p.life -= dt;
+        if (p.life <= 0) continue;
+        const f = Math.max(0, 1 - p.drag * dt);
+        p.vx *= f; p.vy = p.vy * f + p.g * dt;
+        p.x += p.vx * dt; p.y += p.vy * dt;
+        p.rot += p.vr * dt;
+        l[w++] = p;
+      }
+      l.length = w;
+    },
+    draw(ctx) {
+      for (const p of this.list) {
+        const k = p.life / p.max;
+        ctx.globalAlpha = k < 0.4 ? k / 0.4 : 1;
+        ctx.fillStyle = p.color;
+        const s = p.size * (0.5 + 0.5 * k);
+        if (p.shape === 'sq') {
+          ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot);
+          ctx.fillRect(-s / 2, -s / 2, s, s * 0.7);
+          ctx.restore();
+        } else if (p.shape === 'spark') {
+          ctx.fillRect(p.x - s, p.y - s * 0.18, s * 2, s * 0.36);
+          ctx.fillRect(p.x - s * 0.18, p.y - s, s * 0.36, s * 2);
+        } else {
+          ctx.beginPath(); ctx.arc(p.x, p.y, s / 2, 0, Math.PI * 2); ctx.fill();
+        }
+      }
+      ctx.globalAlpha = 1;
+    },
+    clear() { this.list.length = 0; }
+  };
 
   const Renderer = {
     canvas: null,
@@ -1968,8 +2063,17 @@
     hintIdx: -1,
     levelStart: 0,
     readyAt: 0,        // момент (nowSec), когда все стрелки появились полностью
+    APPEAR: 0.38,      // длительность влёта одной плитки
+    sparkles: [],      // мерцающие искры фона
+    sprites: new Map(),
+    shakeAt: -1, shakeAmp: 0,   // тряска экрана при ошибке
+    errorAt: -1,                // красная вспышка по краям
+    overlays: [],               // эффекты поверх поля: { kind, t0, dur, x, y, ... } (бомба, молот)
+    tutorial: null,             // обучение: { step, idx, blocker, text } (Game.tutorial)
+    selectMode: null,           // выбор клетки для бустера: 'bomb' | 'hammer'
 
     init(canvas) {
+      Motion.init();
       this.canvas = canvas;
       this.ctx = canvas.getContext('2d');
       const stage = canvas.parentElement;
@@ -1989,6 +2093,7 @@
       this.h = Math.max(1, h);
       this.canvas.width = Math.round(this.w * this.dpr);
       this.canvas.height = Math.round(this.h * this.dpr);
+      this.makeSparkles();
       this.computeLayout();
       this.draw(nowSec());   // смена размера очищает canvas: перерисовать сразу, даже на паузе
     },
@@ -2006,35 +2111,91 @@
       }
     },
 
+    // Искры фона: число по площади (не больше 46), координаты — доли экрана
+    makeSparkles() {
+      const n = clamp(Math.round(this.w * this.h / 11000), 12, 46);
+      if (this.sparkles.length === n) return;
+      this.sparkles = [];
+      for (let k = 0; k < n; k++) {
+        this.sparkles.push({
+          x: Math.random(), y: Math.random(), r: 0.8 + Math.random() * 1.8,
+          ph: Math.random() * 6.28, sp: 0.6 + Math.random() * 1.4, vy: 0.004 + Math.random() * 0.01,
+          big: Math.random() < 0.22
+        });
+      }
+    },
+    drawSparkles(ctx, t) {
+      ctx.fillStyle = '#FFFFFF';
+      const still = Motion.reduced;
+      for (const s of this.sparkles) {
+        const tw = still ? 0.5 : Math.max(0, Math.sin(t * s.sp + s.ph));
+        const a = 0.12 + 0.55 * tw * tw * tw;
+        let y = s.y - (still ? 0 : t * s.vy);
+        y = (y - Math.floor(y)) * this.h;
+        const x = s.x * this.w;
+        ctx.globalAlpha = a;
+        if (s.big) {
+          const r = s.r * (1.6 + tw);
+          ctx.fillRect(x - r, y - 0.6, r * 2, 1.2);
+          ctx.fillRect(x - 0.6, y - r, 1.2, r * 2);
+        }
+        ctx.beginPath(); ctx.arc(x, y, s.r * 0.7, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+    },
+
     computeLayout() {
       if (!this.board) return;
       const { cols, rows } = this.board;
-      const pad = Math.min(this.w, this.h) * 0.04 + 8;
+      const pad = Math.min(this.w, this.h) * 0.04 + 12;
       const cell = Math.floor(Math.min((this.w - pad * 2) / cols, (this.h - pad * 2) / rows, 92));
       this.layout.cell = Math.max(12, cell);
       this.layout.ox = Math.round((this.w - this.layout.cell * cols) / 2);
       this.layout.oy = Math.round((this.h - this.layout.cell * rows) / 2);
+      this.buildPaths();
+    },
+    // Подложка поля (объединение клеток фигуры) и слоты — Path2D один раз на раскладку
+    buildPaths() {
+      this.platePath = this.slotPath = null;
+      if (!this.board || typeof Path2D === 'undefined') return;
+      const { cell, ox, oy } = this.layout;
+      const { cols, mask } = this.board;
+      const plate = new Path2D(), slots = new Path2D();
+      const e = cell * 0.16, ss = cell * 0.86;
+      const full = mask.every(m => m);
+      if (full) addRoundRect(plate, ox - e, oy - e, cell * cols + e * 2, cell * this.board.rows + e * 2, cell * 0.42);
+      for (let i = 0; i < mask.length; i++) {
+        if (!mask[i]) continue;
+        const c = i % cols, r = (i / cols) | 0;
+        const x = ox + c * cell, y = oy + r * cell;
+        if (!full) addRoundRect(plate, x - e, y - e, cell + e * 2, cell + e * 2, cell * 0.36);
+        addRoundRect(slots, x + (cell - ss) / 2, y + (cell - ss) / 2, ss, ss, ss * 0.26);
+      }
+      this.platePath = plate;
+      this.slotPath = slots;
     },
 
     setBoard(board, t) {
       this.board = board;
       this.pieces.clear();
       this.flying = [];
+      this.overlays = [];
       this.hintIdx = -1;
+      this.tutorial = null;
+      this.selectMode = null;
       this.levelStart = t;
+      Particles.clear();
       let lastAppear = 0;
       for (let i = 0; i < board.grid.length; i++) {
         const d = board.grid[i];
         if (d < 0) continue;
         const c = i % board.cols, r = (i / board.cols) | 0;
-        this.pieces.set(i, {
-          idx: i, c, r, dir: d,
-          appear: 0.05 + (c + r) * 0.035,
-          shake: -1, flash: -1, blockFlash: -1
-        });
-        lastAppear = Math.max(lastAppear, 0.05 + (c + r) * 0.035);
+        // плитки влетают друг за другом (по диагонали, с лёгким разбросом)
+        const appear = 0.08 + (c + r) * 0.032 + ((i * 7919) % 5) * 0.012;
+        this.pieces.set(i, { idx: i, c, r, dir: d, appear, shake: -1, flash: -1, blockFlash: -1 });
+        lastAppear = Math.max(lastAppear, appear);
       }
-      this.readyAt = t + lastAppear + 0.38;   // 0.38 — длительность появления (drawStatic)
+      this.readyAt = t + lastAppear + this.APPEAR;
       this.computeLayout();
     },
 
@@ -2052,13 +2213,18 @@
       this.board = null;
       this.pieces.clear();
       this.flying = [];
+      this.overlays = [];
       this.hintIdx = -1;
+      this.tutorial = null;
+      this.selectMode = null;
+      Particles.clear();
     },
 
     cellCenter(c, r) {
       const { cell, ox, oy } = this.layout;
       return [ox + (c + 0.5) * cell, oy + (r + 0.5) * cell];
     },
+    idxCenter(i) { return this.cellCenter(i % this.board.cols, (i / this.board.cols) | 0); },
 
     hit(x, y) {
       if (!this.board) return -1;
@@ -2080,8 +2246,22 @@
       else if (dx < 0) dist = cx + cell;
       else if (dy > 0) dist = this.h - cy + cell;
       else dist = cy + cell;
-      p.fly = { t0: t, dur: clamp(0.3 + dist / 2400, 0.32, 0.6), dist };
+      p.fly = { t0: t, dur: clamp(0.34 + dist / 2200, 0.36, 0.62), dist };
       this.flying.push(p);
+      // вспышка на старте: искры цвета плитки + белые
+      Particles.burst(cx, cy, [COLORS.tiles[p.dir], COLORS.lights[p.dir], '#FFFFFF'], 12, cell * 4.2, cell * 0.16, { life: 0.42, drag: 5 });
+    },
+
+    // Плитка разлетается на месте (бомба, молот): осколки цвета плитки
+    shatter(i, t, power) {
+      const p = this.pieces.get(i);
+      if (!p) return;
+      this.pieces.delete(i);
+      const [cx, cy] = this.cellCenter(p.c, p.r);
+      const cell = this.layout.cell;
+      Particles.burst(cx, cy, [COLORS.tiles[p.dir], COLORS.shadows[p.dir], COLORS.lights[p.dir]], 14, cell * 5 * (power || 1), cell * 0.24,
+        { life: 0.7, g: cell * 14, drag: 2.2, shape: 'sq' });
+      Particles.burst(cx, cy, '#FFFFFF', 4, cell * 3, cell * 0.12, { life: 0.3, shape: 'spark' });
     },
 
     shake(i, blocker, t) {
@@ -2089,32 +2269,68 @@
       if (p) { p.shake = t; p.flash = t; }
       const b = this.pieces.get(blocker);
       if (b) b.blockFlash = t;
+      this.errorAt = t;
+      this.screenShake(t, this.layout.cell * 0.09);
+    },
+    screenShake(t, amp) {
+      if (Motion.reduced) return;
+      this.shakeAt = t;
+      this.shakeAmp = amp;
+    },
+    // Эффект поверх поля (бомба: kind 'bomb', молот: 'hammer') — см. drawOverlays
+    effect(kind, i, t, dur) {
+      const [x, y] = this.idxCenter(i);
+      this.overlays.push({ kind, t0: t, dur, x, y });
     },
 
     isAnimating() { return this.flying.length > 0; },
 
     draw(t) {
+      const dt = this.lastDrawT != null ? clamp(t - this.lastDrawT, 0, 0.05) : 0;
       this.lastDrawT = t;
       const ctx = this.ctx;
       ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
       ctx.clearRect(0, 0, this.w, this.h);
-      if (!this.board) return;
+      this.drawSparkles(ctx, t);
+      Particles.update(dt);
+      if (!this.board) { Particles.draw(ctx); return; }
 
       const { cell } = this.layout;
       const lt = t - this.levelStart;
 
-      // Слоты (форма поля)
-      const slotA = clamp(lt / 0.3, 0, 1);
-      ctx.fillStyle = COLORS.slot;
-      ctx.globalAlpha = slotA;
-      const ss = cell * 0.86;
-      for (let i = 0; i < this.board.mask.length; i++) {
-        if (!this.board.mask[i]) continue;
-        const [cx, cy] = this.cellCenter(i % this.board.cols, (i / this.board.cols) | 0);
-        roundRectPath(ctx, cx - ss / 2, cy - ss / 2, ss, ss, ss * 0.26);
-        ctx.fill();
+      // тряска экрана при ошибке
+      ctx.save();
+      if (this.shakeAt >= 0) {
+        const q = (t - this.shakeAt) / 0.32;
+        if (q < 1 && q >= 0) {
+          const k = (1 - q) * (1 - q) * this.shakeAmp;
+          ctx.translate(Math.sin(q * Math.PI * 7) * k, Math.cos(q * Math.PI * 5) * k * 0.5);
+        } else this.shakeAt = -1;
       }
-      ctx.globalAlpha = 1;
+
+      // Подложка поля и слоты (форма поля)
+      const slotA = Motion.reduced ? 1 : clamp(lt / 0.3, 0, 1);
+      if (this.platePath) {
+        ctx.globalAlpha = slotA;
+        ctx.fillStyle = COLORS.plate;
+        ctx.fill(this.platePath);
+        ctx.fillStyle = COLORS.slot;
+        ctx.fill(this.slotPath);
+        ctx.globalAlpha = 1;
+      }
+
+      // режим выбора клетки (бомба/молот): поле мягко пульсирует
+      if (this.selectMode) {
+        const k = 0.5 + 0.5 * Math.sin(t * 6);
+        ctx.save();
+        ctx.globalAlpha = 0.25 + 0.25 * k;
+        ctx.strokeStyle = this.selectMode === 'bomb' ? '#FF6B3D' : COLORS.hint;
+        ctx.lineWidth = Math.max(2, cell * 0.06);
+        const { ox, oy } = this.layout, e = cell * 0.22;
+        roundRectPath(ctx, ox - e, oy - e, cell * this.board.cols + e * 2, cell * this.board.rows + e * 2, cell * 0.45);
+        ctx.stroke();
+        ctx.restore();
+      }
 
       // Стоящие стрелки
       for (const p of this.pieces.values()) this.drawStatic(ctx, p, t, lt);
@@ -2124,7 +2340,23 @@
         const p = this.flying[k];
         const q = (t - p.fly.t0) / p.fly.dur;
         if (q >= 1) { this.flying.splice(k, 1); continue; }
-        this.drawFlying(ctx, p, q);
+        this.drawFlying(ctx, p, q, dt);
+      }
+      Particles.draw(ctx);
+      this.drawOverlays(ctx, t);
+      this.drawTutorial(ctx, t);
+      ctx.restore();
+
+      // красная вспышка по краям при ошибке
+      if (this.errorAt >= 0) {
+        const q = (t - this.errorAt) / 0.38;
+        if (q < 1 && q >= 0) {
+          const g = ctx.createRadialGradient(this.w / 2, this.h / 2, Math.min(this.w, this.h) * 0.3, this.w / 2, this.h / 2, Math.max(this.w, this.h) * 0.75);
+          g.addColorStop(0, 'rgba(255,40,70,0)');
+          g.addColorStop(1, 'rgba(255,40,70,' + (0.42 * (1 - q)).toFixed(3) + ')');
+          ctx.fillStyle = g;
+          ctx.fillRect(0, 0, this.w, this.h);
+        } else this.errorAt = -1;
       }
     },
 
@@ -2133,18 +2365,21 @@
       let [x, y] = this.cellCenter(p.c, p.r);
       const s = cell * 0.86;
 
-      // появление
-      const a = clamp((lt - p.appear) / 0.38, 0, 1);
+      // влёт: плитка падает сверху с отскоком (упрощённо — только проявление)
+      const a = clamp((lt - p.appear) / this.APPEAR, 0, 1);
       if (a <= 0) return;
-      let scale = a < 1 ? Math.max(0, Ease.outBack(a)) : 1;
-      let alpha = Math.min(1, a * 1.6);
+      let scale = 1, alpha = Math.min(1, a * 2);
+      if (a < 1 && !Motion.reduced) {
+        y -= (1 - Ease.outCubic(a)) * cell * 0.9;
+        scale = 0.55 + 0.45 * Math.max(0, Ease.outBack(a, 2.2));
+      }
 
       // тряска при ошибке — дёргается в сторону препятствия
       let flashK = 0;
       if (p.shake >= 0) {
         const q = (t - p.shake) / 0.45;
         if (q < 1) {
-          const off = Math.sin(q * Math.PI * 6) * (1 - q) * (1 - q) * cell * 0.14;
+          const off = Math.sin(q * Math.PI * 6) * (1 - q) * (1 - q) * cell * 0.16;
           x += DIRS[p.dir].dx * off;
           y += DIRS[p.dir].dy * off;
         } else p.shake = -1;
@@ -2159,10 +2394,10 @@
       if (p.idx === this.hintIdx && a >= 1) {
         const k = 0.5 + 0.5 * Math.sin(t * 5);
         ctx.save();
-        ctx.globalAlpha = 0.45 + 0.45 * k;
+        ctx.globalAlpha = 0.5 + 0.45 * k;
         ctx.strokeStyle = COLORS.hint;
-        ctx.lineWidth = Math.max(2, cell * 0.07);
-        const hs = s * (1.08 + 0.06 * k);
+        ctx.lineWidth = Math.max(2, cell * 0.08);
+        const hs = s * (1.1 + 0.07 * k);
         roundRectPath(ctx, x - hs / 2, y - hs / 2, hs, hs, hs * 0.3);
         ctx.stroke();
         ctx.restore();
@@ -2176,10 +2411,10 @@
         const q = (t - p.blockFlash) / 0.7;
         if (q < 1) {
           ctx.save();
-          ctx.globalAlpha = (1 - q) * 0.9;
+          ctx.globalAlpha = (1 - q) * 0.95;
           ctx.strokeStyle = COLORS.error;
-          ctx.lineWidth = Math.max(2, cell * 0.06);
-          const bs = s * (1.04 + q * 0.12);
+          ctx.lineWidth = Math.max(2, cell * 0.07);
+          const bs = s * (1.06 + q * 0.14);
           roundRectPath(ctx, x - bs / 2, y - bs / 2, bs, bs, bs * 0.3);
           ctx.stroke();
           ctx.restore();
@@ -2187,69 +2422,289 @@
       }
     },
 
-    drawFlying(ctx, p, q) {
+    // Улёт: «поп» (сжатие → растяжение), полёт с ускорением и цветным шлейфом
+    drawFlying(ctx, p, q, dt) {
       const cell = this.layout.cell;
       const [cx, cy] = this.cellCenter(p.c, p.r);
       const { dx, dy } = DIRS[p.dir];
       const s = cell * 0.86;
-      // замах назад + ускорение вперёд
-      const back = q < 0.22 ? -Math.sin((q / 0.22) * Math.PI) * cell * 0.1 : 0;
-      const fwd = q < 0.12 ? 0 : Ease.inCubic((q - 0.12) / 0.88) * p.fly.dist;
-      const off = back + fwd;
-      const stretch = clamp((q - 0.12) * 0.6, 0, 0.35);
-      const alpha = q > 0.75 ? 1 - (q - 0.75) / 0.25 : 1;
-      const sx = dx !== 0 ? 1 + stretch : 1 - stretch * 0.35;
-      const sy = dy !== 0 ? 1 + stretch : 1 - stretch * 0.35;
+      const POP = 0.16;
+      let along, perp, off;
+      if (q < POP) {
+        const k = Math.sin((q / POP) * Math.PI);
+        along = 1 - 0.24 * k; perp = 1 + 0.18 * k; off = -k * cell * 0.07;
+      } else {
+        const u = (q - POP) / (1 - POP);
+        off = Ease.inCubic(u) * p.fly.dist;
+        along = 1 + Math.min(0.42, u * 1.1); perp = 1 - Math.min(0.16, u * 0.5);
+      }
+      const alpha = q > 0.8 ? 1 - (q - 0.8) / 0.2 : 1;
+      const sx = dx !== 0 ? along : perp;
+      const sy = dy !== 0 ? along : perp;
+      const hx = cx + dx * off, hy = cy + dy * off;
 
-      // шлейф
-      if (fwd > 0) {
-        for (let k = 1; k <= 2; k++) {
-          const tr = off - k * cell * 0.28 * (0.4 + q);
-          this.drawTile(ctx, cx + dx * tr, cy + dy * tr, s, p.dir, sx, sy, alpha * (0.22 / k), 0, false);
+      // шлейф: полоса цвета плитки, гаснет к хвосту
+      if (off > cell * 0.15) {
+        const len = Math.min(off, cell * 0.8 + off * 0.45);
+        const tx = hx - dx * len, ty = hy - dy * len;
+        const g = ctx.createLinearGradient(tx, ty, hx, hy);
+        const [r, gg, b] = hexToRgb(COLORS.lights[p.dir]);
+        g.addColorStop(0, 'rgba(' + r + ',' + gg + ',' + b + ',0)');
+        g.addColorStop(1, 'rgba(' + r + ',' + gg + ',' + b + ',' + (0.7 * alpha).toFixed(3) + ')');
+        ctx.save();
+        ctx.strokeStyle = g;
+        ctx.lineCap = 'round';
+        ctx.lineWidth = s * 0.5;
+        ctx.beginPath(); ctx.moveTo(tx, ty); ctx.lineTo(hx, hy); ctx.stroke();
+        ctx.restore();
+        // искорки за плиткой
+        if (dt > 0 && !Motion.reduced && Math.random() < 0.7) {
+          Particles.add({
+            x: hx - dx * s * 0.4 + (Math.random() - 0.5) * s * 0.4 * (dy !== 0 ? 1 : 0),
+            y: hy - dy * s * 0.4 + (Math.random() - 0.5) * s * 0.4 * (dx !== 0 ? 1 : 0),
+            vx: (Math.random() - 0.5) * cell, vy: (Math.random() - 0.5) * cell,
+            life: 0.3, size: cell * 0.1, color: Math.random() < 0.5 ? '#FFFFFF' : COLORS.lights[p.dir],
+            g: 0, drag: 2, shape: 'dot', rot: 0, vr: 0
+          });
         }
       }
-      this.drawTile(ctx, cx + dx * off, cy + dy * off, s, p.dir, sx, sy, alpha, 0, false);
+      this.drawTile(ctx, hx, hy, s, p.dir, sx, sy, alpha, 0, false);
     },
 
+    // Эффекты бустеров: бомба — вспышка и ударная волна, молот — замах и удар
+    drawOverlays(ctx, t) {
+      const cell = this.layout.cell;
+      for (let k = this.overlays.length - 1; k >= 0; k--) {
+        const o = this.overlays[k];
+        const q = (t - o.t0) / o.dur;
+        if (q >= 1) { this.overlays.splice(k, 1); continue; }
+        if (q < 0) continue;
+        ctx.save();
+        if (o.kind === 'bomb') {
+          // вспышка
+          const fr = cell * (0.6 + 2.2 * Ease.outCubic(q));
+          const g = ctx.createRadialGradient(o.x, o.y, 0, o.x, o.y, fr);
+          g.addColorStop(0, 'rgba(255,250,220,' + (0.9 * (1 - q)).toFixed(3) + ')');
+          g.addColorStop(0.45, 'rgba(255,170,60,' + (0.6 * (1 - q)).toFixed(3) + ')');
+          g.addColorStop(1, 'rgba(255,80,40,0)');
+          ctx.fillStyle = g;
+          ctx.beginPath(); ctx.arc(o.x, o.y, fr, 0, Math.PI * 2); ctx.fill();
+          // ударная волна
+          ctx.globalAlpha = 1 - q;
+          ctx.strokeStyle = '#FFFFFF';
+          ctx.lineWidth = Math.max(2, cell * 0.12 * (1 - q));
+          ctx.beginPath(); ctx.arc(o.x, o.y, cell * (0.4 + 2.6 * Ease.outCubic(q)), 0, Math.PI * 2); ctx.stroke();
+        } else if (o.kind === 'hammer') {
+          // замах (0–0.45) → удар (0.45) → отскок и исчезновение
+          const hit = 0.45;
+          const ang = q < hit ? lerp(-1.3, 0.05, Ease.inCubic(q / hit))
+            : 0.05 + 0.14 * Math.sin(((q - hit) / (1 - hit)) * Math.PI * 2) * (1 - q);
+          ctx.save();
+          ctx.globalAlpha = q > 0.8 ? (1 - q) / 0.2 : 1;
+          ctx.translate(o.x + cell * 0.55, o.y + cell * 0.55);
+          ctx.rotate(ang);
+          this.drawHammer(ctx, cell);
+          ctx.restore();
+          if (q >= hit) {   // кольцо удара
+            const u = (q - hit) / (1 - hit);
+            ctx.globalAlpha = 1 - u;
+            ctx.strokeStyle = COLORS.hint;
+            ctx.lineWidth = Math.max(2, cell * 0.09 * (1 - u));
+            ctx.beginPath(); ctx.arc(o.x, o.y, cell * (0.3 + 0.9 * u), 0, Math.PI * 2); ctx.stroke();
+          }
+        }
+        ctx.restore();
+      }
+    },
+    // Молот: рукоять из точки вращения (0,0) вверх-влево, боёк на конце
+    drawHammer(ctx, cell) {
+      const L = cell * 1.05, w = cell * 0.14;
+      ctx.fillStyle = '#B9733A';
+      roundRectPath(ctx, -w / 2, -L, w, L, w / 2);
+      ctx.fill();
+      ctx.fillStyle = '#E8EDF7';
+      roundRectPath(ctx, -cell * 0.42, -L - cell * 0.22, cell * 0.84, cell * 0.36, cell * 0.08);
+      ctx.fill();
+      ctx.fillStyle = '#9FA9BF';
+      ctx.fillRect(-cell * 0.42, -L - cell * 0.02, cell * 0.84, cell * 0.12);
+    },
+
+    // Обучение: пальчик на свободной стрелке / подсветка занятой и подпись над полем
+    drawTutorial(ctx, t) {
+      const tu = this.tutorial;
+      if (!tu || !this.appeared(t)) return;
+      const cell = this.layout.cell;
+      const s = cell * 0.86;
+      const pulse = 0.5 + 0.5 * Math.sin(t * 5);
+      if (tu.blocker >= 0 && this.pieces.has(tu.blocker)) {
+        const [bx, by] = this.idxCenter(tu.blocker);
+        ctx.save();
+        ctx.globalAlpha = 0.55 + 0.4 * pulse;
+        ctx.strokeStyle = COLORS.hint;
+        ctx.setLineDash([cell * 0.12, cell * 0.09]);
+        ctx.lineWidth = Math.max(2, cell * 0.06);
+        const bs = s * 1.12;
+        roundRectPath(ctx, bx - bs / 2, by - bs / 2, bs, bs, bs * 0.3);
+        ctx.stroke();
+        ctx.restore();
+      }
+      if (tu.idx >= 0 && this.pieces.has(tu.idx)) {
+        const [x, y] = this.idxCenter(tu.idx);
+        ctx.save();
+        if (tu.step === 2) {   // занятая стрелка — красное кольцо
+          ctx.globalAlpha = 0.6 + 0.4 * pulse;
+          ctx.strokeStyle = COLORS.error;
+          ctx.lineWidth = Math.max(2.5, cell * 0.08);
+          const hs = s * (1.12 + 0.06 * pulse);
+          roundRectPath(ctx, x - hs / 2, y - hs / 2, hs, hs, hs * 0.3);
+          ctx.stroke();
+        } else {               // пальчик: тянется к стрелке и «нажимает»
+          const k = Motion.reduced ? 0 : Math.max(0, Math.sin(t * 4));
+          ctx.font = Math.round(cell * 0.8) + 'px system-ui, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'top';
+          ctx.translate(x + cell * 0.12, y + cell * 0.12 + cell * 0.22 * (1 - k));
+          ctx.shadowColor = 'rgba(0,0,0,0.35)';
+          ctx.shadowBlur = cell * 0.12;
+          ctx.fillText('\u{1F446}', 0, 0);
+        }
+        ctx.restore();
+      }
+      if (tu.text) {
+        // подпись — над полем, по центру
+        const { ox, oy } = this.layout;
+        const cx = ox + cell * this.board.cols / 2;
+        const fs = clamp(Math.round(cell * 0.3), 15, 20);
+        ctx.save();
+        if (!this.font) this.font = getComputedStyle(document.body).fontFamily || 'system-ui, sans-serif';
+        ctx.font = '800 ' + fs + 'px ' + this.font;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        const maxW = Math.min(this.w - 24, 360);
+        const lines = this.wrap(ctx, tu.text, maxW - 28);
+        const lh = fs * 1.25, bh = lines.length * lh + 16;
+        const bw = Math.min(maxW, Math.max.apply(null, lines.map(l => ctx.measureText(l).width)) + 32);
+        const by = Math.max(6, oy - cell * 0.3 - bh - 6);
+        ctx.globalAlpha = 0.92;
+        ctx.fillStyle = '#FFFDFA';
+        roundRectPath(ctx, cx - bw / 2, by, bw, bh, 14);
+        ctx.fill();
+        ctx.globalAlpha = 1;
+        ctx.fillStyle = '#3B2A86';
+        lines.forEach((l, k) => ctx.fillText(l, cx, by + 8 + lh * (k + 0.5)));
+        ctx.restore();
+      }
+    },
+    wrap(ctx, text, maxW) {
+      const words = String(text).split(' ');
+      const out = [];
+      let line = '';
+      for (const w of words) {
+        const tryL = line ? line + ' ' + w : w;
+        if (line && ctx.measureText(tryL).width > maxW) { out.push(line); line = w; } else line = tryL;
+      }
+      if (line) out.push(line);
+      return out;
+    },
+
+    // Плитка — готовый спрайт (рисуется один раз на размер и цвет): объём, фаска, блик, тень.
+    // Подпись сохранена (её использует и промо): flashK — красная вспышка ошибки,
+    // withShadow — с мягкой тенью под плиткой.
     drawTile(ctx, x, y, s, dir, sx, sy, alpha, flashK, withShadow) {
       if (alpha <= 0 || sx <= 0 || sy <= 0) return;
+      let k = this.dpr;
+      if (ctx !== this.ctx && ctx.getTransform) { const m = ctx.getTransform(); k = Math.hypot(m.a, m.b) || 1; }
+      const px = Math.max(8, Math.round(s * k));
+      const spr = this.sprite(dir, px, !!withShadow);
       ctx.save();
       ctx.globalAlpha = alpha;
       ctx.translate(x, y);
       ctx.scale(sx, sy);
-      const r = s * 0.26;
-      const half = s / 2;
-      const base = COLORS.tiles[dir];
-      const shade = COLORS.shadows[dir];
-
-      if (withShadow) {
-        ctx.fillStyle = flashK > 0 ? mixColor(shade, '#C44E4E', flashK) : shade;
-        roundRectPath(ctx, -half, -half + s * 0.06, s, s, r);
+      const u = s / px;
+      ctx.drawImage(spr.c, -spr.cx * u, -spr.cx * u, spr.size * u, spr.size * u);
+      if (flashK > 0) {
+        ctx.globalAlpha = alpha * flashK * 0.7;
+        ctx.fillStyle = COLORS.error;
+        roundRectPath(ctx, -s / 2, -s / 2, s, s, s * 0.24);
         ctx.fill();
       }
-      ctx.fillStyle = flashK > 0 ? mixColor(base, COLORS.error, flashK) : base;
-      roundRectPath(ctx, -half, -half, s, s, r);
-      ctx.fill();
-
-      // мягкий блик
-      ctx.fillStyle = 'rgba(255,255,255,0.14)';
-      roundRectPath(ctx, -half + s * 0.08, -half + s * 0.06, s * 0.84, s * 0.4, r * 0.8);
-      ctx.fill();
-
-      // стрелка
-      ctx.rotate(DIRS[dir].angle);
-      ctx.strokeStyle = '#FFFFFF';
-      ctx.lineWidth = Math.max(2, s * 0.115);
-      ctx.lineCap = 'round';
-      ctx.lineJoin = 'round';
-      ctx.beginPath();
-      ctx.moveTo(0, s * 0.24);
-      ctx.lineTo(0, -s * 0.22);
-      ctx.moveTo(-s * 0.17, -s * 0.05);
-      ctx.lineTo(0, -s * 0.23);
-      ctx.lineTo(s * 0.17, -s * 0.05);
-      ctx.stroke();
       ctx.restore();
+    },
+
+    sprite(dir, px, shadow) {
+      const key = dir + '|' + px + '|' + (shadow ? 1 : 0);
+      let spr = this.sprites.get(key);
+      if (spr) return spr;
+      if (this.sprites.size > 64) this.sprites.clear();   // смена размеров (resize) — старые не копим
+      const pad = Math.ceil(px * 0.22);
+      const size = px + pad * 2;
+      const c = document.createElement('canvas');
+      c.width = c.height = size;
+      const g = c.getContext('2d');
+      g.translate(size / 2, size / 2);
+      const h = px / 2, r = px * 0.24;
+      const base = COLORS.tiles[dir], shade = COLORS.shadows[dir], light = COLORS.lights[dir];
+      if (shadow) {   // мягкая тень под плиткой
+        g.save();
+        g.shadowColor = 'rgba(8, 2, 40, 0.5)';
+        g.shadowBlur = px * 0.12;
+        g.shadowOffsetY = px * 0.1;
+        g.fillStyle = shade;
+        roundRectPath(g, -h, -h + px * 0.07, px, px, r);
+        g.fill();
+        g.restore();
+      }
+      // торец (объём снизу)
+      g.fillStyle = shade;
+      roundRectPath(g, -h, -h + px * 0.08, px, px, r);
+      g.fill();
+      // тело: светлый верх → основной → темнее книзу
+      const body = g.createLinearGradient(0, -h, 0, h);
+      body.addColorStop(0, light);
+      body.addColorStop(0.45, base);
+      body.addColorStop(1, mixColor(base, shade, 0.45));
+      g.fillStyle = body;
+      roundRectPath(g, -h, -h, px, px, r);
+      g.fill();
+      // фаска: светлый кант сверху
+      const rim = g.createLinearGradient(0, -h, 0, 0);
+      rim.addColorStop(0, 'rgba(255,255,255,0.7)');
+      rim.addColorStop(1, 'rgba(255,255,255,0)');
+      g.strokeStyle = rim;
+      g.lineWidth = Math.max(1, px * 0.045);
+      roundRectPath(g, -h + px * 0.03, -h + px * 0.03, px * 0.94, px * 0.94, r * 0.9);
+      g.stroke();
+      // блик сверху
+      const gl = g.createLinearGradient(0, -h + px * 0.06, 0, -h + px * 0.44);
+      gl.addColorStop(0, 'rgba(255,255,255,0.62)');
+      gl.addColorStop(1, 'rgba(255,255,255,0.04)');
+      g.fillStyle = gl;
+      roundRectPath(g, -h + px * 0.11, -h + px * 0.07, px * 0.78, px * 0.36, r * 0.75);
+      g.fill();
+      // искорка в углу
+      g.fillStyle = 'rgba(255,255,255,0.85)';
+      g.beginPath(); g.arc(-h + px * 0.2, -h + px * 0.18, px * 0.04, 0, Math.PI * 2); g.fill();
+      // стрелка с лёгкой тенью
+      g.save();
+      g.rotate(DIRS[dir].angle);
+      g.shadowColor = 'rgba(0, 0, 0, 0.28)';
+      g.shadowBlur = px * 0.04;
+      g.shadowOffsetY = px * 0.025;
+      g.strokeStyle = '#FFFFFF';
+      g.lineWidth = Math.max(2, px * 0.12);
+      g.lineCap = 'round';
+      g.lineJoin = 'round';
+      g.beginPath();
+      g.moveTo(0, px * 0.24);
+      g.lineTo(0, -px * 0.22);
+      g.moveTo(-px * 0.17, -px * 0.05);
+      g.lineTo(0, -px * 0.23);
+      g.lineTo(px * 0.17, -px * 0.05);
+      g.stroke();
+      g.restore();
+      spr = { c, size, cx: size / 2 };
+      this.sprites.set(key, spr);
+      return spr;
     }
   };
 
@@ -3060,6 +3515,8 @@
       Debug.log('hint: idle (level ' + this.level + ')');
     },
 
+    comboStep: 0,
+    comboAt: -1e9,
     onTap(x, y) {
       if (this.state !== 'playing' || AdsManager.busy || this.isPaused()) return;
       if (nowSec() < this.inputLockUntil) return;
@@ -3073,14 +3530,20 @@
       if (blocker < 0) {
         this.board.remove(i);
         Renderer.fly(i, t);
+        // нарастающий звук: следующая стрелка подряд — ступенью выше (до 8 ступеней);
+        // сброс — ошибкой или паузой между тапами дольше COMBO_RESET_SEC
+        this.comboStep = t - this.comboAt > CONFIG.COMBO_RESET_SEC ? 0 : Math.min(this.comboStep + 1, 7);
+        this.comboAt = t;
         AudioManager.whoosh();
+        AudioManager.combo(this.comboStep);
         if (Renderer.hintIdx === i) Renderer.hintIdx = -1;
         if (this.board.remaining === 0) this.win();
       } else {
+        this.comboAt = -1e9;
         Lives.lose();
         Renderer.shake(i, blocker, t);
         AudioManager.error();
-        if (navigator.vibrate) { try { navigator.vibrate(35); } catch (e) { /* ignore */ } }
+        if (navigator.vibrate) { try { navigator.vibrate(40); } catch (e) { /* ignore */ } }
         UI.updateLives(Lives.count(), true);
         if (Lives.count() <= 0) this.lose();
       }

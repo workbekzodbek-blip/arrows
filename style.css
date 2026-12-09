@@ -1,14 +1,22 @@
 /* ===== Стрелки — стили ===== */
 
 :root {
-  --bg-top: #F6F2EC;
-  --bg-bottom: #ECE6DD;
+  --bg-top: #4A35D6;
+  --bg-mid: #3A24B0;
+  --bg-bottom: #241473;
+  --bg: radial-gradient(120% 70% at 50% 0%, #6A55FF 0%, rgba(106, 85, 255, 0) 60%),
+    radial-gradient(90% 60% at 100% 100%, #8A3BE0 0%, rgba(138, 59, 224, 0) 70%),
+    linear-gradient(170deg, var(--bg-top) 0%, var(--bg-mid) 45%, var(--bg-bottom) 100%);
+  --on-bg: #FFFFFF;
+  --on-bg-soft: rgba(255, 255, 255, 0.78);
+  --glass: rgba(255, 255, 255, 0.16);
+  --glass-line: rgba(255, 255, 255, 0.28);
   --ink: #4A4540;
   --ink-soft: #8C847B;
   --card: #FFFDFA;
-  --accent: #F0A783;
-  --accent-dark: #DE8C66;
-  --heart: #EE7B7B;
+  --accent: #FF8A2A;
+  --accent-dark: #D2600B;
+  --heart: #FF4D6D;
   --heart-lost: #D9D2C9;
   --star: #F5C04E;
   --star-empty: #E3DCD2;
@@ -37,7 +45,8 @@ html, body {
   height: 100%;
   overflow: hidden;
   overscroll-behavior: none;
-  background: linear-gradient(180deg, var(--bg-top), var(--bg-bottom));
+  background: var(--bg-bottom);
+  background: var(--bg);
   color: var(--ink);
   font-family: var(--font);
   -webkit-user-select: none;
@@ -90,6 +99,8 @@ button:disabled { opacity: 0.45; cursor: default; }
 .hud-right { justify-self: end; display: flex; gap: 8px; align-items: center; }
 
 .level-label {
+  color: var(--on-bg);
+  text-shadow: 0 1px 3px rgba(20, 8, 70, 0.45);
   font-weight: 700;
   font-size: 17px;
   letter-spacing: 0.2px;
@@ -127,15 +138,15 @@ button:disabled { opacity: 0.45; cursor: default; }
   height: 40px;
   padding: 0 12px 0 10px;
   border-radius: 20px;
-  background: var(--card);
-  box-shadow: 0 2px 8px rgba(90, 70, 50, 0.12);
+  background: var(--glass);
+  box-shadow: inset 0 0 0 1px var(--glass-line);
   font-weight: 600;
   font-size: 14px;
-  color: #C9922A;
+  color: #FFD54A;
   transition: transform 0.15s ease;
 }
 .pill-btn:active:not(:disabled) { transform: scale(0.94); }
-.pill-text { color: var(--ink); }
+.pill-text { color: var(--on-bg); }
 .ad-badge {
   font-size: 9px;
   font-weight: 800;
@@ -149,11 +160,11 @@ button:disabled { opacity: 0.45; cursor: default; }
   width: 40px;
   height: 40px;
   border-radius: 50%;
-  background: var(--card);
-  box-shadow: 0 2px 8px rgba(90, 70, 50, 0.12);
+  background: var(--glass);
+  box-shadow: inset 0 0 0 1px var(--glass-line);
   display: grid;
   place-items: center;
-  color: var(--ink-soft);
+  color: var(--on-bg);
   transition: transform 0.15s ease;
 }
 .icon-btn:active { transform: scale(0.92); }
@@ -226,7 +237,8 @@ button:disabled { opacity: 0.45; cursor: default; }
   text-align: center;
   padding: 6px 20px 18px;
   font-size: 15px;
-  color: var(--ink-soft);
+  color: var(--on-bg-soft);
+  text-shadow: 0 1px 3px rgba(20, 8, 70, 0.4);
   animation: fadeUp 0.5s ease both;
 }
 
@@ -239,7 +251,7 @@ button:disabled { opacity: 0.45; cursor: default; }
   justify-content: center;
   padding: 24px;
   z-index: 10;
-  background: rgba(243, 239, 232, 0.55);
+  background: rgba(24, 10, 80, 0.5);
   -webkit-backdrop-filter: blur(6px);
   backdrop-filter: blur(6px);
   animation: fadeIn 0.3s ease both;
@@ -280,17 +292,18 @@ button:disabled { opacity: 0.45; cursor: default; }
   width: 100%;
   height: 56px;
   border-radius: 18px;
-  background: var(--accent);
+  background: linear-gradient(180deg, #FFB062 0%, var(--accent) 55%, #F57312 100%);
   color: #fff;
   font-size: 19px;
   font-weight: 700;
   letter-spacing: 0.3px;
-  box-shadow: 0 5px 0 var(--accent-dark), 0 8px 18px rgba(222, 140, 102, 0.35);
+  text-shadow: 0 1px 2px rgba(150, 60, 0, 0.35);
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.45), 0 5px 0 var(--accent-dark), 0 8px 18px rgba(210, 96, 11, 0.35);
   transition: transform 0.12s ease, box-shadow 0.12s ease;
 }
 .primary-btn:active {
   transform: translateY(4px);
-  box-shadow: 0 1px 0 var(--accent-dark), 0 3px 8px rgba(222, 140, 102, 0.3);
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.45), 0 1px 0 var(--accent-dark), 0 3px 8px rgba(210, 96, 11, 0.3);
 }
 
 .primary-btn.btn-compact {
@@ -344,8 +357,13 @@ button:disabled { opacity: 0.45; cursor: default; }
 .btn-sub { font-size: 14px; font-weight: 600; opacity: 0.9; }
 
 /* Экран победы — быстрый, не тормозит темп */
-#win { animation-duration: 0.18s; }
-.win-card { animation-duration: 0.28s; gap: 12px; padding-top: 26px; }
+/* плавное появление: фон проявляется, карточка мягко поднимается */
+#win { animation: fadeIn 0.35s ease both; }
+.win-card { animation: winIn 0.5s cubic-bezier(0.22, 1.2, 0.36, 1) 0.05s both; gap: 12px; padding-top: 26px; }
+@keyframes winIn {
+  from { opacity: 0; transform: translateY(28px) scale(0.9); }
+  to { opacity: 1; transform: none; }
+}
 .win-card .screen-title { font-size: 24px; line-height: 1.2; }
 .praise { color: var(--accent-dark); font-size: 19px; font-weight: 800; animation: praiseIn 0.35s cubic-bezier(0.2, 1.5, 0.4, 1) 0.1s both; }
 /* строка таблицы лидеров под «Дальше»: в нижнем отступе карточки, высоту не меняет */
@@ -535,8 +553,9 @@ button:disabled { opacity: 0.45; cursor: default; }
   align-items: center;
   justify-content: center;
   gap: 18px;
-  background: linear-gradient(180deg, var(--bg-top), var(--bg-bottom));
-  color: var(--ink);
+  background: var(--bg-bottom);
+  background: var(--bg);
+  color: var(--on-bg);
 }
 .boot .logo { width: 132px; height: auto; }
 .boot-title { font-size: 26px; font-weight: 800; }
@@ -544,8 +563,8 @@ button:disabled { opacity: 0.45; cursor: default; }
   width: 34px;
   height: 34px;
   border-radius: 50%;
-  border: 4px solid rgba(90, 70, 50, 0.15);
-  border-top-color: #7FB3E3;
+  border: 4px solid rgba(255, 255, 255, 0.2);
+  border-top-color: #FFFFFF;
   animation: spin 0.8s linear infinite;
 }
 .boot-error {
@@ -555,7 +574,7 @@ button:disabled { opacity: 0.45; cursor: default; }
   right: 10px;
   bottom: calc(10px + var(--safe-bottom));
   font: 11px/1.35 ui-monospace, Menlo, Consolas, monospace;
-  color: #9a4a3a;
+  color: #FFD0D0;
   white-space: pre-wrap;
   word-break: break-word;
   text-align: center;
@@ -597,3 +616,12 @@ button:disabled { opacity: 0.45; cursor: default; }
 }
 .debug-text { width: 100%; height: 120px; margin-top: 4px; touch-action: pan-y; }
 .debug-copy { position: fixed; top: 0; left: 0; width: 1px; height: 1px; opacity: 0; }
+
+/* ===== Упрощённые анимации (prefers-reduced-motion) ===== */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
