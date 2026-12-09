@@ -143,7 +143,12 @@
       back: 'Назад',
       lbPassed: '🔥 Ты обогнал {name}! Теперь ты {n}-й',
       lbNext: 'Следующий: {name} — уровень {n} (ещё {k})',
-      lbFirst: '👑 Ты на первом месте!'
+      lbFirst: '👑 Ты на первом месте!',
+      paused: 'Пауза',
+      tapToResume: 'Нажми, чтобы продолжить',
+      wasBest: 'Было: {n}',
+      tutTap: 'Нажми!',
+      tutBlocked: 'Путь занят — сначала освободи'
     },
     en: {
       title: 'Arrow Logic',
@@ -193,7 +198,12 @@
       back: 'Back',
       lbPassed: '🔥 You passed {name}! Now #{n}',
       lbNext: 'Next: {name} — level {n} ({k} to go)',
-      lbFirst: '👑 You’re #1!'
+      lbFirst: '👑 You’re #1!',
+      paused: 'Paused',
+      tapToResume: 'Tap to continue',
+      wasBest: 'Previous: {n}',
+      tutTap: 'Tap!',
+      tutBlocked: 'Path blocked — clear it first'
     },
     es: {
       title: 'Arrow Logic',
@@ -243,7 +253,12 @@
       back: 'Atrás',
       lbPassed: '🔥 ¡Superaste a {name}! Ahora eres #{n}',
       lbNext: 'Siguiente: {name} — nivel {n} (faltan {k})',
-      lbFirst: '👑 ¡Estás en primer lugar!'
+      lbFirst: '👑 ¡Estás en primer lugar!',
+      paused: 'Pausa',
+      tapToResume: 'Toca para continuar',
+      wasBest: 'Antes: {n}',
+      tutTap: '¡Toca!',
+      tutBlocked: 'Camino ocupado: libéralo primero'
     },
     pt: {
       title: 'Arrow Logic',
@@ -293,7 +308,12 @@
       back: 'Voltar',
       lbPassed: '🔥 Você ultrapassou {name}! Agora é #{n}',
       lbNext: 'Próximo: {name} — nível {n} (faltam {k})',
-      lbFirst: '👑 Você está em 1º lugar!'
+      lbFirst: '👑 Você está em 1º lugar!',
+      paused: 'Pausado',
+      tapToResume: 'Toque para continuar',
+      wasBest: 'Antes: {n}',
+      tutTap: 'Toque!',
+      tutBlocked: 'Caminho bloqueado: libere primeiro'
     },
     de: {
       title: 'Arrow Logic',
@@ -343,7 +363,12 @@
       back: 'Zurück',
       lbPassed: '🔥 {name} überholt! Jetzt Platz {n}',
       lbNext: 'Nächster: {name} – Level {n} (noch {k})',
-      lbFirst: '👑 Du bist auf Platz 1!'
+      lbFirst: '👑 Du bist auf Platz 1!',
+      paused: 'Pause',
+      tapToResume: 'Tippen zum Fortsetzen',
+      wasBest: 'Vorher: {n}',
+      tutTap: 'Tippen!',
+      tutBlocked: 'Weg blockiert – erst frei machen'
     },
     fr: {
       title: 'Arrow Logic',
@@ -393,7 +418,12 @@
       back: 'Retour',
       lbPassed: '🔥 Tu dépasses {name} ! Place {n}',
       lbNext: 'Suivant : {name} — niveau {n} (encore {k})',
-      lbFirst: '👑 Tu es premier !'
+      lbFirst: '👑 Tu es premier !',
+      paused: 'Pause',
+      tapToResume: 'Touche pour continuer',
+      wasBest: 'Avant : {n}',
+      tutTap: 'Touche !',
+      tutBlocked: 'Voie bloquée : libère-la d’abord'
     },
     it: {
       title: 'Arrow Logic',
@@ -443,7 +473,12 @@
       back: 'Indietro',
       lbPassed: '🔥 Hai superato {name}! Ora sei {n}º',
       lbNext: 'Prossimo: {name} — livello {n} (ancora {k})',
-      lbFirst: '👑 Sei al primo posto!'
+      lbFirst: '👑 Sei al primo posto!',
+      paused: 'Pausa',
+      tapToResume: 'Tocca per continuare',
+      wasBest: 'Prima: {n}',
+      tutTap: 'Tocca!',
+      tutBlocked: 'Strada occupata: liberala prima'
     },
     pl: {
       title: 'Arrow Logic',
@@ -493,7 +528,12 @@
       back: 'Wstecz',
       lbPassed: '🔥 Wyprzedzono: {name}! Miejsce {n}',
       lbNext: 'Następny: {name} — poziom {n} (jeszcze {k})',
-      lbFirst: '👑 Jesteś na 1. miejscu!'
+      lbFirst: '👑 Jesteś na 1. miejscu!',
+      paused: 'Pauza',
+      tapToResume: 'Dotknij, aby kontynuować',
+      wasBest: 'Było: {n}',
+      tutTap: 'Dotknij!',
+      tutBlocked: 'Droga zajęta — najpierw ją zwolnij'
     },
     tr: {
       title: 'Arrow Logic',
@@ -543,7 +583,12 @@
       back: 'Geri',
       lbPassed: '🔥 {name} geride kaldı! Artık {n}. sıradasın',
       lbNext: 'Sıradaki: {name} — bölüm {n} ({k} kaldı)',
-      lbFirst: '👑 Birincisin!'
+      lbFirst: '👑 Birincisin!',
+      paused: 'Duraklatıldı',
+      tapToResume: 'Devam etmek için dokun',
+      wasBest: 'Önceki: {n}',
+      tutTap: 'Dokun!',
+      tutBlocked: 'Yol kapalı — önce onu aç'
     },
     ja: {
       title: 'Arrow Logic',
@@ -593,7 +638,12 @@
       back: '戻る',
       lbPassed: '🔥 {name}を追い抜いた！ 今{n}位',
       lbNext: '次の目標：{name}（レベル{n}、あと{k}）',
-      lbFirst: '👑 1位だ！'
+      lbFirst: '👑 1位だ！',
+      paused: '一時停止',
+      tapToResume: 'タップで再開',
+      wasBest: '前回：{n}',
+      tutTap: 'タップ！',
+      tutBlocked: '道がふさがってる！先に空けよう'
     }
   };
 
@@ -800,6 +850,35 @@
     },
     isAudioEnabled() {
       try { return !this.ready || this.bridge.platform.isAudioEnabled !== false; } catch (e) { return true; }
+    },
+
+    // Свои события аналитики: bridge.analytics.send(name, data) (Bridge ≥ 2.3.0; data — плоский
+    // объект строк/чисел/булевых). Уходят в аналитику Playgama (кроме сборок с sendAnalyticsEvents:
+    // false) и в SDK площадки, если её адаптер это умеет. Без Bridge — только лог.
+    track(name, data) {
+      if (!this.ready) return false;
+      try {
+        const a = this.bridge.analytics;
+        if (!a || typeof a.send !== 'function') return false;
+        a.send(name, data || {});
+        return true;
+      } catch (e) { return false; }
+    }
+  };
+
+  // ============================================================
+  // Analytics — свои события (tutorial_complete, level_start, level_win, level_fail,
+  // booster_used, daily_gift_claimed). Только через Platform.track; все — в лог отладочной панели.
+  // ============================================================
+  const Analytics = {
+    sent: [],   // последние события (для тестов и отладки)
+    event(name, data) {
+      const d = {};
+      if (data) for (const k in data) { const v = data[k]; if (v != null && typeof v !== 'object') d[k] = v; }
+      const ok = Platform.track(name, d);
+      this.sent.push({ name, data: d });
+      if (this.sent.length > 100) this.sent.shift();
+      Debug.log('analytics ' + name + ' ' + JSON.stringify(d) + (ok ? '' : ' (no bridge)'));
     }
   };
 
@@ -1043,7 +1122,8 @@
     //   continues (продолжений за рекламу за весь забег), prevBest (рекорд на старте забега) };
     // muted — звуки выключены, musicMuted — музыка выключена;
     // lbSent — рекорд, уже принятый таблицей лидеров: { p: id игрока Bridge, s: счёт } или null.
-    data: { best: 0, run: null, muted: false, musicMuted: false, lbSent: null },
+    // tutorialDone — обучение на уровне 1 пройдено (или пропущено).
+    data: { best: 0, run: null, muted: false, musicMuted: false, lbSent: null, tutorialDone: false },
     async load() {
       let d = null;
       if (Platform.ready) {
@@ -1059,6 +1139,7 @@
       if (/[?&]reset=1(&|$)/.test((global.location && global.location.search) || '')) {
         this.data.best = 0;
         this.data.run = null;
+        this.data.tutorialDone = false;
         this.save();
       }
     },
@@ -1078,6 +1159,7 @@
         this.data.musicMuted = typeof d.musicMuted === 'boolean' ? d.musicMuted : !!d.muted;
         const l = d.lbSent;
         this.data.lbSent = l && typeof l === 'object' && typeof l.p === 'string' && Number.isFinite(l.s) ? { p: l.p, s: Math.max(0, l.s | 0) } : null;
+        this.data.tutorialDone = !!d.tutorialDone || this.data.best > 0;
       } catch (e) { /* приватный режим / битые данные — играем с нуля */ }
     },
     _validRun(r) {
@@ -1685,6 +1767,13 @@
       const notes = [523.25, 659.25, 783.99, 1046.5];
       notes.forEach((f, i) => this.tone(f, 0.32, 'triangle', 0.2, null, i * 0.1));
       this.tone(1318.5, 0.5, 'sine', 0.1, null, 0.42);
+    },
+
+    // Новый рекорд: короткая фанфара (до мажор, восходящая + аккорд)
+    fanfare() {
+      [[392, 0], [523.25, 0.12], [659.25, 0.24], [783.99, 0.36]].forEach(([f, d]) => this.tone(f, 0.22, 'triangle', 0.2, null, d));
+      [523.25, 659.25, 783.99, 1046.5].forEach(f => this.tone(f, 0.9, 'triangle', 0.12, null, 0.5));
+      this.tone(1568, 0.6, 'sine', 0.06, null, 0.55);
     },
 
     lose() {
@@ -2560,13 +2649,17 @@
           ctx.stroke();
         } else {               // пальчик: тянется к стрелке и «нажимает»
           const k = Motion.reduced ? 0 : Math.max(0, Math.sin(t * 4));
-          ctx.font = Math.round(cell * 0.8) + 'px system-ui, sans-serif';
-          ctx.textAlign = 'center';
-          ctx.textBaseline = 'top';
-          ctx.translate(x + cell * 0.12, y + cell * 0.12 + cell * 0.22 * (1 - k));
-          ctx.shadowColor = 'rgba(0,0,0,0.35)';
-          ctx.shadowBlur = cell * 0.12;
-          ctx.fillText('\u{1F446}', 0, 0);
+          // круги «нажатия» под пальцем
+          if (!Motion.reduced) {
+            const rq = (t * 1.3) % 1;
+            ctx.globalAlpha = 0.7 * (1 - rq);
+            ctx.strokeStyle = '#FFFFFF';
+            ctx.lineWidth = Math.max(2, cell * 0.05);
+            ctx.beginPath(); ctx.arc(x, y, s * (0.25 + 0.5 * rq), 0, Math.PI * 2); ctx.stroke();
+            ctx.globalAlpha = 1;
+          }
+          ctx.translate(x + cell * 0.08, y + cell * 0.05 + cell * 0.22 * (1 - k));
+          this.drawFinger(ctx, cell * 0.62);
         }
         ctx.restore();
       }
@@ -2594,6 +2687,28 @@
         lines.forEach((l, k) => ctx.fillText(l, cx, by + 8 + lh * (k + 0.5)));
         ctx.restore();
       }
+    },
+    // Пальчик: кончик указательного пальца в (0,0), кисть ниже (рисуется путями — эмодзи не везде есть)
+    drawFinger(ctx, u) {
+      ctx.shadowColor = 'rgba(10, 0, 40, 0.45)';
+      ctx.shadowBlur = u * 0.18;
+      ctx.shadowOffsetY = u * 0.06;
+      ctx.fillStyle = '#FFFFFF';
+      ctx.strokeStyle = '#3B2A86';
+      ctx.lineWidth = Math.max(1.5, u * 0.06);
+      ctx.lineJoin = 'round';
+      const fw = u * 0.26;
+      ctx.beginPath();
+      addRoundRect(ctx, -fw / 2, 0, fw, u * 0.75, fw / 2);                     // указательный
+      addRoundRect(ctx, -fw / 2 - u * 0.02, u * 0.42, u * 0.68, u * 0.62, u * 0.18);   // кисть
+      ctx.fill();
+      ctx.shadowColor = 'transparent';
+      ctx.stroke();
+      ctx.beginPath();   // согнутые пальцы
+      for (let k = 0; k < 3; k++) { const px = fw / 2 + u * 0.02 + k * u * 0.13; ctx.moveTo(px, u * 0.5); ctx.lineTo(px, u * 0.66); }
+      ctx.stroke();
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillRect(-fw / 2 + ctx.lineWidth / 2, u * 0.4, fw - ctx.lineWidth, u * 0.1);   // шов пальца и кисти
     },
     wrap(ctx, text, maxW) {
       const words = String(text).split(' ');
@@ -2716,6 +2831,7 @@
   const UI = {
     els: {},
     toastTimer: 0,
+    countUp: null,
 
     init(game) {
       const $ = id => document.getElementById(id);
@@ -2731,9 +2847,15 @@
         ad: $('ad'), adText: $('adText'), adClose: $('adClose'), toast: $('toast'),
         lbBtn: $('lbBtn'), loseLbBtn: $('loseLbBtn'), placeLine: $('placeLine'),
         leaders: $('leaders'), lbHead: $('lbHead'), lbList: $('lbList'), lbStatus: $('lbStatus'),
-        lbFoot: $('lbFoot'), lbBackBtn: $('lbBackBtn'), winGoal: $('winGoal')
+        lbFoot: $('lbFoot'), lbBackBtn: $('lbBackBtn'), winGoal: $('winGoal'),
+        pause: $('pauseOverlay'), crown: $('crown'), was: $('wasLine'), confetti: $('confetti')
       };
-      this.els.lives.innerHTML = HEART_SVG.repeat(CONFIG.LIVES);
+      // одно сердце + счётчик «×N»
+      this.els.lives.innerHTML = '<span class="heart-wrap">' + HEART_SVG + '</span><span class="lives-count"></span>';
+      this.els.heartWrap = this.els.lives.querySelector('.heart-wrap');
+      this.els.heart = this.els.lives.querySelector('.heart');
+      this.els.livesCount = this.els.lives.querySelector('.lives-count');
+      this.lastLives = -1;
       this.els.ad.addEventListener('click', () => { if (this.adCloseFn) this.adCloseFn(); });
 
       const bind = (el, fn) => el.addEventListener('click', e => {
@@ -2759,6 +2881,13 @@
       bind(this.els.lbBtn, () => game.openLeaders());
       bind(this.els.loseLbBtn, () => game.openLeaders());
       bind(this.els.lbBackBtn, () => game.closeLeaders());
+      // оверлей паузы — по pointerdown: оверлей исчезает сразу, тап не доходит до поля
+      // (без preventDefault: он погасил бы mousedown, а с ним возврат фокуса в iframe)
+      this.els.pause.addEventListener('pointerdown', () => {
+        if (AdsManager.busy) return;
+        AudioManager.unlock();
+        game.resumeFromPause();
+      });
     },
 
     hideScreens() {
@@ -2871,35 +3000,106 @@
       this.els.level.textContent = Lang.t('level', { n: level });
     },
 
-    // lives — сколько сердец сейчас; animate — анимировать потерю/получение
+    // lives — сколько сердец сейчас; animate — анимировать потерю/получение.
+    // Одно сердце и «×N»: на последней жизни сердце бьётся, при потере — трескается и рассыпается.
     updateLives(lives, animate) {
-      const hearts = this.els.lives.querySelectorAll('.heart');
-      hearts.forEach((h, i) => {
-        // теряем справа налево
-        const lost = i >= lives;
-        if (animate && lost !== h.classList.contains('lost')) {
-          h.classList.remove('pop', 'gain');
-          void h.getBoundingClientRect();
-          h.classList.add(lost ? 'pop' : 'gain');
-        } else if (!animate) h.classList.remove('pop', 'gain');
-        h.classList.toggle('lost', lost);
+      const heart = this.els.heart, cnt = this.els.livesCount;
+      const prev = this.lastLives;
+      this.lastLives = lives;
+      cnt.textContent = '\u00d7' + lives;
+      heart.classList.toggle('lost', lives <= 0);
+      heart.classList.remove('crack', 'gain', 'beat');
+      if (animate && prev >= 0 && lives !== prev) {
+        void heart.getBoundingClientRect();
+        cnt.classList.remove('bump'); void cnt.getBoundingClientRect(); cnt.classList.add('bump');
+        if (lives < prev) { heart.classList.add('crack'); this.shatterHeart(); } else heart.classList.add('gain');
+      }
+      // на последней жизни — сердцебиение (после анимации потери)
+      if (lives === 1) {
+        if (heart.classList.contains('crack') || heart.classList.contains('gain')) {
+          clearTimeout(this.beatTimer);
+          this.beatTimer = setTimeout(() => { if (this.lastLives === 1) { heart.classList.remove('crack', 'gain'); heart.classList.add('beat'); } }, 650);
+        } else heart.classList.add('beat');
+      }
+    },
+    // половинки сердца и осколки разлетаются (DOM на 0,9 с)
+    shatterHeart() {
+      const wrap = this.els.heartWrap;
+      const bits = [];
+      ['l', 'r'].forEach(side => {
+        const el = document.createElement('span');
+        el.className = 'heart-shard ' + side;
+        el.innerHTML = HEART_SVG;
+        bits.push(el);
       });
+      for (let k = 0; k < 5; k++) {
+        const el = document.createElement('i');
+        el.className = 'heart-chip';
+        el.style.setProperty('--dx', Math.round((Math.random() - 0.5) * 44) + 'px');
+        el.style.setProperty('--dy', Math.round(10 + Math.random() * 30) + 'px');
+        bits.push(el);
+      }
+      bits.forEach(el => wrap.appendChild(el));
+      setTimeout(() => bits.forEach(el => el.remove()), 900);
+    },
+
+    // Пауза площадки (не реклама): затемнение поля «⏸ Пауза»
+    setPauseOverlay(on) {
+      const el = this.els.pause;
+      if (!el || on === !el.classList.contains('hidden')) return;
+      el.classList.toggle('hidden', !on);
+      Debug.log('pause overlay ' + (on ? 'on' : 'off'));
     },
 
     // «Игра окончена»: счёт забега, рекорд (или «Новый рекорд!»),
     // «Продолжить (+1 ❤)» за рекламу — пока не исчерпан лимит на забег
-    showGameOver(score, best, newBest, canContinue) {
+    // Новый рекорд: корона, число набегает от старого рекорда (prevBest) к новому, конфетти,
+    // плашка «Новый рекорд!» и «Было: N». Без рекорда — спокойный экран.
+    showGameOver(score, best, newBest, canContinue, prevBest) {
       this.hideScreens();
-      this.els.score.textContent = String(score);
       const b = this.els.bestLine;
       b.textContent = newBest ? Lang.t('newBest') : Lang.t('best', { n: best });
       b.classList.toggle('new-best', newBest);
+      this.els.crown.classList.toggle('hidden', !newBest);
+      this.els.was.classList.toggle('hidden', !newBest);
+      this.els.was.textContent = newBest ? Lang.t('wasBest', { n: prevBest }) : '';
+      this.els.confetti.textContent = '';
+      this.countUp = null;
+      if (newBest && !Motion.reduced) {
+        this.els.score.textContent = String(prevBest);
+        this.countUp = { from: prevBest, to: score, t0: -1 };
+        this.confetti();
+      } else this.els.score.textContent = String(score);
       this.els.continueBtn.classList.toggle('hidden', !canContinue);
       this.els.resumeBtn.classList.add('hidden');
       this.setPlace(0);
       this.setLoseBusy(false);
       this.els.toast.classList.remove('show');   // «Последняя жизнь…» здесь уже не к месту
       this.els.lose.classList.remove('hidden');
+    },
+    // Кадр (Game.frame, игровые часы): счёт набегает после падения короны
+    tick(t) {
+      const c = this.countUp;
+      if (!c) return;
+      if (c.t0 < 0) c.t0 = t + 0.45;
+      const q = clamp((t - c.t0) / 1.1, 0, 1);
+      const v = Math.round(lerp(c.from, c.to, Ease.outCubic(q)));
+      if (this.els.score.textContent !== String(v)) this.els.score.textContent = String(v);
+      if (q >= 1) this.countUp = null;
+    },
+    confetti() {
+      const box = this.els.confetti;
+      const colors = COLORS.tiles.concat(['#FFD54A', '#FF4D6D', '#FFFFFF']);
+      for (let k = 0; k < 42; k++) {
+        const el = document.createElement('i');
+        el.style.left = (Math.random() * 100).toFixed(1) + '%';
+        el.style.background = colors[k % colors.length];
+        el.style.setProperty('--x', Math.round((Math.random() - 0.5) * 160) + 'px');
+        el.style.setProperty('--r', Math.round((Math.random() - 0.5) * 1440) + 'deg');
+        el.style.setProperty('--d', (1.8 + Math.random() * 1.6).toFixed(2) + 's');
+        el.style.setProperty('--w', (0.35 + Math.random() * 0.9).toFixed(2) + 's');
+        box.appendChild(el);
+      }
     },
 
     setHintEnabled(on) { this.els.hintBtn.disabled = !on; },
@@ -3291,6 +3491,8 @@
       this.lastPlayT = t;
       if (this.pending && t >= this.pending.at) { const fn = this.pending.fn; this.pending = null; fn(); }
       this.idleHint(t);
+      UI.tick(t);
+      this.updatePauseOverlay();
       Renderer.draw(t);
     },
 
@@ -3316,6 +3518,7 @@
       this.updateGameplay();
       if (!now && this.ready) { Renderer.fit(); this.frame(); }
       if (this.state === 'playing') Platform.send(now ? 'level_paused' : 'level_resumed', { level: this.level });
+      this.updatePauseOverlay();
     },
     // Потерянные события: причина висит, а её уже нет — снимаем. Плюс сторож отрисовки.
     reconcilePause() {
@@ -3431,6 +3634,19 @@
       this.setPause('blur', true);
     },
     isPaused() { return this.pauses.size > 0; },
+    // Оверлей «⏸ Пауза»: уровень на экране и пауза НЕ от рекламы (площадка, вкладка, фокус окна).
+    // Во время рекламы и пока она по Bridge ещё на экране — не показываем.
+    updatePauseOverlay() {
+      const real = this.pauses.has('platform') || this.pauses.has('blur') || this.pauses.has('hidden');
+      UI.setPauseOverlay(this.state === 'playing' && real && !this.pauses.has('ad') && !AdsManager.busy && !AdsManager.adStillOnScreen());
+    },
+    // Тап по оверлею паузы: жест пользователя — паузы сняты, звук возобновлён (кроме скрытой вкладки)
+    resumeFromPause() {
+      if (this.state !== 'playing') return;
+      this.userGesture('pause tap');
+      this.inputLockUntil = Math.max(this.inputLockUntil, nowSec() + 0.15);
+      this.updatePauseOverlay();
+    },
     // Сигнал площадке: игрок реально играет — уровень на экране, без паузы и рекламы
     updateGameplay() {
       Platform.gameplay(this.state === 'playing' && !this.isPaused() && !AdsManager.busy);
@@ -3492,6 +3708,7 @@
       this.inputLockUntil = Math.max(Renderer.readyAt, t0 + 0.3);
       this.idleFrom = this.inputLockUntil;
       UI.updateLives(Lives.count(), false);
+      this.tutorialStart(n);
       this.hintUsed = false;
       UI.setHintEnabled(true);
       Platform.send('level_started', { level: n });
@@ -3505,7 +3722,7 @@
     // С 3-го уровня автоматической подсветки нет — только кнопка «Подсказка».
     idleFrom: 0,
     idleHint(t) {
-      if (this.state !== 'playing' || Renderer.hintIdx >= 0 || this.level > CONFIG.TUTORIAL_LEVELS) return;
+      if (this.state !== 'playing' || Renderer.hintIdx >= 0 || this.level > CONFIG.TUTORIAL_LEVELS || Renderer.tutorial) return;
       const run = Run.cur;
       if (!run || run.prevBest >= CONFIG.TUTORIAL_LEVELS || !this.board) return;
       if (t - this.idleFrom < CONFIG.IDLE_HINT_SEC) return;
@@ -3515,6 +3732,43 @@
       Debug.log('hint: idle (level ' + this.level + ')');
     },
 
+    // Обучение нового игрока на уровне 1 (до первого забега с рекордом): шаг 1 — пальчик на
+    // свободной стрелке «Нажми!»; после первого улёта шаг 2 — подсветка занятой стрелки
+    // «Путь занят — сначала освободи». Тап мимо стрелок (шаг 1) или любой тап кроме свободной
+    // стрелки (шаг 2) — пропустить. Кольцо-автоподсказка через 8 с остаётся (после обучения).
+    tutorialStart(n) {
+      Renderer.tutorial = null;
+      const run = Run.cur;
+      if (n !== 1 || SaveManager.data.tutorialDone || !run || run.prevBest > 0) return;
+      const free = this.board.removable();
+      if (!free.length) return;
+      Renderer.tutorial = { step: 1, idx: free[0], blocker: -1, text: Lang.t('tutTap') };
+      Debug.log('tutorial: step 1');
+    },
+    // после первого улёта: занятая стрелка и то, что её держит
+    tutorialStep2() {
+      const g = this.board.grid;
+      for (let i = 0; i < g.length; i++) {
+        if (g[i] < 0) continue;
+        const b = this.board.firstBlocker(i);
+        if (b >= 0) {
+          Renderer.tutorial = { step: 2, idx: i, blocker: b, text: Lang.t('tutBlocked') };
+          Debug.log('tutorial: step 2');
+          return;
+        }
+      }
+      this.tutorialDone('no blocked arrow');
+    },
+    tutorialDone(why) {
+      if (!Renderer.tutorial) return;
+      Renderer.tutorial = null;
+      Debug.log('tutorial: done (' + why + ')');
+      if (SaveManager.data.tutorialDone) return;
+      SaveManager.data.tutorialDone = true;
+      SaveManager.save();
+      Analytics.event('tutorial_complete', { how: why });
+    },
+
     comboStep: 0,
     comboAt: -1e9,
     onTap(x, y) {
@@ -3522,6 +3776,16 @@
       if (nowSec() < this.inputLockUntil) return;
       AudioManager.unlock();
       const i = Renderer.hit(x, y);
+      const tu = Renderer.tutorial;
+      if (tu) {
+        const empty = i < 0 || this.board.grid[i] < 0;
+        if (tu.step === 1 && empty) { this.tutorialDone('skip'); return; }
+        // шаг 2: свободная стрелка — обычный ход и конец обучения; иначе тап только закрывает подсказку
+        if (tu.step === 2) {
+          if (empty || this.board.firstBlocker(i) >= 0) { this.idleFrom = nowSec(); this.tutorialDone('skip'); return; }
+          this.tutorialDone('freed');
+        }
+      }
       if (i < 0 || this.board.grid[i] < 0) return;
 
       const t = nowSec();
@@ -3537,8 +3801,10 @@
         AudioManager.whoosh();
         AudioManager.combo(this.comboStep);
         if (Renderer.hintIdx === i) Renderer.hintIdx = -1;
-        if (this.board.remaining === 0) this.win();
+        if (Renderer.tutorial && Renderer.tutorial.step === 1) this.tutorialStep2();
+        if (this.board.remaining === 0) { this.tutorialDone('level cleared'); this.win(); }
       } else {
+        if (Renderer.tutorial) this.tutorialDone('error');
         this.comboAt = -1e9;
         Lives.lose();
         Renderer.shake(i, blocker, t);
@@ -3584,7 +3850,7 @@
       UI.setHintEnabled(false);
       Platform.send('level_failed', { level: this.level });
       this.delay(() => {
-        if (Run.isNewBest()) AudioManager.win(); else AudioManager.lose();
+        if (Run.isNewBest()) AudioManager.fanfare(); else AudioManager.lose();
         this.showGameOver();
       }, 650);
     },
@@ -3593,7 +3859,7 @@
       this.state = 'failed';
       this.continueReady = false;
       UI.setHintEnabled(false);
-      UI.showGameOver(Run.score(), SaveManager.data.best, Run.isNewBest(), Lives.canContinue() && AdsManager.enabled('rewarded'));
+      UI.showGameOver(Run.score(), SaveManager.data.best, Run.isNewBest(), Lives.canContinue() && AdsManager.enabled('rewarded'), Run.cur ? Run.cur.prevBest : 0);
       AdsManager.showBanner();
       // «Твоё место: N» — когда таблица ответит и игрок в ней есть (экран не ждёт)
       if (Leaderboard.available()) {
@@ -3780,7 +4046,7 @@
     // Node: для тестов генератора
     module.exports = { LevelGenerator, Board, CONFIG, mulberry32, seedFromLevel, levelSeed };
   } else {
-    global.ArrowsGame = { Game, Platform, Lang, LevelGenerator, Board, SaveManager, Run, Lives, Leaderboard, AdsManager, AudioManager, Music, Renderer, UI, Debug, CONFIG };
+    global.ArrowsGame = { Game, Analytics, Particles, Motion, Platform, Lang, LevelGenerator, Board, SaveManager, Run, Lives, Leaderboard, AdsManager, AudioManager, Music, Renderer, UI, Debug, CONFIG };
     // упал старт — текст ошибки на экране загрузки (для скриншота)
     const start = () => Game.init().catch(e => {
       console.error(e);

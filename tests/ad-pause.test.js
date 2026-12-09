@@ -128,6 +128,7 @@ function scenarios(randomCount, real) {
     return {
       state: Game.state, paused: [...Game.pauses], audio: [...AudioManager.pauses], busy: AdsManager.busy,
       level: Game.level, lives: Lives.count(), px,
+      overlay: !document.getElementById('pauseOverlay').classList.contains('hidden'),
       winShown: !document.getElementById('win').classList.contains('hidden'),
       nextDisabled: document.getElementById('nextBtn').disabled,
       resumeShown: !document.getElementById('resumeBtn').classList.contains('hidden'),
@@ -248,6 +249,41 @@ function scenarios(randomCount, real) {
     if (!ok) fail++;
   }
 
+  // Оверлей «⏸ Пауза»: во время рекламы (rewarded посреди уровня, Bridge ставит паузу по рекламе
+  // и blur) — не показывается; настоящая пауза площадки — показывается и снимается вместе с ней
+  {
+    await ensurePlaying();
+    await wait(1600);
+    await ev(() => {
+      const { SaveManager } = ArrowsGame;
+      if (SaveManager.data.boosters) SaveManager.data.boosters.hint = 0;   // подсказка — за рекламу
+      window.__ovSeen = false;
+      clearInterval(window.__ovTimer);
+      window.__ovTimer = setInterval(() => { if (ArrowsGame.AdsManager.busy && !document.getElementById('pauseOverlay').classList.contains('hidden')) window.__ovSeen = true; }, 20);
+    });
+    await ev(s => { window.__mock.script = s; }, ['blur', 'adOpened', 'wait:500', 'adRewarded', 'adClosed']);
+    await page.click('#hintBtn');
+    await page.waitForFunction(() => !window.__mock.running && !ArrowsGame.AdsManager.busy, null, { timeout: 15000 });
+    await wait(400);
+    const a = await st();
+    const seen = await ev(() => { clearInterval(window.__ovTimer); return window.__ovSeen; });
+    const okAd = !seen && !a.overlay && a.state === 'playing';
+    console.log((okAd ? '✓ ' : '✗ ') + 'оверлей паузы не показывается во время рекламы' + (okAd ? '' : '  ' + JSON.stringify({ seen, a })));
+    if (!okAd) fail++;
+    await tapCenter();   // снять возможный blur после рекламы
+    await ensurePlaying();
+    await wait(1600);
+    await ev(x => window.__mock.step(x), real ? 'blur' : 'platPause');
+    await wait(150);
+    const on = await st();
+    await ev(x => window.__mock.step(x), real ? 'focus' : 'platResume');
+    await wait(150);
+    const off = await st();
+    const okOv = on.overlay && on.paused.length > 0 && !off.overlay && off.paused.length === 0;
+    console.log((okOv ? '✓ ' : '✗ ') + 'оверлей паузы: показ при паузе (' + (real ? 'blur' : 'площадка') + '), сам скрывается при её снятии' + (okOv ? '' : '  ' + JSON.stringify({ on, off })));
+    if (!okOv) fail++;
+  }
+
   // Отладочная панель: 5 быстрых тапов по «Уровень N» открывают её и НЕ снимают залипшую паузу
   {
     await ensurePlaying();
@@ -279,14 +315,20 @@ function scenarios(randomCount, real) {
     console.log((okPanel ? '✓ ' : '✗ ') + 'отладочная панель: 5 тапов по «Уровень N», живое состояние, лог, копирование' +
       (okPanel ? '' : '  ' + JSON.stringify({ d, note })));
     if (!okPanel) fail++;
-    // первый тап по полю снимает залипшую паузу площадки и срабатывает сам
-    const okTap = await tapFree();
-    console.log((okTap ? '✓ ' : '✗ ') + 'залипшая пауза (' + stuck + '): первый тап по полю снимает её и срабатывает');
+    // на поле — оверлей «Пауза»: первый тап по нему снимает залипшую паузу (ход не делается),
+    // следующий тап по свободной стрелке срабатывает
+    const ov = await st();
+    const first = await tapFree();
+    await wait(200);
+    const after = await st();
+    const okTap = ov.overlay && !first && !after.overlay && after.paused.length === 0 && await tapFree();
+    console.log((okTap ? '✓ ' : '✗ ') + 'залипшая пауза (' + stuck + '): оверлей «Пауза», тап снимает её, следующий тап срабатывает' +
+      (okTap ? '' : '  ' + JSON.stringify({ ov, first, after })));
     if (!okTap) fail++;
   }
 
   if (errors.length) { console.log('Ошибки на странице:', errors); fail++; }
-  console.log(fail ? '\nПРОВАЛ: ' + fail + ' из ' + (list.length + 2) : '\nВсе ' + (list.length + 2) + ' проверок прошли');
+  console.log(fail ? '\nПРОВАЛ: ' + fail + ' из ' + (list.length + 4) : '\nВсе ' + (list.length + 4) + ' проверок прошли');
   await browser.close();
   process.exit(fail ? 1 : 0);
 })();

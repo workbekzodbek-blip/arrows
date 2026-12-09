@@ -110,26 +110,62 @@ button:disabled { opacity: 0.45; cursor: default; }
   text-overflow: ellipsis;
 }
 
-.lives { display: flex; gap: 6px; position: relative; }
+.lives { display: flex; align-items: center; gap: 3px; position: relative; }
+/* одно сердце + счётчик «×3» */
+.heart-wrap { position: relative; width: 28px; height: 28px; flex: 0 0 auto; }
 .heart {
-  width: 24px;
-  height: 24px;
+  width: 28px;
+  height: 28px;
+  display: block;
   color: var(--heart);
-  transition: color 0.3s ease, transform 0.3s ease;
+  filter: drop-shadow(0 2px 3px rgba(120, 0, 40, 0.45));
+  transition: color 0.3s ease;
 }
-.heart.lost { color: var(--heart-lost); transform: scale(0.86); }
-.heart.pop { animation: heartPop 0.45s ease; }
+.heart.lost { color: rgba(255, 255, 255, 0.3); filter: none; }
+.lives-count {
+  min-width: 26px;
+  color: var(--on-bg);
+  font-weight: 800;
+  font-size: 18px;
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 1px 3px rgba(20, 8, 70, 0.45);
+}
+.lives-count.bump { animation: countBump 0.45s ease; }
+@keyframes countBump { 0% { transform: scale(1); } 40% { transform: scale(1.45); color: #FFB3C0; } 100% { transform: scale(1); } }
+/* последняя жизнь — сердце ритмично бьётся */
+.heart.beat { animation: heartBeat 0.95s ease-in-out infinite; }
+@keyframes heartBeat {
+  0%, 100% { transform: scale(1); }
+  14% { transform: scale(1.22); }
+  28% { transform: scale(0.96); }
+  42% { transform: scale(1.14); }
+  60% { transform: scale(1); }
+}
+.heart.crack { animation: heartCrack 0.4s ease; }
+@keyframes heartCrack {
+  0% { transform: scale(1); }
+  20% { transform: scale(1.25) rotate(-8deg); }
+  45% { transform: scale(0.9) rotate(6deg); }
+  100% { transform: scale(1); }
+}
 .heart.gain { animation: heartGain 0.6s cubic-bezier(0.2, 1.4, 0.4, 1); }
 @keyframes heartGain {
-  0% { transform: scale(0.86); }
+  0% { transform: scale(0.7); }
   45% { transform: scale(1.5); }
   100% { transform: scale(1); }
 }
-@keyframes heartPop {
-  0% { transform: scale(1); }
-  35% { transform: scale(1.35); }
-  100% { transform: scale(0.86); }
+/* потеря: сердце трескается — две половины и осколки разлетаются */
+.heart-shard { position: absolute; left: 0; top: 0; width: 28px; height: 28px; color: var(--heart); pointer-events: none; }
+.heart-shard.l { clip-path: polygon(0 0, 52% 0, 44% 30%, 56% 52%, 46% 74%, 50% 100%, 0 100%); animation: shardL 0.8s cubic-bezier(0.3, 0, 0.7, 1) forwards; }
+.heart-shard.r { clip-path: polygon(52% 0, 100% 0, 100% 100%, 50% 100%, 46% 74%, 56% 52%, 44% 30%); animation: shardR 0.8s cubic-bezier(0.3, 0, 0.7, 1) forwards; }
+@keyframes shardL { to { transform: translate(-14px, 26px) rotate(-38deg); opacity: 0; } }
+@keyframes shardR { to { transform: translate(14px, 30px) rotate(42deg); opacity: 0; } }
+.heart-chip {
+  position: absolute; left: 12px; top: 10px; width: 5px; height: 5px; border-radius: 1px;
+  background: var(--heart); pointer-events: none;
+  animation: chip 0.7s ease-out forwards;
 }
+@keyframes chip { to { transform: translate(var(--dx), var(--dy)) rotate(160deg); opacity: 0; } }
 
 .pill-btn {
   display: flex;
@@ -198,9 +234,9 @@ button:disabled { opacity: 0.45; cursor: default; }
   .hud-left, .hud-right { gap: 6px; }
   .hud .icon-btn, .hud .pill-btn { width: 36px; height: 36px; }
   .hud .home-btn { width: 32px; height: 32px; }
-  .lives { gap: 4px; }
   .level-label { font-size: 15px; }
-  .heart { width: 21px; height: 21px; }
+  .heart-wrap, .heart, .heart-shard { width: 25px; height: 25px; }
+  .lives-count { font-size: 16px; min-width: 22px; }
 }
 @media (max-width: 370px) {
   .level-label { font-size: 14px; }   /* «Уровень 123» рядом с кнопкой «Домой» */
@@ -213,8 +249,7 @@ button:disabled { opacity: 0.45; cursor: default; }
   .hud-left, .hud-right { gap: 5px; }
   .hud .home-btn { width: 30px; height: 30px; }
   .level-label { font-size: 13px; letter-spacing: 0; }
-  .lives { gap: 3px; }
-  .heart { width: 19px; height: 19px; }
+  .heart-wrap, .heart, .heart-shard { width: 23px; height: 23px; }
 }
 
 /* ===== Поле ===== */
@@ -223,6 +258,23 @@ button:disabled { opacity: 0.45; cursor: default; }
   flex: 1 1 auto;
   min-height: 0;
 }
+/* пауза площадки: затемнение поля, тап продолжает */
+.pause-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: rgba(16, 6, 56, 0.62);
+  color: #fff;
+  animation: fadeIn 0.25s ease both;
+}
+.pause-title { display: flex; align-items: center; gap: 12px; font-size: 34px; font-weight: 800; text-shadow: 0 2px 8px rgba(0, 0, 0, 0.35); }
+.pause-ico { width: 26px; height: 30px; border-left: 9px solid #fff; border-right: 9px solid #fff; border-radius: 3px; }
+.pause-sub { font-size: 15px; font-weight: 600; opacity: 0.8; padding: 0 20px; text-align: center; }
 #board {
   position: absolute;
   inset: 0;
@@ -395,6 +447,41 @@ button:disabled { opacity: 0.45; cursor: default; }
 .run-label { color: var(--ink-soft); font-size: 16px; font-weight: 700; }
 .run-score { font-size: 64px; font-weight: 800; line-height: 1.05; color: var(--ink); font-variant-numeric: tabular-nums; }
 .best-line { color: var(--ink-soft); font-size: 16px; font-weight: 700; }
+.was-line { color: var(--ink-soft); font-size: 14px; font-weight: 700; margin-top: 4px; }
+/* новый рекорд: корона падает с отскоком, конфетти */
+.lose-card { position: relative; }
+.crown {
+  position: absolute;
+  top: -34px;
+  left: 50%;
+  width: 72px;
+  height: 50px;
+  margin-left: -36px;
+  filter: drop-shadow(0 4px 6px rgba(150, 90, 0, 0.35));
+  animation: crownDrop 0.9s cubic-bezier(0.3, 0, 0.3, 1) both;
+}
+@keyframes crownDrop {
+  0% { transform: translateY(-240px) rotate(-14deg); opacity: 0; }
+  45% { transform: translateY(0) rotate(4deg); opacity: 1; }
+  62% { transform: translateY(-22px) rotate(-3deg); }
+  78% { transform: translateY(0) rotate(1deg); }
+  88% { transform: translateY(-6px); }
+  100% { transform: none; }
+}
+.confetti { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 1; }
+.confetti i {
+  position: absolute;
+  top: -20px;
+  width: 9px;
+  height: 14px;
+  border-radius: 2px;
+  animation: confettiFall var(--d) linear var(--w) forwards;
+}
+@keyframes confettiFall {
+  0% { transform: translate(0, 0) rotate(0deg); opacity: 1; }
+  100% { transform: translate(var(--x), 110vh) rotate(var(--r)); opacity: 0.9; }
+}
+#lose .card { z-index: 2; }
 .best-line.new-best {
   color: #fff;
   background: var(--star);

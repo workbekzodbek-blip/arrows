@@ -95,6 +95,11 @@
     <!-- ===== Игровое поле ===== -->
     <main id="stage" class="stage">
       <canvas id="board"></canvas>
+      <!-- пауза площадки (не реклама): затемнение; тап — продолжить -->
+      <button id="pauseOverlay" class="pause-overlay hidden" type="button">
+        <span class="pause-title"><i class="pause-ico" aria-hidden="true"></i><span data-i18n="paused"></span></span>
+        <span class="pause-sub" data-i18n="tapToResume"></span>
+      </button>
     </main>
     <div id="tip" class="tip hidden" data-i18n="tip"></div>
 
@@ -157,12 +162,21 @@
 
     <!-- ===== Игра окончена ===== -->
     <section id="lose" class="screen hidden">
-      <div class="card">
+      <div id="confetti" class="confetti" aria-hidden="true"></div>
+      <div class="card lose-card">
+        <!-- новый рекорд: корона падает сверху с отскоком -->
+        <svg id="crown" class="crown hidden" viewBox="0 0 64 44" aria-hidden="true">
+          <path d="M6 14l13 11L32 4l13 21 13-11-5 26H11z" fill="#FFC531" stroke="#E08A00" stroke-width="2.5" stroke-linejoin="round"/>
+          <rect x="11" y="35" width="42" height="6" rx="2" fill="#F5A300"/>
+          <circle cx="32" cy="24" r="4" fill="#FF4D6D"/><circle cx="20" cy="29" r="3" fill="#3E8BFF"/><circle cx="44" cy="29" r="3" fill="#25C96A"/>
+          <path d="M14 18l4 3M24 13l3 5" stroke="#FFF3B0" stroke-width="2" stroke-linecap="round"/>
+        </svg>
         <h2 class="screen-title" data-i18n="gameOver"></h2>
         <div class="run-result">
           <span class="run-label" data-i18n="levelsPassed"></span>
           <span id="runScore" class="run-score"></span>
           <span id="bestLine" class="best-line"></span>
+          <span id="wasLine" class="was-line hidden"></span>
           <span id="placeLine" class="place-line hidden"></span>
         </div>
         <button id="continueBtn" class="primary-btn btn-compact btn-continue" type="button">
