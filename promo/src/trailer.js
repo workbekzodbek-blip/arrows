@@ -51,17 +51,19 @@
       .promo-land .lives { gap: 9px; }
       .promo-land .level-label { font-size: 22px; }
       #win .card { zoom: 1.22; }
-      /* в игре экран победы нарочно быстрый (0,18 / 0,28 с); в ролике — прежние 0,3 / 0,45 с,
+      /* в игре экран победы нарочно быстрый (0,18 / 0,28 с); в ролике — 0,7 / 0,6 с (затемнение с размытием фона),
          иначе автопроверка видит в появлении карточки «склейку» */
-      #win { animation-duration: 0.3s; } #win .win-card { animation-duration: 0.45s; }
+      #boosters { display: none !important; }   /* панель бустеров не нужна в ролике: кадр — поле и хук */
+      #win { animation-duration: 0.7s; } #win .win-card { animation-duration: 0.75s; animation-timing-function: linear; }   /* белая карточка на тёмном фоне: ровный наплыв */ #win .praise { animation-duration: 0.7s; animation-timing-function: ease-in-out; }
+      #win { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgba(24, 10, 80, 0.6); }   /* размытие фона включается скачком посреди наплыва */
       #promoFx, #promoEnd { position: fixed; left: 0; top: 0; width: 100vw; height: 100vh; pointer-events: none; }
       #promoFx { z-index: 30; }
       #promoEnd { z-index: 40; visibility: hidden; }
-      #promoHook { position: fixed; z-index: 31; text-align: center; font-family: ${FONT}; color: #3B3632;
+      #promoHook { position: fixed; z-index: 31; text-align: center; font-family: ${FONT}; color: #FFFFFF;
         pointer-events: none; line-height: 1.08; }
-      #promoHook .l1 { font-weight: 800; letter-spacing: 0.1px; text-shadow: 0 2px 0 rgba(255,255,255,0.7); }
-      #promoHook .l2 { font-weight: 900; color: #E5703F; margin-top: 4px; display: inline-block;
-        text-shadow: 0 3px 0 rgba(255,255,255,0.75); }
+      #promoHook .l1 { font-weight: 800; letter-spacing: 0.1px; text-shadow: 0 2px 8px rgba(10,0,50,0.6); }
+      #promoHook .l2 { font-weight: 900; color: #FFB062; margin-top: 4px; display: inline-block;
+        text-shadow: 0 3px 0 #C9521A, 0 4px 12px rgba(10,0,50,0.5); }
     `;
     document.head.appendChild(st);
 
@@ -83,8 +85,8 @@
 
     // звуки игры → журнал со временем ролика (и параметрами хода: высота тона, громкость)
     const A = G.AudioManager;
-    for (const name of ['whoosh', 'click', 'error', 'win', 'lose']) {
-      A[name] = () => { this.sounds.push(Object.assign({ name, v: this.v }, this.meta || {})); };
+    for (const name of ['whoosh', 'click', 'error', 'win', 'lose', 'combo', 'fanfare', 'bomb', 'hammer', 'undo']) {
+      A[name] = (...args) => { this.sounds.push(Object.assign({ name, v: this.v, args }, this.meta || {})); };
     }
 
     // камера: раскладка поля считается от камеры, а не от размера экрана
@@ -98,6 +100,10 @@
     };
     const draw = R.draw;
     R.draw = function (t) { this.computeLayout(); return draw.call(this, t); };
+    // тряска экрана и красная вспышка ошибки — у ролика свои (камера и вспышка по краям), без двойных
+    R.screenShake = function () {};
+    const shake = R.shake;
+    R.shake = function (...a) { shake.apply(this, a); this.errorAt = -1; };
     // улетающая стрелка летит до края кадра при текущем зуме камеры
     const drawFlying = R.drawFlying;
     R.drawFlying = function (ctx, p, q) {
@@ -151,7 +157,7 @@
       if (!B.canRemove(i)) throw new Error('clear: стрелка ' + i + ' не свободна');
       B.remove(i); R.pieces.delete(i);
     }
-    Game.refreshRemovable();
+    R.layerVer++;   // поле изменилось без улёта — обновить слой-кэш
     R.levelStart -= 5;
     Game.inputLockUntil = 0;
     const free = B.removable();
@@ -206,8 +212,8 @@
     // толчок камеры при ошибке
     const e = v - P.t.wrong;
     if (e >= 0 && e < 0.34) {
-      const a = c.cell * 0.07 * Math.pow(1 - e / 0.34, 2);
-      c.shx = Math.sin(e * Math.PI * 2 * 13) * a; c.shy = Math.sin(e * Math.PI * 2 * 9 + 1) * a * 0.4;
+      const a = c.cell * 0.04 * Math.pow(1 - e / 0.34, 2);   // мягче, чем раньше: плитка ещё трясётся сама (игра)
+      c.shx = Math.sin(e * Math.PI * 2 * 9) * a; c.shy = Math.sin(e * Math.PI * 2 * 9 + 1) * a * 0.4;
     } else { c.shx = 0; c.shy = 0; }
   };
 
@@ -324,7 +330,7 @@
       const rad = Math.min(cell, 72) * (0.32 + 0.48 * E.out(q));
       ctx.save();
       ctx.globalAlpha = (q < 0.22 ? q / 0.22 : 1 - (q - 0.22) / 0.78) * 0.95;
-      ctx.fillStyle = 'rgba(74, 69, 64, 0.16)';
+      ctx.fillStyle = 'rgba(20, 10, 60, 0.22)';
       ctx.beginPath(); ctx.arc(x, y, rad, 0, Math.PI * 2); ctx.fill();
       ctx.lineWidth = Math.max(2.5, Math.min(cell, 72) * 0.06);
       ctx.strokeStyle = 'rgba(255, 255, 255, 0.95)';
@@ -414,7 +420,7 @@
       bp.frequency.exponentialRampToValueAtTime(2600 * pitch, t + 0.28 * stretch);
       const g = off.createGain();
       g.gain.setValueAtTime(0.0001, t);
-      g.gain.exponentialRampToValueAtTime(0.32 * gain, t + 0.06 * stretch);
+      g.gain.exponentialRampToValueAtTime(0.2 * gain, t + 0.06 * stretch);
       g.gain.exponentialRampToValueAtTime(0.0001, t + 0.34 * stretch);
       src.connect(bp); bp.connect(g); g.connect(A.sfx);
       src.start(t); src.stop(t + 0.4 * stretch);
@@ -423,7 +429,7 @@
     const fire = e => {
       if (e.name === 'whoosh') whoosh(e.slow ? 0.62 : e.pitch || 1, e.slow ? 2.4 : 1, (e.gain || 1) * (e.slow ? 1.25 : 1));
       else if (e.name === 'click' && e.pitch) A.tone(720 * e.pitch, 0.07, 'sine', 0.22 * (e.gain || 1), 980 * e.pitch);
-      else V.orig[e.name].call(A);
+      else V.orig[e.name].apply(A, e.args || []);
     };
     const groups = new Map();
     for (const e of events) {

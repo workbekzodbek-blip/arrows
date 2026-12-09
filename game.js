@@ -2778,7 +2778,8 @@
         if (!this.layerCtx) return false;
       }
       const W = Math.round(this.w * this.dpr), H = Math.round(this.h * this.dpr);
-      let key = this.layerVer + '|' + W + 'x' + H + '|' + this.hintIdx;
+      const L = this.layout;
+      let key = this.layerVer + '|' + W + 'x' + H + '|' + this.hintIdx + '|' + L.cell + ',' + L.ox + ',' + L.oy;
       for (const p of this.pieces.values()) if (this.isActive(p, t)) key += ',' + p.idx;
       if (key === this.layerKey) return true;
       this.layerKey = key;

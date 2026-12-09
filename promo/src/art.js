@@ -14,8 +14,9 @@
   const R = G.Renderer;
   const DIRS = [[0, -1], [1, 0], [0, 1], [-1, 0]];   // вверх, вправо, вниз, влево — как в игре
   const COL = {
-    tiles: ['#7FB3E3', '#F0A783', '#8DCBA6', '#B6A2E0'],
-    shadows: ['#5F93C4', '#D3876A', '#6CAA86', '#9583C2'],
+    tiles: ['#3E8BFF', '#FF8A2A', '#25C96A', '#A25BFF'],     // = Renderer COLORS в игре
+    shadows: ['#1D57CF', '#D2600B', '#12964B', '#6E2FD4'],
+    plate: 'rgba(14, 6, 52, 0.38)', slot: 'rgba(255, 255, 255, 0.07)',
     ink: '#3B3632', inkSoft: '#8C847B', card: '#FFFDFA',
     accent: '#F0A783', accentDark: '#DE8C66', star: '#F5C04E', heart: '#EE7B7B'
   };
@@ -70,7 +71,7 @@
     const sx = opt.sx || 1, sy = opt.sy || 1, alpha = opt.alpha == null ? 1 : opt.alpha;
     if (opt.drop !== false && alpha > 0.5) {
       ctx.save();
-      ctx.shadowColor = opt.dropColor || 'rgba(70, 45, 25, 0.22)';
+      ctx.shadowColor = opt.dropColor || 'rgba(8, 0, 40, 0.35)';
       ctx.shadowBlur = s * 0.22;
       ctx.shadowOffsetY = s * 0.12;
       ctx.fillStyle = COL.shadows[dir];
@@ -212,6 +213,39 @@
     ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
     decor(ctx, w, h, seed, 0.07);
   }
+  // Фон игры (style.css --bg): сине-фиолетовый градиент + искры (Renderer.drawSparkles)
+  function bgGame(ctx, w, h, seed, pal) {
+    const g = ctx.createLinearGradient(w * 0.42, 0, w * 0.58, h);
+    g.addColorStop(0, pal[0]); g.addColorStop(0.45, pal[1]); g.addColorStop(1, pal[2]);
+    ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+    const m = Math.max(w, h);
+    const rad = (x, y, r, c, a) => {
+      const rg = ctx.createRadialGradient(x, y, 0, x, y, r);
+      rg.addColorStop(0, rgba(c, a)); rg.addColorStop(1, rgba(c, 0));
+      ctx.fillStyle = rg; ctx.fillRect(0, 0, w, h);
+    };
+    rad(w * 0.5, 0, m * 0.65, pal[3], 0.85);
+    rad(w, h, m * 0.6, pal[4], 0.8);
+    sparkles(ctx, w, h, seed);
+  }
+  function sparkles(ctx, w, h, seed) {
+    const r = rng(seed * 31 + 5), m = Math.min(w, h), n = Math.round(w * h / (m * m) * 26);
+    ctx.save();
+    ctx.fillStyle = '#FFFFFF';
+    for (let k = 0; k < n; k++) {
+      const x = r() * w, y = r() * h, big = r() < 0.25, rs = m * (0.0025 + r() * 0.003);
+      ctx.globalAlpha = 0.18 + r() * 0.5;
+      if (big) {
+        const rr2 = rs * 3.2;
+        ctx.fillRect(x - rr2, y - rs * 0.3, rr2 * 2, rs * 0.6);
+        ctx.fillRect(x - rs * 0.3, y - rr2, rs * 0.6, rr2 * 2);
+      }
+      ctx.beginPath(); ctx.arc(x, y, rs, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.restore();
+  }
+  const PAL_A = ['#4A35D6', '#3A24B0', '#241473', '#6A55FF', '#8A3BE0'];   // как в игре
+  const PAL_B = ['#7A2BD0', '#4E1A9C', '#1E0A4A', '#B04DFF', '#FF5FA8'];   // тот же стиль, теплее
   function bgCool(ctx, w, h, seed) {
     const g = ctx.createLinearGradient(0, 0, w * 0.4, h);
     g.addColorStop(0, '#EAF3FC');
@@ -272,14 +306,11 @@
     const s = cell * 0.86;
     const pad = cell * P;
     ctx.save();
-    ctx.shadowColor = 'rgba(40, 75, 120, 0.28)';
-    ctx.shadowBlur = cell * 0.8;
-    ctx.shadowOffsetY = cell * 0.22;
-    ctx.fillStyle = COL.card;
+    ctx.fillStyle = COL.plate;
     rr(ctx, ox - pad, oy - pad, L.w + pad * 2, L.h + pad * 2, cell * 0.5);
     ctx.fill();
     ctx.restore();
-    slots(ctx, b, L, 'rgba(120, 105, 90, 0.09)');
+    slots(ctx, b, L, COL.slot);
     tiles(ctx, b, L, new Set([go]));
     const [x0, y0] = L.center(go);
     const c = go % b.cols, r = (go / b.cols) | 0;
@@ -312,14 +343,11 @@
       center(i) { return [ox + ((i % b.cols) + 0.5) * cell, oy + (((i / b.cols) | 0) + 0.5) * cell]; } };
     const pad = cell * P;
     ctx.save();
-    ctx.shadowColor = 'rgba(120, 50, 20, 0.35)';
-    ctx.shadowBlur = cell * 1.1;
-    ctx.shadowOffsetY = cell * 0.3;
-    ctx.fillStyle = COL.card;
+    ctx.fillStyle = COL.plate;
     rr(ctx, ox - pad, oy - pad, L.w + pad * 2, L.h + pad * 2, cell * 0.6);
     ctx.fill();
     ctx.restore();
-    slots(ctx, b, L, 'rgba(120, 105, 90, 0.09)');
+    slots(ctx, b, L, COL.slot);
     // свободные сейчас стрелки «вверх» в разных столбцах
     const cand = b.removable().filter(i => b.grid[i] === 0).sort((p, q) => (p % b.cols) - (q % b.cols));
     const pick = [];
@@ -339,7 +367,7 @@
       glow.addColorStop(1, 'rgba(255, 252, 240, 0)');
       ctx.fillStyle = glow;
       ctx.fillRect(gx - s * 1.4, gy - s * 1.4, s * 2.8, s * 2.8);
-      flyer(ctx, x0, y0, 0, dist, s, { streak: 0.9, tail: dist + s * 0.1, dropColor: 'rgba(110, 45, 20, 0.3)' });
+      flyer(ctx, x0, y0, 0, dist, s, { streak: 0.9, tail: dist + s * 0.1 });
     });
     return L;
   }
@@ -354,12 +382,12 @@
     const safe = Math.round(m * 0.075);           // важное — не у краёв (сверху/снизу)
     const safeX = Math.round(Math.max(safe, w * 0.055));   // и по бокам — с учётом ширины
     const vivid = variant === 'B';
-    (vivid ? bgVivid : bgCool)(ctx, w, h, vivid ? 7 : 3);
-    const titleColor = vivid ? '#FFFFFF' : COL.ink;
-    const titleShadow = vivid ? 'rgba(120, 45, 15, 0.45)' : 'rgba(255, 255, 255, 0.85)';
+    bgGame(ctx, w, h, vivid ? 7 : 3, vivid ? PAL_B : PAL_A);
+    const titleColor = '#FFFFFF';
+    const titleShadow = 'rgba(10, 0, 50, 0.5)';
     const hookOpt = vivid
-      ? { bg: '#FFFDFA', color: COL.ink, shadow: 'rgba(110, 40, 10, 0.3)' }
-      : { bg: COL.ink, color: '#FFFFFF', shadow: 'rgba(60, 40, 20, 0.25)' };
+      ? { bg: '#FF8A2A', color: '#FFFFFF', shadow: 'rgba(20, 0, 50, 0.4)' }
+      : { bg: '#FFFFFF', color: '#2A1A7A', shadow: 'rgba(10, 0, 50, 0.4)' };
     const hook = T[variant];
 
     // сцены: реальные уровни игры, подобранные по виду (см. render.js --find)
@@ -824,12 +852,10 @@
   function endcard(ctx, w, h, t, lang, iconImg) {
     const T = TEXT[lang] || TEXT.en;
     const m = Math.min(w, h), land = w > h;
-    const g = ctx.createLinearGradient(0, 0, w * 0.4, h);
-    g.addColorStop(0, '#EAF3FC'); g.addColorStop(1, '#B3CDEB');
-    ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+    bgGame(ctx, w, h, 11, PAL_A);
     const ix = land ? w * 0.3 : w / 2, iy = land ? h * 0.5 : h * 0.3;
     const rg = ctx.createRadialGradient(ix, iy, 0, ix, iy, m * 0.75);
-    rg.addColorStop(0, 'rgba(255, 255, 255, 0.85)'); rg.addColorStop(1, 'rgba(255, 255, 255, 0)');
+    rg.addColorStop(0, 'rgba(255, 180, 120, 0.35)'); rg.addColorStop(1, 'rgba(255, 180, 120, 0)');
     ctx.fillStyle = rg; ctx.fillRect(0, 0, w, h);
     // плывущие плитки (детерминированно)
     const r = rng(29);
@@ -849,8 +875,8 @@
     if (pi > 0 && iconImg) {
       const S = (land ? h * 0.42 : w * 0.5) * (0.7 + 0.3 * ease.back(pi));
       ctx.save();
-      ctx.shadowColor = 'rgba(40, 75, 120, 0.35)'; ctx.shadowBlur = m * 0.05; ctx.shadowOffsetY = m * 0.018;
-      ctx.globalAlpha = pa * pa * (3 - 2 * pa);     // тёмная иконка на светлом фоне проявляется плавно
+      ctx.shadowColor = 'rgba(8, 0, 40, 0.55)'; ctx.shadowBlur = m * 0.05; ctx.shadowOffsetY = m * 0.018;
+      ctx.globalAlpha = pa * pa * (3 - 2 * pa);     // иконка проявляется плавно
       ctx.drawImage(iconImg, ix - S / 2, iy - S / 2, S, S);
       ctx.restore();
     }
@@ -860,16 +886,16 @@
     const pt = sm(seg(t, 0.2, 0.75)), pl = sm(seg(t, 0.36, 0.9));
     ctx.save();
     ctx.globalAlpha = pt; ctx.translate(0, (1 - pt) * m * 0.05);
-    const tt = title(ctx, T.title, box, { color: COL.ink, shadow: 'rgba(255, 255, 255, 0.85)', align: land ? 'left' : 'center', maxPx: m * (land ? 0.2 : 0.17) });
+    const tt = title(ctx, T.title, box, { color: '#FFFFFF', shadow: 'rgba(10, 0, 50, 0.5)', align: land ? 'left' : 'center', maxPx: m * (land ? 0.2 : 0.17) });
     ctx.restore();
     const hookPx = Math.round(m * (land ? 0.06 : 0.058));
     ctx.save();
     ctx.globalAlpha = pl; ctx.translate(0, (1 - pl) * m * 0.05);
     label(ctx, T.A, land ? box.x : w / 2, tt.bottom + m * 0.045, land ? box.w : w * 0.88, hookPx,
-      { bg: COL.ink, color: '#FFFFFF', shadow: 'rgba(60, 40, 20, 0.25)', align: land ? 'left' : 'center' });
+      { bg: '#FFFFFF', color: '#2A1A7A', shadow: 'rgba(10, 0, 50, 0.4)', align: land ? 'left' : 'center' });
     ctx.restore();
     ctx.restore();
   }
 
-  window.PromoArt = { cover, icon, levelState, layout, TEXT, iconConcept, conceptSheet, CONCEPT_NAMES, vtile, endcard, playgama, bgCool, bgLight };
+  window.PromoArt = { cover, icon, levelState, layout, TEXT, iconConcept, conceptSheet, CONCEPT_NAMES, vtile, endcard, playgama, bgCool, bgLight, bgGame: (ctx, w, h, seed) => bgGame(ctx, w, h, seed, PAL_A) };
 })();

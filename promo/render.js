@@ -198,7 +198,7 @@ const TRAILER = {
   // скорость игрового времени по времени ролика: разгон к концу, slow-motion последней стрелки,
   // экран «Уровень пройден» — ускоренно; между точками — плавно
   speed: [[0, 1], [7.4, 1], [10.6, 1.25], [11.4, 1.25], [11.68, 0.3], [12.24, 0.3], [12.4, 1.3], [13.5, 1.3], [13.7, 1]],
-  endWipe: 0.45,
+  endWipe: 0.7,   // тёмный эндкард поверх светлой карточки — наплыв мягче
   // ритм очистки: интервал между «долями» iv0 → iv1 (масштаб подбирается под t.clearEnd),
   // каскады: доля прогресса, с которой на долю приходится 2, 3, 4 стрелки; шаг внутри каскада
   rhythm: { iv0: 0.42, iv1: 0.16, curve: 1, g: [0.5, 0.85, 1.01], stagger: 0.075 },
@@ -409,9 +409,11 @@ async function renderVideos(browser, base) {
 //    если его нельзя найти в соседнем кадре со сдвигом до ±10 пикселей (≈ ±120 px в кадре 1920;
 //    средняя разница > 12);
 //    сравнение в обе стороны — ловится и появившееся, и пропавшее содержимое. Движение
-//    (полёт стрелок, камера) так объясняется, а склейка — нет. Склейка: изменилось ≥ 3 % блоков
+//    (полёт стрелок, камера) так объясняется, а склейка — нет. Склейка: изменилось ≥ 6 % блоков
 //    и втрое больше, чем в соседних кадрах. Проверено на прошлой версии ролика: обе её склейки
 //    дают 7,7–16 % блоков, а быстрые полёты и камера нового ролика — не больше 2,3 %.
+//    С «сочными» эффектами (тряска камеры при ошибке, «поп» и искры улёта на контрастных плитках)
+//    порог — 6 % и кадры слегка размыты (дрожание на доли пикселя); вырезка 5→8 с ролика даёт 16 %.
 // 2) Статика: подряд идущие кадры (¼ разрешения) без заметного изменения
 //    (меньше 24 пикселей с |Δ| ≥ 3) — не дольше 0,7 с.
 // 3) Контактный лист: кадр каждые 0,5 с с отметкой времени.
@@ -421,8 +423,8 @@ function probe(file) {
   const [a, b] = s.r_frame_rate.split('/').map(Number);
   return { w: s.width, h: s.height, fps: a / b, frames: +s.nb_frames };
 }
-function grayFrames(file, w, h) {
-  const buf = execFileSync('ffmpeg', ['-v', 'error', '-i', file, '-vf', `scale=${w}:${h}:flags=area,format=gray`, '-f', 'rawvideo', '-'], { maxBuffer: 1 << 30 });
+function grayFrames(file, w, h, blur) {
+  const buf = execFileSync('ffmpeg', ['-v', 'error', '-i', file, '-vf', `scale=${w}:${h}:flags=area,format=gray${blur ? ',gblur=sigma=' + blur : ''}`, '-f', 'rawvideo', '-'], { maxBuffer: 1 << 30 });
   const n = Math.floor(buf.length / (w * h));
   return { n, at: k => buf.subarray(k * w * h, (k + 1) * w * h) };
 }
@@ -452,7 +454,7 @@ function checkVideo(file, sheetFile) {
   const p = probe(file);
   const land = p.w > p.h;
   const [sw, sh] = land ? [160, 90] : [90, 160];
-  const small = grayFrames(file, sw, sh);
+  const small = grayFrames(file, sw, sh, 0.8);   // лёгкое размытие: дрожание камеры на доли пикселя — не склейка
   const ch = [0];
   // в обе стороны: появившееся (нет в прошлом кадре) и пропавшее (нет в новом)
   for (let k = 1; k < small.n; k++) {
@@ -467,7 +469,7 @@ function checkVideo(file, sheetFile) {
     near.sort((x, y) => x - y);
     const med = near.length ? near[near.length >> 1] : 0;
     if (ch[k] > maxC) { maxC = ch[k]; maxAt = k / p.fps; }
-    if (ch[k] >= 0.03 && ch[k] > 3 * med + 0.008) jumps.push({ t: +(k / p.fps).toFixed(2), blocks: +(ch[k] * 100).toFixed(1) });
+    if (ch[k] >= 0.06 && ch[k] > 3 * med + 0.008) jumps.push({ t: +(k / p.fps).toFixed(2), blocks: +(ch[k] * 100).toFixed(1) });
   }
   const [qw, qh] = [Math.round(p.w / 4), Math.round(p.h / 4)];
   const q = grayFrames(file, qw, qh);
@@ -523,7 +525,25 @@ function checkVideos(files) {
 // ---------------------------------------------------------------- архив
 // Два архива, каждый < 50 МБ (лимит GitHub): картинки+тексты и видео.
 // Прежний promo-all.zip (56 МБ) больше не собирается — он в .gitignore.
+// Обложки и скриншоты на тёмном градиенте с искрами в PNG весят много (≈ 50 МБ вместе) —
+// перед упаковкой сжимаем их pngquant (палитра, качество 90–100: на глаз не отличить, ×5–7 меньше).
+// Иконки и картинки Playgama — без потерь. Нет pngquant — пропуск с предупреждением.
+function squeezePngs() {
+  try { execFileSync('pngquant', ['--version'], { stdio: 'ignore' }); } catch (e) {
+    console.log('  · pngquant не установлен — обложки и скриншоты не сжаты (apt-get install pngquant)'); return;
+  }
+  const files = [];
+  const walk = d => { if (!fs.existsSync(d)) return; for (const f of fs.readdirSync(d)) { const p = path.join(d, f); if (fs.statSync(p).isDirectory()) walk(p); else if (f.endsWith('.png')) files.push(p); } };
+  walk(path.join(OUT, 'covers')); walk(path.join(OUT, 'screenshots'));
+  for (const f of files) {
+    // код 98/99 — «не меньше» / «качество ниже порога»: файл остаётся как есть
+    try { execFileSync('pngquant', ['--quality', '90-100', '--speed', '1', '--skip-if-larger', '--strip', '--force', '--ext', '.png', f]); } catch (e) { if (e.status !== 98 && e.status !== 99) throw e; }
+  }
+  console.log(`  · pngquant: ${files.length} обложек и скриншотов`);
+}
+
 function packZip() {
+  squeezePngs();
   const packs = [
     ['promo-images.zip', ['icons', 'playgama', 'covers', 'screenshots', 'descriptions.md', 'README.md']],
     ['promo-video.zip', ['video', 'README.md']]

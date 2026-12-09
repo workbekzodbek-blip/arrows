@@ -35,7 +35,7 @@
         const i = this.data.solution[k];
         B.remove(i); R.pieces.delete(i);
       }
-      G.Game.refreshRemovable();
+      R.layerVer++;                                // поле изменилось без улёта — обновить слой-кэш
       if (skipAppear) R.levelStart -= 5;           // плитки уже на месте
       G.Game.inputLockUntil = 0;
     },
@@ -92,10 +92,10 @@
         position: 'fixed', left: '0', right: '0', top: '0', height: heightCss + 'px', zIndex: '100',
         display: 'flex', alignItems: 'center', justifyContent: 'center', textAlign: 'center',
         padding: '0 7%', boxSizing: 'border-box',
-        background: 'linear-gradient(135deg, #F4A57F, #E7805E)',
+        background: 'linear-gradient(135deg, #FFB062, #F57312)',
         color: '#fff', fontFamily: getComputedStyle(document.body).fontFamily,
         fontWeight: '800', letterSpacing: '0.2px', lineHeight: '1.12',
-        textShadow: '0 2px 6px rgba(120, 45, 15, 0.35)',
+        textShadow: '0 2px 6px rgba(150, 60, 0, 0.35)',
         boxShadow: '0 4px 14px rgba(120, 60, 30, 0.18)'
       });
       el.innerHTML = '';
@@ -157,7 +157,7 @@
     Object.assign(el.style, {
       position: 'fixed', left: (c.left + x) + 'px', top: (c.top + y) + 'px', width: size + 'px', height: size + 'px',
       marginLeft: (-size / 2) + 'px', marginTop: (-size / 2) + 'px', borderRadius: '50%', pointerEvents: 'none',
-      background: 'rgba(74, 69, 64, 0.22)', border: '3px solid rgba(255, 255, 255, 0.85)', boxSizing: 'border-box', zIndex: '40'
+      background: 'rgba(20, 10, 60, 0.25)', border: '3px solid rgba(255, 255, 255, 0.85)', boxSizing: 'border-box', zIndex: '40'
     });
     document.body.appendChild(el);
     el.animate([
@@ -196,10 +196,10 @@
       if (e.t < 0 || e.t >= durationSec - 0.05) continue;
       const q = Math.round(e.t * sr / 128) * 128 / sr;
       if (!groups.has(q)) groups.set(q, []);
-      groups.get(q).push(e.name);
+      groups.get(q).push(e);
     }
     for (const [q, names] of groups) {
-      const fire = () => names.forEach(n => V.orig[n].call(A));
+      const fire = () => names.forEach(e => V.orig[e.name].apply(A, e.args || []));
       if (q <= 0) fire();
       else off.suspend(q).then(() => { fire(); off.resume(); });
     }

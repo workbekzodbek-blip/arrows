@@ -544,6 +544,7 @@ button:disabled { opacity: 0.45; cursor: default; }
 .was-line { color: var(--ink-soft); font-size: 14px; font-weight: 700; margin-top: 4px; }
 /* новый рекорд: корона падает с отскоком, конфетти */
 .lose-card { position: relative; }
+#lose { padding-top: 46px; padding-bottom: 14px; }   /* место под корону на низких экранах (альбом) */
 .crown {
   position: absolute;
   top: -34px;

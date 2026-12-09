@@ -34,7 +34,7 @@
     const dpr = window.devicePixelRatio || 1;
     bg.width = W * dpr; bg.height = H * dpr;
     bg.style.cssText = `position:absolute;inset:0;width:${W}px;height:${H}px;`;
-    PromoArt.bgCool(bg.getContext('2d'), bg.width, bg.height, 11);
+    PromoArt.bgGame(bg.getContext('2d'), bg.width, bg.height, 11);   // фон игры
     root.appendChild(bg);
 
     const col = document.createElement('div');
@@ -44,8 +44,8 @@
 
     const head = document.createElement('div');
     head.innerHTML = `<div style="font-weight:900;font-size:46px;line-height:1.1;letter-spacing:-0.5px;
-        text-shadow:0 2px 0 rgba(255,255,255,0.85)">${T.title}</div>
-      <div style="margin-top:14px;font-weight:700;font-size:25px;line-height:1.25;color:#5F5850">${T.sub}</div>`;
+        text-shadow:0 3px 10px rgba(10,0,50,0.5);color:#FFFFFF">${T.title}</div>
+      <div style="margin-top:14px;font-weight:700;font-size:25px;line-height:1.25;color:rgba(255,255,255,0.85)">${T.sub}</div>`;
     col.appendChild(head);
 
     // настоящий экран таблицы лидеров игры: топ-3 без имён и результатов
@@ -67,7 +67,7 @@
     // низ: иконка игры + призыв
     const foot = document.createElement('div');
     foot.style.cssText = 'display:flex;align-items:center;gap:16px;background:rgba(255,253,250,0.92);' +
-      'padding:12px 24px 12px 12px;border-radius:26px;box-shadow:0 10px 30px rgba(60,70,110,0.16);';
+      'padding:12px 24px 12px 12px;border-radius:26px;box-shadow:0 10px 30px rgba(10,0,50,0.4);';
     const ic = document.createElement('canvas');
     const S = 76;
     ic.width = ic.height = S * dpr;

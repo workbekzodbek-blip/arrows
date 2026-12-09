@@ -70,9 +70,9 @@
   V.orig = {};
   V.hookSounds = () => {
     const A = window.ArrowsGame.AudioManager;
-    for (const name of ['whoosh', 'click', 'error', 'win', 'lose']) {
+    for (const name of ['whoosh', 'click', 'error', 'win', 'lose', 'combo', 'fanfare', 'bomb', 'hammer', 'undo']) {
       if (!V.orig[name]) V.orig[name] = A[name];      // настоящие функции звуков — для дорожки
-      A[name] = () => { if (V.on && !V.mute) V.sounds.push({ name, t: V.t }); };
+      A[name] = (...args) => { if (V.on && !V.mute) V.sounds.push({ name, t: V.t, args }); };
     }
   };
 
