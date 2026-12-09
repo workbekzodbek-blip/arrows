@@ -2544,6 +2544,7 @@
       }
       this.platePath = plate;
       this.slotPath = slots;
+      this.layerVer++;
     },
 
     setBoard(board, t) {
@@ -2567,6 +2568,7 @@
         lastAppear = Math.max(lastAppear, appear);
       }
       this.readyAt = t + lastAppear + this.APPEAR;
+      this.layerVer++;
       this.computeLayout();
     },
 
@@ -2574,6 +2576,7 @@
     // замершее на паузе поле никогда не остаётся пустым. true — если что-то изменилось.
     finishAppear(t) {
       if (!this.board || t >= this.readyAt) return false;
+      this.layerVer++;
       this.levelStart -= this.readyAt - t;
       this.readyAt = t;
       return true;
@@ -2609,6 +2612,7 @@
       const p = this.pieces.get(i);
       if (!p) return;
       this.pieces.delete(i);
+      this.layerVer++;
       const [cx, cy] = this.cellCenter(p.c, p.r);
       const { dx, dy } = DIRS[p.dir];
       const cell = this.layout.cell;
@@ -2628,6 +2632,7 @@
       const p = this.pieces.get(i);
       if (!p) return;
       this.pieces.delete(i);
+      this.layerVer++;
       const [cx, cy] = this.cellCenter(p.c, p.r);
       const cell = this.layout.cell;
       Particles.burst(cx, cy, [COLORS.tiles[p.dir], COLORS.shadows[p.dir], COLORS.lights[p.dir]], 14, cell * 5 * (power || 1), cell * 0.24,
@@ -2698,16 +2703,13 @@
         } else this.shakeAt = -1;
       }
 
-      // Подложка поля и слоты (форма поля)
-      const slotA = Motion.reduced ? 1 : clamp(lt / 0.3, 0, 1);
-      if (this.platePath) {
-        ctx.globalAlpha = slotA;
-        ctx.fillStyle = COLORS.plate;
-        ctx.fill(this.platePath);
-        ctx.fillStyle = COLORS.slot;
-        ctx.fill(this.slotPath);
-        ctx.globalAlpha = 1;
-      }
+      // Спокойная часть поля (подложка, слоты, неподвижные плитки) — из слоя-кэша, когда всё
+      // появилось: перерисовывается только при изменениях; анимированные плитки — поверх
+      const cached = this.appeared(t) && this.useLayer(t);
+      if (!cached) {
+        const slotA = Motion.reduced ? 1 : clamp(lt / 0.3, 0, 1);
+        this.drawPlate(ctx, slotA);
+      } else ctx.drawImage(this.layer, 0, 0, this.w, this.h);
 
       // режим выбора клетки (бомба/молот): поле мягко пульсирует
       if (this.selectMode) {
@@ -2725,6 +2727,7 @@
       // Стоящие стрелки (снятые бустером — разлетаются в свой момент)
       for (const p of this.pieces.values()) {
         if (p.doomAt != null && t >= p.doomAt) { if (p.doomShake) this.screenShake(t, cell * 0.1); this.shatter(p.idx, t, 1.1); continue; }
+        if (cached && !this.isActive(p, t)) continue;   // уже в слое
         this.drawStatic(ctx, p, t, lt);
       }
 
@@ -2751,6 +2754,43 @@
           ctx.fillRect(0, 0, this.w, this.h);
         } else this.errorAt = -1;
       }
+    },
+
+    drawPlate(ctx, alpha) {
+      if (!this.platePath) return;
+      ctx.globalAlpha = alpha;
+      ctx.fillStyle = COLORS.plate;
+      ctx.fill(this.platePath);
+      ctx.fillStyle = COLORS.slot;
+      ctx.fill(this.slotPath);
+      ctx.globalAlpha = 1;
+    },
+    // Плитка сейчас анимирована (рисуется каждый кадр поверх слоя)
+    isActive(p, t) {
+      return p.shake >= 0 || p.flash >= 0 || p.blockFlash >= 0 || p.idx === this.hintIdx || p.doomAt != null;
+    },
+    // Слой-кэш: перерисовать, если изменилось поле (версия) или набор анимированных плиток.
+    // false — слой недоступен (нет canvas) — рисуем как обычно.
+    layerVer: 0,
+    useLayer(t) {
+      if (!this.layer) {
+        try { this.layer = document.createElement('canvas'); this.layerCtx = this.layer.getContext('2d'); } catch (e) { return false; }
+        if (!this.layerCtx) return false;
+      }
+      const W = Math.round(this.w * this.dpr), H = Math.round(this.h * this.dpr);
+      let key = this.layerVer + '|' + W + 'x' + H + '|' + this.hintIdx;
+      for (const p of this.pieces.values()) if (this.isActive(p, t)) key += ',' + p.idx;
+      if (key === this.layerKey) return true;
+      this.layerKey = key;
+      if (this.layer.width !== W || this.layer.height !== H) { this.layer.width = W; this.layer.height = H; }
+      const g = this.layerCtx;
+      g.setTransform(1, 0, 0, 1, 0, 0);
+      g.clearRect(0, 0, W, H);
+      g.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+      this.drawPlate(g, 1);
+      const lt = t - this.levelStart;
+      for (const p of this.pieces.values()) if (!this.isActive(p, t)) this.drawStatic(g, p, t, lt);
+      return true;
     },
 
     drawStatic(ctx, p, t, lt) {
