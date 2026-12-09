@@ -47,6 +47,7 @@ async function run(browser, mode) {
   });
   await page.goto(BASE + 'index.html');
   await page.waitForFunction(() => window.__boot && window.__boot.started && !document.getElementById('boot'), null, { timeout: 15000 });
+  await page.evaluate(() => { const { SaveManager, Game } = ArrowsGame; SaveManager.data.boosters.hint = 0; Game.updateBoosters(); });   // без запаса: подсказка — за рекламу
   await page.waitForTimeout(1200);
   const res = { mode };
   Object.assign(res, await page.evaluate(() => ({

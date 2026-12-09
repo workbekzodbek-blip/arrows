@@ -112,6 +112,7 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/cs
     check(true, 'возврат на вкладку → игра идёт');
 
     // подсказка за награду
+    await page.evaluate(() => { const { SaveManager, Game } = ArrowsGame; SaveManager.data.boosters.hint = 0; Game.updateBoosters(); });   // без запаса: подсказка — за рекламу
     await page.click('#hintBtn');
     await page.waitForFunction(() => ArrowsGame.Renderer.hintIdx >= 0 && !ArrowsGame.AdsManager.busy, null, { timeout: 5000 }).catch(() => {});
     log = await ya();

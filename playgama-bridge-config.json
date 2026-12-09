@@ -18,7 +18,8 @@
         "rewarded": {
             "placements": [
                 { "id": "hint" },
-                { "id": "restore_lives" }
+                { "id": "restore_lives" },
+                { "id": "booster" }
             ]
         }
     }

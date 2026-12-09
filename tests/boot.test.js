@@ -71,6 +71,7 @@ async function run(browser, mode) {
   Object.assign(res, s);
   // реклама без платформы: подсказка за рекламу — только сообщение, игра идёт дальше
   await page.waitForTimeout(1200);
+  await page.evaluate(() => { const { SaveManager, Game } = ArrowsGame; SaveManager.data.boosters.hint = 0; Game.updateBoosters(); });   // без запаса: подсказка — за рекламу
   await page.click('#hintBtn');
   await page.waitForTimeout(300);
   res.hintToast = await page.evaluate(() => document.getElementById('toast').textContent);

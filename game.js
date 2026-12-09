@@ -148,7 +148,14 @@
       tapToResume: 'Нажми, чтобы продолжить',
       wasBest: 'Было: {n}',
       tutTap: 'Нажми!',
-      tutBlocked: 'Путь занят — сначала освободи'
+      tutBlocked: 'Путь занят — сначала освободи',
+      bomb: 'Бомба',
+      hammer: 'Молот',
+      undo: 'Отмена',
+      cancel: 'Отменить',
+      pickBomb: 'Выбери клетку — взрыв 3×3',
+      pickHammer: 'Выбери стрелку',
+      undoNothing: 'Ошибок на уровне не было'
     },
     en: {
       title: 'Arrow Logic',
@@ -203,7 +210,14 @@
       tapToResume: 'Tap to continue',
       wasBest: 'Previous: {n}',
       tutTap: 'Tap!',
-      tutBlocked: 'Path blocked — clear it first'
+      tutBlocked: 'Path blocked — clear it first',
+      bomb: 'Bomb',
+      hammer: 'Hammer',
+      undo: 'Undo',
+      cancel: 'Cancel',
+      pickBomb: 'Pick a cell — 3×3 blast',
+      pickHammer: 'Pick an arrow',
+      undoNothing: 'No mistakes to undo'
     },
     es: {
       title: 'Arrow Logic',
@@ -258,7 +272,14 @@
       tapToResume: 'Toca para continuar',
       wasBest: 'Antes: {n}',
       tutTap: '¡Toca!',
-      tutBlocked: 'Camino ocupado: libéralo primero'
+      tutBlocked: 'Camino ocupado: libéralo primero',
+      bomb: 'Bomba',
+      hammer: 'Martillo',
+      undo: 'Deshacer',
+      cancel: 'Cancelar',
+      pickBomb: 'Elige casilla: explosión 3×3',
+      pickHammer: 'Elige una flecha',
+      undoNothing: 'No hay errores que deshacer'
     },
     pt: {
       title: 'Arrow Logic',
@@ -313,7 +334,14 @@
       tapToResume: 'Toque para continuar',
       wasBest: 'Antes: {n}',
       tutTap: 'Toque!',
-      tutBlocked: 'Caminho bloqueado: libere primeiro'
+      tutBlocked: 'Caminho bloqueado: libere primeiro',
+      bomb: 'Bomba',
+      hammer: 'Martelo',
+      undo: 'Desfazer',
+      cancel: 'Cancelar',
+      pickBomb: 'Escolha a casa: explosão 3×3',
+      pickHammer: 'Escolha uma seta',
+      undoNothing: 'Nenhum erro para desfazer'
     },
     de: {
       title: 'Arrow Logic',
@@ -368,7 +396,14 @@
       tapToResume: 'Tippen zum Fortsetzen',
       wasBest: 'Vorher: {n}',
       tutTap: 'Tippen!',
-      tutBlocked: 'Weg blockiert – erst frei machen'
+      tutBlocked: 'Weg blockiert – erst frei machen',
+      bomb: 'Bombe',
+      hammer: 'Hammer',
+      undo: 'Zurück',
+      cancel: 'Abbrechen',
+      pickBomb: 'Feld wählen – 3×3-Explosion',
+      pickHammer: 'Pfeil wählen',
+      undoNothing: 'Kein Fehler zum Zurücknehmen'
     },
     fr: {
       title: 'Arrow Logic',
@@ -423,7 +458,14 @@
       tapToResume: 'Touche pour continuer',
       wasBest: 'Avant : {n}',
       tutTap: 'Touche !',
-      tutBlocked: 'Voie bloquée : libère-la d’abord'
+      tutBlocked: 'Voie bloquée : libère-la d’abord',
+      bomb: 'Bombe',
+      hammer: 'Marteau',
+      undo: 'Annuler',
+      cancel: 'Annuler',
+      pickBomb: 'Choisis une case : 3×3',
+      pickHammer: 'Choisis une flèche',
+      undoNothing: 'Aucune erreur à annuler'
     },
     it: {
       title: 'Arrow Logic',
@@ -478,7 +520,14 @@
       tapToResume: 'Tocca per continuare',
       wasBest: 'Prima: {n}',
       tutTap: 'Tocca!',
-      tutBlocked: 'Strada occupata: liberala prima'
+      tutBlocked: 'Strada occupata: liberala prima',
+      bomb: 'Bomba',
+      hammer: 'Martello',
+      undo: 'Annulla',
+      cancel: 'Annulla',
+      pickBomb: 'Scegli casella: boom 3×3',
+      pickHammer: 'Scegli una freccia',
+      undoNothing: 'Nessun errore da annullare'
     },
     pl: {
       title: 'Arrow Logic',
@@ -533,7 +582,14 @@
       tapToResume: 'Dotknij, aby kontynuować',
       wasBest: 'Było: {n}',
       tutTap: 'Dotknij!',
-      tutBlocked: 'Droga zajęta — najpierw ją zwolnij'
+      tutBlocked: 'Droga zajęta — najpierw ją zwolnij',
+      bomb: 'Bomba',
+      hammer: 'Młot',
+      undo: 'Cofnij',
+      cancel: 'Anuluj',
+      pickBomb: 'Wybierz pole — wybuch 3×3',
+      pickHammer: 'Wybierz strzałkę',
+      undoNothing: 'Brak błędów do cofnięcia'
     },
     tr: {
       title: 'Arrow Logic',
@@ -588,7 +644,14 @@
       tapToResume: 'Devam etmek için dokun',
       wasBest: 'Önceki: {n}',
       tutTap: 'Dokun!',
-      tutBlocked: 'Yol kapalı — önce onu aç'
+      tutBlocked: 'Yol kapalı — önce onu aç',
+      bomb: 'Bomba',
+      hammer: 'Çekiç',
+      undo: 'Geri al',
+      cancel: 'İptal',
+      pickBomb: 'Bir kare seç — 3×3 patlama',
+      pickHammer: 'Bir ok seç',
+      undoNothing: 'Geri alınacak hata yok'
     },
     ja: {
       title: 'Arrow Logic',
@@ -643,7 +706,14 @@
       tapToResume: 'タップで再開',
       wasBest: '前回：{n}',
       tutTap: 'タップ！',
-      tutBlocked: '道がふさがってる！先に空けよう'
+      tutBlocked: '道がふさがってる！先に空けよう',
+      bomb: 'ボム',
+      hammer: 'ハンマー',
+      undo: '取り消し',
+      cancel: 'キャンセル',
+      pickBomb: 'マスを選んで！3×3を爆破',
+      pickHammer: '矢印を選んで！',
+      undoNothing: '取り消すミスはありません'
     }
   };
 
@@ -1116,6 +1186,8 @@
   // SaveManager: bridge.storage (облако площадки, где есть) → фолбэк localStorage
   // Пишем только при изменении прогресса (Bridge сам отправляет в облако не чаще раза в 5 с).
   // ============================================================
+  const BOOSTERS = ['hint', 'bomb', 'hammer', 'undo'];
+
   const SaveManager = {
     // best — рекорд (уровней пройдено за один забег);
     // run — текущий забег или null: { seed, level (текущий уровень), lives (сердца забега),
@@ -1123,7 +1195,10 @@
     // muted — звуки выключены, musicMuted — музыка выключена;
     // lbSent — рекорд, уже принятый таблицей лидеров: { p: id игрока Bridge, s: счёт } или null.
     // tutorialDone — обучение на уровне 1 пройдено (или пропущено).
-    data: { best: 0, run: null, muted: false, musicMuted: false, lbSent: null, tutorialDone: false },
+    // boosters / gifts — запас бустеров { hint, bomb, hammer, undo }: стартовый и из ежедневного подарка
+    // (тратится сначала подарочный — для аналитики source: gift | stock).
+    data: { best: 0, run: null, muted: false, musicMuted: false, lbSent: null, tutorialDone: false,
+      boosters: { hint: 1, bomb: 1, hammer: 1, undo: 1 }, gifts: { hint: 0, bomb: 0, hammer: 0, undo: 0 } },
     async load() {
       let d = null;
       if (Platform.ready) {
@@ -1140,6 +1215,7 @@
         this.data.best = 0;
         this.data.run = null;
         this.data.tutorialDone = false;
+        BOOSTERS.forEach(k => { this.data.boosters[k] = 1; this.data.gifts[k] = 0; });
         this.save();
       }
     },
@@ -1160,6 +1236,11 @@
         const l = d.lbSent;
         this.data.lbSent = l && typeof l === 'object' && typeof l.p === 'string' && Number.isFinite(l.s) ? { p: l.p, s: Math.max(0, l.s | 0) } : null;
         this.data.tutorialDone = !!d.tutorialDone || this.data.best > 0;
+        const cnt = (o, k, def) => (o && typeof o === 'object' && Number.isFinite(o[k]) ? clamp(o[k] | 0, 0, 999) : def);
+        BOOSTERS.forEach(k => {
+          this.data.boosters[k] = cnt(d.boosters, k, 1);   // старые сохранения — стартовый запас
+          this.data.gifts[k] = cnt(d.gifts, k, 0);
+        });
       } catch (e) { /* приватный режим / битые данные — играем с нуля */ }
     },
     _validRun(r) {
@@ -1234,10 +1315,32 @@
     lose() { const r = Run.cur; if (r && r.lives > 0) { r.lives--; SaveManager.save(); } },
     // «Продолжить за рекламу» — не больше CONFIG.MAX_CONTINUES раз за весь забег
     canContinue() { return !!Run.cur && Run.cur.continues < CONFIG.MAX_CONTINUES; },
+    // бустер «Отмена»: вернуть сердце, потерянное ошибкой (не больше CONFIG.LIVES)
+    restore() { const r = Run.cur; if (r && r.lives < CONFIG.LIVES) { r.lives++; SaveManager.save(); return true; } return false; },
     addContinue() {
       const r = Run.cur;
       r.continues++;
       r.lives = Math.min(CONFIG.LIVES, r.lives + 1);
+      SaveManager.save();
+    }
+  };
+
+  // ============================================================
+  // Boosters — запас бустеров (сохранение). Подарочные тратятся первыми.
+  // ============================================================
+  const Boosters = {
+    count(t) { const d = SaveManager.data; return (d.boosters[t] | 0) + (d.gifts[t] | 0); },
+    // списать один; возвращает источник 'gift' | 'stock' или null, если запаса нет
+    take(t) {
+      const d = SaveManager.data;
+      let src = null;
+      if (d.gifts[t] > 0) { d.gifts[t]--; src = 'gift'; } else if (d.boosters[t] > 0) { d.boosters[t]--; src = 'stock'; }
+      if (src) SaveManager.save();
+      return src;
+    },
+    add(t, n, gift) {
+      const d = SaveManager.data;
+      (gift ? d.gifts : d.boosters)[t] = clamp(((gift ? d.gifts : d.boosters)[t] | 0) + n, 0, 999);
       SaveManager.save();
     }
   };
@@ -1761,6 +1864,32 @@
         o.connect(g); g.connect(lp);
         o.start(t + d); o.stop(t + d + 0.3);
       });
+    },
+
+    // Бустеры: взрыв бомбы (шум + низкий удар), удар молота, «Отмена» (вверх)
+    bomb() {
+      if (!this._ready()) return;
+      const t = this.ctx.currentTime;
+      const src = this.ctx.createBufferSource();
+      src.buffer = this.noise;
+      const lp = this.ctx.createBiquadFilter();
+      lp.type = 'lowpass';
+      lp.frequency.setValueAtTime(2400, t);
+      lp.frequency.exponentialRampToValueAtTime(180, t + 0.45);
+      const g = this.ctx.createGain();
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(0.5, t + 0.015);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.48);
+      src.connect(lp); lp.connect(g); g.connect(this.sfx);
+      src.start(t); src.stop(t + 0.5);
+      this.tone(120, 0.4, 'sine', 0.35, 45);
+    },
+    hammer() {
+      this.tone(170, 0.18, 'triangle', 0.3, 80, 0.2);
+      this.tone(1400, 0.06, 'square', 0.04, 900, 0.2);
+    },
+    undo() {
+      [659.25, 523.25, 783.99].forEach((f, k) => this.tone(f, 0.18, 'sine', 0.16, null, k * 0.07));
     },
 
     win() {
@@ -2366,6 +2495,25 @@
       this.shakeAt = t;
       this.shakeAmp = amp;
     },
+    // Молот: замах и удар; плитка разлетается в момент удара (doomAt)
+    hammer(i, t) {
+      const p = this.pieces.get(i);
+      const dur = Motion.reduced ? 0.3 : 0.55;
+      if (p) { p.doomAt = t + dur * 0.45; p.doomShake = true; }
+      this.effect('hammer', i, t, dur);
+    },
+    // Бомба: вспышка, ударная волна, плитки зоны разлетаются (от центра — чуть позже)
+    bomb(i, cells, t) {
+      this.effect('bomb', i, t, 0.6);
+      const [x0, y0] = this.idxCenter(i);
+      const cell = this.layout.cell;
+      cells.forEach(j => {
+        const p = this.pieces.get(j);
+        if (p) { const [x, y] = this.idxCenter(j); p.doomAt = t + Math.hypot(x - x0, y - y0) / cell * 0.05; }
+      });
+      Particles.burst(x0, y0, ['#FFE08A', '#FF9A3C', '#FF5A3C', '#FFFFFF'], 26, cell * 7, cell * 0.22, { life: 0.6, drag: 3.2 });
+      this.screenShake(t, cell * 0.16);
+    },
     // Эффект поверх поля (бомба: kind 'bomb', молот: 'hammer') — см. drawOverlays
     effect(kind, i, t, dur) {
       const [x, y] = this.idxCenter(i);
@@ -2421,8 +2569,11 @@
         ctx.restore();
       }
 
-      // Стоящие стрелки
-      for (const p of this.pieces.values()) this.drawStatic(ctx, p, t, lt);
+      // Стоящие стрелки (снятые бустером — разлетаются в свой момент)
+      for (const p of this.pieces.values()) {
+        if (p.doomAt != null && t >= p.doomAt) { if (p.doomShake) this.screenShake(t, cell * 0.1); this.shatter(p.idx, t, 1.1); continue; }
+        this.drawStatic(ctx, p, t, lt);
+      }
 
       // Улетающие — поверх
       for (let k = this.flying.length - 1; k >= 0; k--) {
@@ -2837,6 +2988,7 @@
       const $ = id => document.getElementById(id);
       this.els = {
         hud: $('hud'), home: $('homeBtn'), level: $('levelLabel'), lives: $('lives'),
+        boosters: $('boosters'), selectBar: $('selectBar'), selectText: $('selectText'), selectCancel: $('selectCancel'),
         hintBtn: $('hintBtn'), muteBtn: $('muteBtn'), menuMuteBtn: $('menuMuteBtn'),
         musicBtn: $('musicBtn'), menuMusicBtn: $('menuMusicBtn'),
         tip: $('tip'), menu: $('menu'), menuBest: $('menuBest'),
@@ -2872,7 +3024,13 @@
       bind(this.els.resumeBtn, () => game.resumeRun());
       bind(this.els.restartBtn, () => game.restart());
       bind(this.els.menuLink, () => game.toMenu());
-      bind(this.els.hintBtn, () => game.hint());
+      this.els.boost = {};
+      BOOSTERS.forEach(t => {
+        const b = this.els.boosters.querySelector('[data-type="' + t + '"]');
+        this.els.boost[t] = b;
+        bind(b, () => game.booster(t));
+      });
+      bind(this.els.selectCancel, () => game.cancelSelect());
       bind(this.els.home, () => game.goHome());
       bind(this.els.muteBtn, () => game.toggleMute());
       bind(this.els.menuMuteBtn, () => game.toggleMute());
@@ -2981,6 +3139,7 @@
     showMenu() {
       this.hideScreens();
       this.els.hud.classList.add('hidden');
+      this.els.boosters.classList.add('hidden');
       this.els.tip.classList.add('hidden');
       this.els.menuBest.textContent = Lang.t('best', { n: SaveManager.data.best });
       // идёт забег — «Продолжить забег» + «Уровень N», иначе «Играть»
@@ -2995,6 +3154,7 @@
     showGame(level) {
       this.hideScreens();
       this.els.hud.classList.remove('hidden');
+      this.els.boosters.classList.remove('hidden');
       // текст-подсказка — на первых уровнях, пока игрок новичок (рекорд маленький)
       this.els.tip.classList.toggle('hidden', level > CONFIG.TIP_UNTIL_LEVEL || SaveManager.data.best > CONFIG.TIP_UNTIL_LEVEL);
       this.els.level.textContent = Lang.t('level', { n: level });
@@ -3102,11 +3262,24 @@
       }
     },
 
-    setHintEnabled(on) { this.els.hintBtn.disabled = !on; },
-    // Реклама за награду выключена в сборке — «Подсказка» бесплатная (без значка рекламы)
-    setHintFree(on) {
-      const badge = this.els.hintBtn.querySelector('.ad-badge');
-      if (badge) badge.classList.toggle('hidden', on);
+    // Панель бустеров: v[t] = { n: запас, on: активна, ad: за рекламу (запаса нет), free: без числа, active: выбор клетки }
+    updateBoosters(v) {
+      BOOSTERS.forEach(t => {
+        const b = this.els.boost[t], x = v[t];
+        b.disabled = !x.on;
+        b.classList.toggle('active', !!x.active);
+        const cnt = b.querySelector('.boost-count'), ad = b.querySelector('.ad-badge');
+        const showN = !x.ad && !x.free;
+        if (showN && cnt.textContent !== String(x.n) && cnt.textContent !== '') { b.classList.remove('bump'); void b.offsetWidth; b.classList.add('bump'); }
+        cnt.textContent = showN ? String(x.n) : '';
+        cnt.classList.toggle('hidden', !showN);
+        ad.classList.toggle('hidden', !x.ad);
+      });
+    },
+    setSelect(key) {
+      this.els.selectBar.classList.toggle('hidden', !key);
+      document.getElementById('app').classList.toggle('selecting', !!key);
+      if (key) this.els.selectText.textContent = Lang.t(key);
     },
 
     // Пока идёт реклама за «Продолжить» — кнопки экрана «Игра окончена» неактивны (без двойного старта)
@@ -3412,7 +3585,6 @@
       Debug.init();
       UI.setMuted(SaveManager.data.muted);
       UI.setMusicMuted(SaveManager.data.musicMuted);
-      UI.setHintFree(this.freeHint());
       UI.setLeadersAvailable(Leaderboard.available());
       this.bindInput();
       this.bindSystem();
@@ -3459,8 +3631,7 @@
     // текущее состояние геймплея — площадке, сохранение — в её хранилище
     onBridgeLate() {
       AdsManager.init();
-      UI.setHintFree(this.freeHint());
-      if (this.state === 'playing') UI.setHintEnabled(this.hintAvailable());
+      this.updateBoosters();
       if (this.state === 'failed' && !AdsManager.enabled('rewarded')) UI.els.continueBtn.classList.add('hidden');
       this.bindPlatform();
       if (Platform.readySent) Platform._send('game_ready');
@@ -3710,7 +3881,9 @@
       UI.updateLives(Lives.count(), false);
       this.tutorialStart(n);
       this.hintUsed = false;
-      UI.setHintEnabled(true);
+      this.levelErrors = 0;
+      this.cancelSelect();
+      this.updateBoosters();
       Platform.send('level_started', { level: n });
       this.updateGameplay();
       if (this.isPaused()) Platform.send('level_paused', { level: n });
@@ -3776,6 +3949,7 @@
       if (nowSec() < this.inputLockUntil) return;
       AudioManager.unlock();
       const i = Renderer.hit(x, y);
+      if (this.select) { this.selectTap(i); return; }
       const tu = Renderer.tutorial;
       if (tu) {
         const empty = i < 0 || this.board.grid[i] < 0;
@@ -3806,11 +3980,13 @@
       } else {
         if (Renderer.tutorial) this.tutorialDone('error');
         this.comboAt = -1e9;
+        this.levelErrors++;
         Lives.lose();
         Renderer.shake(i, blocker, t);
         AudioManager.error();
         if (navigator.vibrate) { try { navigator.vibrate(40); } catch (e) { /* ignore */ } }
         UI.updateLives(Lives.count(), true);
+        this.updateBoosters();
         if (Lives.count() <= 0) this.lose();
       }
     },
@@ -3821,7 +3997,8 @@
     win() {
       this.state = 'cleared';
       this.updateGameplay();
-      UI.setHintEnabled(false);
+      this.cancelSelect();
+      this.updateBoosters();
       const adAllowed = Run.adAllowed(this.level);
       Debug.log('win L' + this.level + ', playSec ' + Math.round(Run.cur.playSec) + (adAllowed ? '' : ' — без интерстишла (начало забега)'));
       Run.completeLevel();
@@ -3847,7 +4024,8 @@
     lose() {
       this.state = 'lost';
       this.updateGameplay();
-      UI.setHintEnabled(false);
+      this.cancelSelect();
+      this.updateBoosters();
       Platform.send('level_failed', { level: this.level });
       this.delay(() => {
         if (Run.isNewBest()) AudioManager.fanfare(); else AudioManager.lose();
@@ -3858,7 +4036,8 @@
     showGameOver() {
       this.state = 'failed';
       this.continueReady = false;
-      UI.setHintEnabled(false);
+      this.cancelSelect();
+      this.updateBoosters();
       UI.showGameOver(Run.score(), SaveManager.data.best, Run.isNewBest(), Lives.canContinue() && AdsManager.enabled('rewarded'), Run.cur ? Run.cur.prevBest : 0);
       AdsManager.showBanner();
       // «Твоё место: N» — когда таблица ответит и игрок в ней есть (экран не ждёт)
@@ -3927,6 +4106,7 @@
       if (this.state !== 'playing' || AdsManager.busy) return;
       Debug.log('home, level ' + this.level + ', lives ' + Lives.count());
       Platform.send('level_paused', { level: this.level });   // геймплей остановлен
+      this.cancelSelect();
       SaveManager.save();
       this.openMenu();
     },
@@ -3985,43 +4165,145 @@
       this.state = 'playing';
       UI.showGame(this.level);
       UI.updateLives(Lives.count(), true);
-      UI.setHintEnabled(this.hintAvailable());
+      this.updateBoosters();
       this.inputLockUntil = nowSec() + 0.3;
       this.idleFrom = this.inputLockUntil;
       Platform.send('level_resumed', { level: this.level });
       this.updateGameplay();
     },
 
-    // Без рекламы за награду (arrows.ads.rewarded = false, напр. CrazyGames Basic Launch) —
-    // подсказка бесплатная, 1 раз на уровень (сброс в startLevel), после — кнопка неактивна
+    // ---------------- Бустеры: Подсказка, Бомба, Молот, Отмена ----------------
+    // Запас — в сохранении (Boosters). Нет запаса — за рекламу (rewarded: hint — плейсмент «hint»,
+    // остальные — «booster»; награда только при rewarded). Реклама за награду выключена в сборке
+    // (arrows.ads.rewarded = false, CrazyGames) — только запас, «за рекламу» нет; подсказка без
+    // запаса там бесплатная 1 раз на уровень (как раньше). Удаление стрелок решаемость не ломает:
+    // оставшиеся снимаются в том же порядке, что и раньше (их пути только освобождаются).
     hintUsed: false,
+    levelErrors: 0,     // ошибочные тапы этого уровня (для «Отмены»)
+    select: null,       // выбор клетки: { type: 'bomb' | 'hammer', src: 'stock' | 'gift' | 'ad' }
     freeHint() { return !AdsManager.enabled('rewarded'); },
-    hintAvailable() { return !(this.freeHint() && this.hintUsed); },
+    rewardedOn() { return AdsManager.enabled('rewarded'); },
 
-    hint() {
-      if (this.state !== 'playing' || AdsManager.busy) return;
-      if (Renderer.hintIdx >= 0) { UI.toast(Lang.t('hintActive')); return; }
-      if (this.freeHint()) {
-        if (this.hintUsed) return;
-        const list = this.board.removable();
-        if (!list.length) return;
-        this.hintUsed = true;
-        UI.setHintEnabled(false);
-        Renderer.hintIdx = list[Math.floor(Math.random() * list.length)];
-        Debug.log('hint: free (level ' + this.level + ')');
+    updateBoosters() {
+      const playing = this.state === 'playing' && !!this.board;
+      const v = {};
+      BOOSTERS.forEach(t => {
+        const n = Boosters.count(t);
+        const free = t === 'hint' && n === 0 && this.freeHint();
+        const ad = n === 0 && !free && this.rewardedOn();
+        let on = playing && (n > 0 || ad || (free && !this.hintUsed));
+        if (t === 'undo' && this.levelErrors <= 0) on = false;
+        if (this.select && this.select.type !== t) on = false;
+        v[t] = { n, on, ad, free, active: !!this.select && this.select.type === t };
+      });
+      UI.updateBoosters(v);
+    },
+
+    // Нажатие кнопки бустера
+    booster(t) {
+      if (this.state !== 'playing' || AdsManager.busy || !this.board) return;
+      if (this.select) { const same = this.select.type === t; this.cancelSelect(); if (same) return; }
+      if (t === 'hint' && Renderer.hintIdx >= 0) { UI.toast(Lang.t('hintActive')); return; }
+      if (t === 'undo' && this.levelErrors <= 0) { UI.toast(Lang.t('undoNothing')); return; }
+      if (t === 'hint' && !this.board.removable().length) return;
+      // запас
+      if (Boosters.count(t) > 0) {
+        if (t === 'bomb' || t === 'hammer') { this.startSelect(t, null); return; }
+        const src = Boosters.take(t);
+        this.applyBooster(t, src);
         return;
       }
+      // подсказка без рекламы (CrazyGames): бесплатно 1 раз на уровень
+      if (t === 'hint' && this.freeHint()) {
+        if (this.hintUsed) return;
+        this.applyBooster('hint', 'free');
+        return;
+      }
+      if (!this.rewardedOn()) return;
+      const level = this.level;
       AdsManager.showRewarded({
-        placement: 'hint',
+        placement: t === 'hint' ? 'hint' : 'booster',
         onError: () => UI.toast(Lang.t('adUnavailable')),
         onRewarded: () => {
-          if (this.state !== 'playing') return;
-          const list = this.board.removable();
-          if (!list.length) return;
-          Renderer.hintIdx = list[Math.floor(Math.random() * list.length)];
+          if (this.state !== 'playing' || this.level !== level) { Boosters.add(t, 1); return; }   // награду не теряем
+          if (t === 'bomb' || t === 'hammer') this.startSelect(t, 'ad');
+          else this.applyBooster(t, 'ad');
         }
       });
       this.updateGameplay();   // реклама идёт — gameplay_stopped (после — onPauseChange)
+    },
+
+    // Подсказка / Отмена — сразу; src — источник для аналитики
+    applyBooster(t, src) {
+      if (t === 'hint') {
+        const list = this.board.removable();
+        if (!list.length) return;
+        this.hintUsed = true;
+        Renderer.hintIdx = list[Math.floor(Math.random() * list.length)];
+        Debug.log('hint: ' + src + ' (level ' + this.level + ')');
+      } else if (t === 'undo') {
+        if (this.levelErrors <= 0) { if (src !== 'free') Boosters.add(t, 1, src === 'gift'); return; }
+        this.levelErrors--;
+        Lives.restore();
+        UI.updateLives(Lives.count(), true);
+        AudioManager.undo();
+        Debug.log('undo: heart back, lives ' + Lives.count());
+      }
+      if (src !== 'free') Analytics.event('booster_used', { type: t, source: src, level: this.level });
+      this.updateBoosters();
+    },
+
+    // Бомба / Молот: режим выбора клетки (подсветка поля, подпись, ✕). Бустер списывается при применении.
+    startSelect(t, src) {
+      this.select = { type: t, src };
+      Renderer.selectMode = t;
+      UI.setSelect(t === 'bomb' ? 'pickBomb' : 'pickHammer');
+      Debug.log('select ' + t + ' (' + (src || 'stock') + ')');
+      this.updateBoosters();
+    },
+    cancelSelect() {
+      const sel = this.select;
+      if (!sel) return;
+      this.select = null;
+      Renderer.selectMode = null;
+      UI.setSelect(null);
+      if (sel.src === 'ad') Boosters.add(sel.type, 1);   // оплачен рекламой, но не применён — в запас
+      Debug.log('select cancel ' + sel.type);
+      this.updateBoosters();
+    },
+    // Тап по полю в режиме выбора. true — тап обработан.
+    selectTap(i) {
+      const sel = this.select;
+      if (!sel || i < 0) return true;
+      const b = this.board, t = nowSec();
+      let cells;
+      if (sel.type === 'hammer') {
+        if (b.grid[i] < 0) return true;   // мимо стрелки — ждём выбора
+        cells = [i];
+      } else {
+        const c0 = i % b.cols, r0 = (i / b.cols) | 0;
+        cells = [];
+        for (let r = r0 - 1; r <= r0 + 1; r++) for (let c = c0 - 1; c <= c0 + 1; c++) {
+          if (c >= 0 && r >= 0 && c < b.cols && r < b.rows && b.grid[r * b.cols + c] >= 0) cells.push(r * b.cols + c);
+        }
+        if (!cells.length) return true;
+      }
+      const src = sel.src === 'ad' ? 'ad' : Boosters.take(sel.type);
+      if (!src) { this.cancelSelect(); return true; }
+      this.select = null;
+      Renderer.selectMode = null;
+      UI.setSelect(null);
+      cells.forEach(j => b.remove(j));
+      if (cells.indexOf(Renderer.hintIdx) >= 0) Renderer.hintIdx = -1;
+      if (sel.type === 'hammer') { Renderer.hammer(i, t); AudioManager.hammer(); }
+      else { Renderer.bomb(i, cells, t); AudioManager.bomb(); }
+      if (navigator.vibrate) { try { navigator.vibrate(sel.type === 'bomb' ? 60 : 30); } catch (e) { /* ignore */ } }
+      this.idleFrom = t;
+      Analytics.event('booster_used', { type: sel.type, source: src, level: this.level });
+      Debug.log(sel.type + ': removed ' + cells.length + ', left ' + b.remaining);
+      if (b.remaining === 0) { this.tutorialDone('level cleared'); this.win(); }
+      this.updateBoosters();
+      return true;
     },
 
     toggleMute() {
@@ -4046,7 +4328,7 @@
     // Node: для тестов генератора
     module.exports = { LevelGenerator, Board, CONFIG, mulberry32, seedFromLevel, levelSeed };
   } else {
-    global.ArrowsGame = { Game, Analytics, Particles, Motion, Platform, Lang, LevelGenerator, Board, SaveManager, Run, Lives, Leaderboard, AdsManager, AudioManager, Music, Renderer, UI, Debug, CONFIG };
+    global.ArrowsGame = { Game, Boosters, Analytics, Particles, Motion, Platform, Lang, LevelGenerator, Board, SaveManager, Run, Lives, Leaderboard, AdsManager, AudioManager, Music, Renderer, UI, Debug, CONFIG };
     // упал старт — текст ошибки на экране загрузки (для скриншота)
     const start = () => Game.init().catch(e => {
       console.error(e);
