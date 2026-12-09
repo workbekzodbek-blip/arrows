@@ -24,6 +24,7 @@
     IDLE_HINT_SEC: 8,           // обучение (уровни 1–2 у нового игрока): после 8 с бездействия — кольцо на одной свободной стрелке
     SHAPES_FROM_LEVEL: 12,      // фигурные поля с этого уровня
     SHAPE_CHANCE: 0.4,          // доля фигурных уровней после SHAPES_FROM_LEVEL
+    THEMED_EVERY: 5,            // каждый 5-й уровень — фигура-картинка (сердце, звезда, кот, домик, ракета; в декабре — ёлка, снежинка, подарок)
     MAX_COLS: 10,
     MAX_ROWS: 12,
     CURVE_END_LEVEL: 40,        // к этому уровню сложность выходит на максимум
@@ -155,7 +156,12 @@
       cancel: 'Отменить',
       pickBomb: 'Выбери клетку — взрыв 3×3',
       pickHammer: 'Выбери стрелку',
-      undoNothing: 'Ошибок на уровне не было'
+      undoNothing: 'Ошибок на уровне не было',
+      dailyTitle: 'Ежедневный подарок',
+      dailyDay: 'День {n}',
+      dailyOpen: 'Открыть',
+      dailyClaim: 'Забрать',
+      dailyNote: 'Заходи каждый день: на 7-й — сундук!'
     },
     en: {
       title: 'Arrow Logic',
@@ -217,7 +223,12 @@
       cancel: 'Cancel',
       pickBomb: 'Pick a cell — 3×3 blast',
       pickHammer: 'Pick an arrow',
-      undoNothing: 'No mistakes to undo'
+      undoNothing: 'No mistakes to undo',
+      dailyTitle: 'Daily gift',
+      dailyDay: 'Day {n}',
+      dailyOpen: 'Open',
+      dailyClaim: 'Collect',
+      dailyNote: 'Come back daily: day 7 is a chest!'
     },
     es: {
       title: 'Arrow Logic',
@@ -279,7 +290,12 @@
       cancel: 'Cancelar',
       pickBomb: 'Elige casilla: explosión 3×3',
       pickHammer: 'Elige una flecha',
-      undoNothing: 'No hay errores que deshacer'
+      undoNothing: 'No hay errores que deshacer',
+      dailyTitle: 'Regalo diario',
+      dailyDay: 'Día {n}',
+      dailyOpen: 'Abrir',
+      dailyClaim: 'Recoger',
+      dailyNote: 'Vuelve cada día: ¡el día 7, un cofre!'
     },
     pt: {
       title: 'Arrow Logic',
@@ -341,7 +357,12 @@
       cancel: 'Cancelar',
       pickBomb: 'Escolha a casa: explosão 3×3',
       pickHammer: 'Escolha uma seta',
-      undoNothing: 'Nenhum erro para desfazer'
+      undoNothing: 'Nenhum erro para desfazer',
+      dailyTitle: 'Presente diário',
+      dailyDay: 'Dia {n}',
+      dailyOpen: 'Abrir',
+      dailyClaim: 'Pegar',
+      dailyNote: 'Volte todo dia: no 7º, um baú!'
     },
     de: {
       title: 'Arrow Logic',
@@ -403,7 +424,12 @@
       cancel: 'Abbrechen',
       pickBomb: 'Feld wählen – 3×3-Explosion',
       pickHammer: 'Pfeil wählen',
-      undoNothing: 'Kein Fehler zum Zurücknehmen'
+      undoNothing: 'Kein Fehler zum Zurücknehmen',
+      dailyTitle: 'Tagesgeschenk',
+      dailyDay: 'Tag {n}',
+      dailyOpen: 'Öffnen',
+      dailyClaim: 'Einsammeln',
+      dailyNote: 'Komm täglich: an Tag 7 eine Truhe!'
     },
     fr: {
       title: 'Arrow Logic',
@@ -465,7 +491,12 @@
       cancel: 'Annuler',
       pickBomb: 'Choisis une case : 3×3',
       pickHammer: 'Choisis une flèche',
-      undoNothing: 'Aucune erreur à annuler'
+      undoNothing: 'Aucune erreur à annuler',
+      dailyTitle: 'Cadeau du jour',
+      dailyDay: 'Jour {n}',
+      dailyOpen: 'Ouvrir',
+      dailyClaim: 'Récupérer',
+      dailyNote: 'Reviens chaque jour : un coffre au 7e !'
     },
     it: {
       title: 'Arrow Logic',
@@ -527,7 +558,12 @@
       cancel: 'Annulla',
       pickBomb: 'Scegli casella: boom 3×3',
       pickHammer: 'Scegli una freccia',
-      undoNothing: 'Nessun errore da annullare'
+      undoNothing: 'Nessun errore da annullare',
+      dailyTitle: 'Regalo del giorno',
+      dailyDay: 'Giorno {n}',
+      dailyOpen: 'Apri',
+      dailyClaim: 'Prendi',
+      dailyNote: 'Torna ogni giorno: al 7° un forziere!'
     },
     pl: {
       title: 'Arrow Logic',
@@ -589,7 +625,12 @@
       cancel: 'Anuluj',
       pickBomb: 'Wybierz pole — wybuch 3×3',
       pickHammer: 'Wybierz strzałkę',
-      undoNothing: 'Brak błędów do cofnięcia'
+      undoNothing: 'Brak błędów do cofnięcia',
+      dailyTitle: 'Codzienny prezent',
+      dailyDay: 'Dzień {n}',
+      dailyOpen: 'Otwórz',
+      dailyClaim: 'Odbierz',
+      dailyNote: 'Wracaj codziennie: 7. dnia skrzynia!'
     },
     tr: {
       title: 'Arrow Logic',
@@ -651,7 +692,12 @@
       cancel: 'İptal',
       pickBomb: 'Bir kare seç — 3×3 patlama',
       pickHammer: 'Bir ok seç',
-      undoNothing: 'Geri alınacak hata yok'
+      undoNothing: 'Geri alınacak hata yok',
+      dailyTitle: 'Günlük hediye',
+      dailyDay: '{n}. gün',
+      dailyOpen: 'Aç',
+      dailyClaim: 'Al',
+      dailyNote: 'Her gün gel: 7. gün sandık!'
     },
     ja: {
       title: 'Arrow Logic',
@@ -713,7 +759,12 @@
       cancel: 'キャンセル',
       pickBomb: 'マスを選んで！3×3を爆破',
       pickHammer: '矢印を選んで！',
-      undoNothing: '取り消すミスはありません'
+      undoNothing: '取り消すミスはありません',
+      dailyTitle: 'デイリーギフト',
+      dailyDay: '{n}日目',
+      dailyOpen: '開ける',
+      dailyClaim: '受け取る',
+      dailyNote: '毎日来てね！7日目は宝箱！'
     }
   };
 
@@ -1005,9 +1056,52 @@
     arch: (u, v) => !(v > 0.15 && Math.abs(u) < 0.36)
   };
   const SHAPE_NAMES = Object.keys(SHAPES);
+  // Фигуры-картинки — каждый CONFIG.THEMED_EVERY-й уровень; в декабре (забег, начатый в декабре) — зимние
+  function inPoly(x, y, pts) { let ins = false; for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) { const [xi, yi] = pts[i], [xj, yj] = pts[j]; if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) ins = !ins; } return ins; }
+  const STAR = []; for (let k = 0; k < 10; k++) { const a = -Math.PI / 2 + k * Math.PI / 5, r = k % 2 ? 0.6 : 1.22; STAR.push([Math.cos(a) * r, Math.sin(a) * r + 0.16]); }
+  const THEMED = {
+    heart: SHAPES.heart,
+    star: (u, v) => inPoly(u, v, STAR),
+    cat: (u, v) => {
+      const head = (u * u) / 0.86 + ((v - 0.2) * (v - 0.2)) / 0.62 <= 1;
+      const ear = s => inPoly(u, v, [[s * 0.92, -1.05], [s * 0.2, -0.45], [s * 0.95, -0.2]]);
+      return head || ear(1) || ear(-1);
+    },
+    house: (u, v) => {
+      if (v > 0.5 && Math.abs(u) < 0.17) return false;   // дверь
+      return (v <= 0 && v >= -1.05 && Math.abs(u) <= (v + 1.05) * 1.0) ||
+        (v > -0.05 && Math.abs(u) <= 0.74) || (u > 0.42 && u < 0.7 && v > -0.95 && v < -0.45);
+    },
+    rocket: (u, v) => {
+      const body = v > -1.05 && v < 0.62 && Math.abs(u) <= 0.42 * Math.sqrt(Math.min(1, (v + 1.05) / 0.75));
+      const fins = v >= 0.2 && v <= 0.95 && Math.abs(u) <= 0.42 + (v - 0.2) * 0.75;
+      const flame = v > 0.6 && Math.abs(u) <= 0.22;
+      return body || fins || flame;
+    },
+    tree: (u, v) => {
+      if (v > 0.68) return Math.abs(u) <= 0.22;
+      for (const [top, bot, w] of [[-1.05, -0.35, 0.62], [-0.62, 0.12, 0.85], [-0.2, 0.7, 1.05]]) {
+        if (v >= top && v <= bot && Math.abs(u) <= w * (v - top) / (bot - top) + 0.12) return true;
+      }
+      return false;
+    },
+    snowflake: (u, v) => {
+      const r = Math.hypot(u, v);
+      if (r > 1.05) return false;
+      if (r < 0.42) return true;
+      for (let k = 0; k < 3; k++) { const a = k * Math.PI / 3 + Math.PI / 2; if (Math.abs(u * Math.sin(a) - v * Math.cos(a)) < 0.26) return true; }
+      return false;
+    },
+    gift: (u, v) => (Math.abs(u) <= 0.8 && v >= -0.3) || (Math.abs(u) <= 1 && v >= -0.55 && v < -0.3) ||
+      Math.hypot(Math.abs(u) - 0.38, (v + 0.8) * 1.2) <= 0.34
+  };
+  const THEME_SHAPES = ['heart', 'star', 'cat', 'house', 'rocket'];
+  const XMAS_SHAPES = ['tree', 'snowflake', 'gift'];
+  Object.keys(THEMED).forEach(k => { if (!SHAPES[k]) SHAPES[k] = THEMED[k]; });
 
   const LevelGenerator = {
-    params(level, rng) {
+    // opts.xmas — зимние фигуры (забег начат в декабре)
+    params(level, rng, opts) {
       if (level <= CONFIG.TUTORIAL_LEVELS) {
         // Обучение: 4×4, 5 и 7 стрелок — коротко, забег будут начинать много раз
         return { cols: 4, rows: 4, count: level === 1 ? 5 : 7, density: null, shape: null };
@@ -1020,6 +1114,14 @@
       const density = clamp(0.55 + 0.35 * e + (rng() - 0.5) * 0.04, 0.3, 0.92);
 
       let shape = null;
+      if (level % CONFIG.THEMED_EVERY === 0) {
+        // фигура-картинка: поле на 2 больше, плотность по кривой — сложность та же
+        const list = opts && opts.xmas ? XMAS_SHAPES : THEME_SHAPES;
+        shape = list[Math.floor(rng() * list.length)];
+        cols = Math.min(CONFIG.MAX_COLS, cols + 2);
+        rows = Math.min(CONFIG.MAX_ROWS, rows + 2);
+        return { cols, rows, count: null, density, shape, themed: true };
+      }
       if (level >= CONFIG.SHAPES_FROM_LEVEL && rng() < CONFIG.SHAPE_CHANCE) {
         shape = SHAPE_NAMES[Math.floor(rng() * SHAPE_NAMES.length)];
         // фигура «съедает» клетки — немного увеличиваем поле
@@ -1029,7 +1131,7 @@
       return { cols, rows, count: null, density, shape };
     },
 
-    buildMask(cols, rows, shape) {
+    buildMask(cols, rows, shape, themed) {
       const mask = new Uint8Array(cols * rows);
       const fn = shape ? SHAPES[shape] : null;
       let count = 0;
@@ -1043,7 +1145,7 @@
         }
       }
       // защита: если фигура вышла слишком «худой» — обычное поле
-      if (fn && (count < cols * rows * 0.45 || count < 10)) return this.buildMask(cols, rows, null);
+      if (fn && (count < cols * rows * (themed ? 0.35 : 0.45) || count < 10)) return this.buildMask(cols, rows, null);
       return { mask, shape: fn ? shape : null };
     },
 
@@ -1100,12 +1202,13 @@
     },
 
     // runSeed — seed забега (0 — каноничные уровни для промо/тестов)
-    generate(level, runSeed = 0) {
+    // opts.xmas — зимние фигуры (детерминированно: флаг хранится в забеге, run.xmas)
+    generate(level, runSeed = 0, opts) {
       level = Math.max(1, level | 0);
       const rng = mulberry32(levelSeed(runSeed, level));
-      const p = this.params(level, rng);
+      const p = this.params(level, rng, opts);
       const { cols, rows } = p;
-      const { mask, shape } = this.buildMask(cols, rows, p.shape);
+      const { mask, shape } = this.buildMask(cols, rows, p.shape, p.themed);
 
       const cells = [];
       for (let i = 0; i < mask.length; i++) if (mask[i]) cells.push(i);
@@ -1198,7 +1301,9 @@
     // boosters / gifts — запас бустеров { hint, bomb, hammer, undo }: стартовый и из ежедневного подарка
     // (тратится сначала подарочный — для аналитики source: gift | stock).
     data: { best: 0, run: null, muted: false, musicMuted: false, lbSent: null, tutorialDone: false,
-      boosters: { hint: 1, bomb: 1, hammer: 1, undo: 1 }, gifts: { hint: 0, bomb: 0, hammer: 0, undo: 0 } },
+      boosters: { hint: 1, bomb: 1, hammer: 1, undo: 1 }, gifts: { hint: 0, bomb: 0, hammer: 0, undo: 0 },
+      // ежедневный подарок: first — день первого запуска, last — день последнего подарка, streak — день серии 1..7
+      daily: { first: 0, last: 0, streak: 0 } },
     async load() {
       let d = null;
       if (Platform.ready) {
@@ -1216,6 +1321,7 @@
         this.data.run = null;
         this.data.tutorialDone = false;
         BOOSTERS.forEach(k => { this.data.boosters[k] = 1; this.data.gifts[k] = 0; });
+        this.data.daily = { first: 0, last: 0, streak: 0 };
         this.save();
       }
     },
@@ -1241,6 +1347,12 @@
           this.data.boosters[k] = cnt(d.boosters, k, 1);   // старые сохранения — стартовый запас
           this.data.gifts[k] = cnt(d.gifts, k, 0);
         });
+        const dl = d.daily && typeof d.daily === 'object' ? d.daily : {};
+        this.data.daily = {
+          first: Number.isFinite(dl.first) ? dl.first | 0 : 0,
+          last: Number.isFinite(dl.last) ? dl.last | 0 : 0,
+          streak: Number.isFinite(dl.streak) ? clamp(dl.streak | 0, 0, 7) : 0
+        };
       } catch (e) { /* приватный режим / битые данные — играем с нуля */ }
     },
     _validRun(r) {
@@ -1251,7 +1363,8 @@
         lives: clamp(r.lives | 0, 0, CONFIG.LIVES),
         continues: clamp(r.continues | 0, 0, CONFIG.MAX_CONTINUES),
         prevBest: Math.max(0, r.prevBest | 0),
-        playSec: Number.isFinite(r.playSec) ? Math.max(0, r.playSec) : 0
+        playSec: Number.isFinite(r.playSec) ? Math.max(0, r.playSec) : 0,
+        xmas: !!r.xmas
       };
     },
     save() {
@@ -1287,7 +1400,8 @@
     start() {
       SaveManager.data.run = {
         seed: (Math.floor(Math.random() * 0xFFFFFFFF) >>> 0) || 1,
-        level: 1, lives: CONFIG.LIVES, continues: 0, prevBest: SaveManager.data.best, playSec: 0
+        level: 1, lives: CONFIG.LIVES, continues: 0, prevBest: SaveManager.data.best, playSec: 0,
+        xmas: new Date().getMonth() === 11   // забег начат в декабре — зимние фигуры до конца забега
       };
       SaveManager.save();
     },
@@ -1342,6 +1456,45 @@
       const d = SaveManager.data;
       (gift ? d.gifts : d.boosters)[t] = clamp(((gift ? d.gifts : d.boosters)[t] | 0) + n, 0, 999);
       SaveManager.save();
+    }
+  };
+
+  // ============================================================
+  // Daily — ежедневный подарок, серия 7 дней по ЛОКАЛЬНОЙ дате. Пропуск дня — серия с начала,
+  // после 7-го — снова с 1-го. Показывается в меню при первом заходе за день, начиная со 2-го дня
+  // игры (первый день — без окна: новый игрок сразу играет). Награды — в подарочный запас бустеров.
+  // ============================================================
+  const Daily = {
+    REWARDS: [null,
+      { hint: 1 }, { hammer: 1 }, { bomb: 1 }, { undo: 1 }, { hint: 2 }, { bomb: 2 },
+      { hint: 2, bomb: 2, hammer: 2, undo: 2 }],   // 7-й — сундук
+    now: () => new Date(),   // тесты подменяют
+    // номер локального дня (полночь по часам устройства)
+    today() { const d = this.now(); return Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5); },
+    // первый запуск — запомнить день (в этот день подарка нет)
+    init() {
+      const dl = SaveManager.data.daily;
+      if (!dl.first) { dl.first = this.today(); SaveManager.save(); }
+    },
+    available() {
+      const dl = SaveManager.data.daily, t = this.today();
+      return !!dl.first && t > dl.first && t > dl.last;   // часы назад — подарка нет
+    },
+    // какой день серии сегодня: вчера был подарок — следующий (после 7-го — 1-й), иначе — 1-й
+    nextDay() {
+      const dl = SaveManager.data.daily;
+      return dl.last === this.today() - 1 && dl.streak > 0 ? dl.streak % 7 + 1 : 1;
+    },
+    claim() {
+      if (!this.available()) return null;
+      const day = this.nextDay(), r = this.REWARDS[day];
+      const dl = SaveManager.data.daily;
+      dl.last = this.today();
+      dl.streak = day;
+      for (const k in r) Boosters.add(k, r[k], true);   // и сохраняет
+      Analytics.event('daily_gift_claimed', { day });
+      Debug.log('daily gift: day ' + day);
+      return { day, reward: r };
     }
   };
 
@@ -3000,7 +3153,8 @@
         lbBtn: $('lbBtn'), loseLbBtn: $('loseLbBtn'), placeLine: $('placeLine'),
         leaders: $('leaders'), lbHead: $('lbHead'), lbList: $('lbList'), lbStatus: $('lbStatus'),
         lbFoot: $('lbFoot'), lbBackBtn: $('lbBackBtn'), winGoal: $('winGoal'),
-        pause: $('pauseOverlay'), crown: $('crown'), was: $('wasLine'), confetti: $('confetti')
+        pause: $('pauseOverlay'), crown: $('crown'), was: $('wasLine'), confetti: $('confetti'),
+        daily: $('daily'), dailyDays: $('dailyDays'), giftBox: $('giftBox'), dailyItems: $('dailyItems'), dailyBtn: $('dailyBtn')
       };
       // одно сердце + счётчик «×N»
       this.els.lives.innerHTML = '<span class="heart-wrap">' + HEART_SVG + '</span><span class="lives-count"></span>';
@@ -3031,6 +3185,7 @@
         bind(b, () => game.booster(t));
       });
       bind(this.els.selectCancel, () => game.cancelSelect());
+      bind(this.els.dailyBtn, () => game.dailyButton());
       bind(this.els.home, () => game.goHome());
       bind(this.els.muteBtn, () => game.toggleMute());
       bind(this.els.menuMuteBtn, () => game.toggleMute());
@@ -3049,7 +3204,7 @@
     },
 
     hideScreens() {
-      [this.els.menu, this.els.win, this.els.lose, this.els.leaders].forEach(el => el.classList.add('hidden'));
+      [this.els.menu, this.els.win, this.els.lose, this.els.leaders, this.els.daily].forEach(el => el.classList.add('hidden'));
       this.lbBack = null;
     },
 
@@ -3202,6 +3357,50 @@
       bits.forEach(el => wrap.appendChild(el));
       setTimeout(() => bits.forEach(el => el.remove()), 900);
     },
+
+    // Ежедневный подарок: полоса 7 дней (сегодня — day), коробка покачивается, «Открыть»
+    boosterIcon(t) {
+      const src = this.els.boost[t] && this.els.boost[t].querySelector('svg');
+      return src ? src.outerHTML : '';
+    },
+    CHEST_SVG: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10a6 4 0 0 1 18 0v2H3z" fill="#C9874A"/><rect x="3" y="11" width="18" height="10" rx="2" fill="#A8652E"/>' +
+      '<rect x="3" y="11" width="18" height="2.4" fill="#FFD54A"/><rect x="10.3" y="10" width="3.4" height="5" rx="1" fill="#FFD54A"/></svg>',
+    showDaily(day) {
+      const box = this.els.dailyDays;
+      box.textContent = '';
+      for (let d = 1; d <= 7; d++) {
+        const r = Daily.REWARDS[d], keys = Object.keys(r);
+        const el = document.createElement('div');
+        el.className = 'dday' + (d < day ? ' done' : '') + (d === day ? ' today' : '');
+        el.innerHTML = '<span class="dn"></span>' + (d === 7 ? this.CHEST_SVG : this.boosterIcon(keys[0])) +
+          (d < 7 && r[keys[0]] > 1 ? '<span class="dx">\u00d7' + r[keys[0]] + '</span>' : '');
+        el.querySelector('.dn').textContent = String(d);
+        el.setAttribute('aria-label', Lang.t('dailyDay', { n: d }));
+        box.appendChild(el);
+      }
+      this.els.giftBox.classList.remove('open');
+      this.els.giftBox.parentNode.classList.remove('opened');
+      this.els.dailyItems.textContent = '';
+      this.els.dailyBtn.textContent = Lang.t('dailyOpen');
+      this.els.daily.classList.remove('hidden');
+    },
+    // Открыли: крышка улетает, лучи, награды выскакивают по очереди; кнопка — «Забрать»
+    dailyOpened(reward) {
+      this.els.giftBox.classList.add('open');
+      this.els.giftBox.parentNode.classList.add('opened');
+      let k = 0;
+      for (const t in reward) {
+        const el = document.createElement('div');
+        el.className = 'daily-item';
+        el.style.animationDelay = (0.35 + k++ * 0.12).toFixed(2) + 's';
+        el.innerHTML = this.boosterIcon(t) + '<span></span>';
+        el.querySelector('span').textContent = '\u00d7' + reward[t];
+        this.els.dailyItems.appendChild(el);
+      }
+      this.els.dailyBtn.textContent = Lang.t('dailyClaim');
+    },
+    dailyOpen() { return !this.els.daily.classList.contains('hidden'); },
+    hideDaily() { this.els.daily.classList.add('hidden'); },
 
     // Пауза площадки (не реклама): затемнение поля «⏸ Пауза»
     setPauseOverlay(on) {
@@ -3575,6 +3774,7 @@
         this.updateGameplay();
       };
       await SaveManager.load();
+      Daily.init();
       Lang.detect();
       Lang.apply(document);
       AudioManager.setMuted(SaveManager.data.muted);
@@ -3601,6 +3801,7 @@
         UI.showMenu();
         AdsManager.showBanner();
         Leaderboard.prefetch('menu');
+        this.maybeDaily();
       }
 
       this.hideBoot();
@@ -3867,7 +4068,7 @@
       const run = Run.cur;
       this.level = n;
       this.state = 'playing';
-      this.board = new Board(LevelGenerator.generate(n, run.seed));
+      this.board = new Board(LevelGenerator.generate(n, run.seed, { xmas: !!run.xmas }));
       UI.showGame(n);   // сначала показываем HUD/тип, чтобы размер stage был финальным
       const r = Renderer.canvas.parentElement.getBoundingClientRect();
       Renderer.resize(r.width, r.height);
@@ -4053,7 +4254,7 @@
     lbToken: 0,
     placeToken: 0,
     openLeaders() {
-      if (!Leaderboard.available() || AdsManager.busy || UI.leadersOpen()) return;
+      if (!Leaderboard.available() || AdsManager.busy || UI.leadersOpen() || UI.dailyOpen()) return;
       if (this.state !== 'menu' && this.state !== 'failed') return;
       Debug.log('leaders: open from ' + this.state);
       UI.showLeaders(this.state === 'menu' ? UI.els.menu : UI.els.lose);
@@ -4120,6 +4321,30 @@
       UI.showMenu();
       AdsManager.showBanner();
       Leaderboard.prefetch('menu');
+      this.maybeDaily();
+    },
+
+    // Ежедневный подарок — в меню, при первом заходе за день (со 2-го дня игры)
+    dailyState: null,   // null | 'shown' | 'opened'
+    maybeDaily() {
+      if (this.state !== 'menu' || !Daily.available() || UI.dailyOpen()) return;
+      const day = Daily.nextDay();
+      Debug.log('daily: show day ' + day);
+      this.dailyState = 'shown';
+      UI.showDaily(day);
+    },
+    // «Открыть» — подарок сразу в запасе (не теряется), анимация; «Забрать» — закрыть окно
+    dailyButton() {
+      if (this.dailyState === 'shown') {
+        const res = Daily.claim();
+        if (!res) { this.dailyState = null; UI.hideDaily(); return; }
+        this.dailyState = 'opened';
+        UI.dailyOpened(res.reward);
+        AudioManager.fanfare();
+      } else {
+        this.dailyState = null;
+        UI.hideDaily();
+      }
     },
 
     // «Продолжить (+1 ❤)»: награда только за досмотренную рекламу (restore_lives).
@@ -4326,9 +4551,9 @@
   // ============================================================
   if (typeof module !== 'undefined' && module.exports) {
     // Node: для тестов генератора
-    module.exports = { LevelGenerator, Board, CONFIG, mulberry32, seedFromLevel, levelSeed };
+    module.exports = { LevelGenerator, Board, CONFIG, mulberry32, seedFromLevel, levelSeed, THEME_SHAPES, XMAS_SHAPES };
   } else {
-    global.ArrowsGame = { Game, Boosters, Analytics, Particles, Motion, Platform, Lang, LevelGenerator, Board, SaveManager, Run, Lives, Leaderboard, AdsManager, AudioManager, Music, Renderer, UI, Debug, CONFIG };
+    global.ArrowsGame = { Game, Daily, Boosters, Analytics, Particles, Motion, Platform, Lang, LevelGenerator, Board, SaveManager, Run, Lives, Leaderboard, AdsManager, AudioManager, Music, Renderer, UI, Debug, CONFIG };
     // упал старт — текст ошибки на экране загрузки (для скриншота)
     const start = () => Game.init().catch(e => {
       console.error(e);

@@ -242,6 +242,33 @@
       </div>
     </section>
 
+    <!-- ===== Ежедневный подарок (поверх меню, раз в день, со 2-го дня игры) ===== -->
+    <section id="daily" class="screen hidden">
+      <div class="card daily-card">
+        <h2 class="screen-title daily-title" data-i18n="dailyTitle"></h2>
+        <div id="dailyDays" class="daily-days"></div>
+        <div class="gift-stage">
+          <div class="gift-rays" aria-hidden="true"></div>
+          <svg id="giftBox" class="gift-box" viewBox="0 0 120 110" aria-hidden="true">
+            <g class="gift-body">
+              <rect x="16" y="48" width="88" height="58" rx="8" fill="#FF4D6D"/>
+              <rect x="16" y="48" width="88" height="14" fill="#D8304F" opacity=".5"/>
+              <rect x="52" y="48" width="16" height="58" fill="#FFD54A"/>
+            </g>
+            <g class="gift-lid">
+              <rect x="8" y="32" width="104" height="22" rx="7" fill="#FF6B86"/>
+              <rect x="52" y="32" width="16" height="22" fill="#FFE27A"/>
+              <path d="M60 32c-10-20-34-20-30-6 3 8 18 7 30 6zM60 32c10-20 34-20 30-6-3 8-18 7-30 6z" fill="#FFD54A" stroke="#F0A800" stroke-width="2"/>
+              <rect x="14" y="35" width="40" height="5" rx="2.5" fill="#fff" opacity=".45"/>
+            </g>
+          </svg>
+          <div id="dailyItems" class="daily-items"></div>
+        </div>
+        <p class="daily-note" data-i18n="dailyNote"></p>
+        <button id="dailyBtn" class="primary-btn" type="button"></button>
+      </div>
+    </section>
+
     <!-- ===== Заглушка рекламы ===== -->
     <div id="ad" class="ad hidden">
       <div class="ad-box">
